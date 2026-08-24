@@ -6,8 +6,7 @@
     PlatformException(invalid_icon, The resource @drawable/ic_notification
     could not be found...)
   This keep rule forces the resource to be retained and prevents its raster
-  from being crunched/removed. shrinkMode="strict" ensures only explicitly
-  referenced/kept resources are shrunk.
+  from being crunched/removed.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
     tools:keep="@drawable/ic_notification"

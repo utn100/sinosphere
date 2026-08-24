@@ -5,7 +5,7 @@
 **Stack:** Flutter 3.47.0 · Dart 3.13 · Drift SQLite · Riverpod v3 · Multi-provider AI  
 **Package ID:** `com.sinosphere.sinosphere_rosetta`  
 **GitHub:** https://github.com/utn100/sinosphere (public)  
-**Last updated:** 2026-08-20
+**Last updated:** 2026-08-24
 
 ---
 
@@ -737,7 +737,51 @@ On aggressive OEMs (Xiaomi/MIUI), the user must also set the app's battery saver
 
 ---
 
-## Remaining Work
+## Phase 12 — Daily Word Fixes ✅ Complete (2026-08-24)
+
+### Daily word now samples the whole dictionary (ZH)
+- **Bug:** the ZH daily-word notification called `getRandomPracticeWords(1)`, which is scoped to the user's `bookmarks`/`memorized%` collections (only falling back to HSK 1-3 when too few saved). So once the user had saved words, the daily word was drawn *only* from words they'd already learned.
+- **Fix:** new `CollectionDao.getRandomZhNotifWord()` (mirrors `getRandomKrNotifWord`). Samples the full `compound_words` table, biased to common words — `(hsk_level IS NOT NULL OR frequency_rank IS NOT NULL) AND english_def != ''` — so the daily word is fresh and always renders in the dict card. ZH has no `kr_verified`-style validity flag, so "common word" is the closest analogue to KR's validity gate. `notification_service.dart` now calls this for the ZH branch; KR unchanged.
+
+### Notification "abc" glyph fixed
+- **Not** an icon bug: the `🔤` emoji (U+1F524, "input symbol for Latin letters") in the tagline `'Your daily word is here 🔤'` renders as a blue "abc" tile. Because the title wrapped to two lines, it appeared to sit on its own line above the word. Swapped `🔤` → `🌟`.
+
+### Notification small-icon — investigated, kept as vector
+- The left-side small icon (`ic_notification`) was **not** the cause of the "abc" glyph (that was the emoji above). Briefly converted to density PNGs for OEM robustness, then reverted — the vector `drawable/ic_notification.xml` renders fine and the small icon was never broken. `res/raw/keep.xml` keep-rule retained.
+
+### Files touched
+- `app/lib/core/database/daos/collection_dao.dart` — `getRandomZhNotifWord()`
+- `app/lib/core/services/notification_service.dart` — ZH branch call + tagline emoji
+- `app/pubspec.yaml` — version bump `1.0.0+1` → `1.0.1+2` (first submission of these fixes)
+
+---
+
+## Release Versioning Guideline
+
+**Bump the version in `app/pubspec.yaml` every time you submit a build to the Play Store (or App Store).** Google Play **rejects any AAB whose `versionCode` already exists** — you cannot re-upload with the same code.
+
+The version line format is `version: <name>+<code>`:
+```yaml
+version: 1.0.0+1
+#         ^^^^^ ^
+#         name  build code (versionCode / CFBundleVersion)
+```
+
+- **`+N` build code** — the integer after `+`. **Must increase by at least 1 on every store upload**, even for a tiny fix. This is the only part Play Store enforces. Never reuse or decrease it.
+- **`X.Y.Z` version name** — the human-facing string. Bump per change size:
+  - **patch** (`1.0.0` → `1.0.1`): bug fixes only (like Phase 12)
+  - **minor** (`1.0.1` → `1.1.0`): new user-facing features (a new phase)
+  - **major** (`1.1.0` → `2.0.0`): large redesigns / breaking changes
+
+**Before each store submission:**
+1. Edit `app/pubspec.yaml` → bump `+N` (always) and the `X.Y.Z` name (per above).
+2. `cd app && flutter build appbundle --release` → upload `build/app/outputs/bundle/release/app-release.aab`.
+3. Optionally tag the release in git: `git tag v1.0.1 && git push --tags`.
+
+> Example: shipping the Phase 12 fixes above → `version: 1.0.0+1` becomes `version: 1.0.1+2` (patch name bump + build code +1).
+
+---
+
 
 ### Near-term
 - [ ] Play Store submission (Phase 8a) — AAB ready, needs Play Console setup + screenshots
