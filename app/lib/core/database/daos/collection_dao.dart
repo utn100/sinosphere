@@ -858,4 +858,38 @@ class CollectionDao {
         readsFrom: {_db.compoundWords, _db.koreanWords}).get();
     return rows.map(_topikRowToWord).toList();
   }
+
+  /// Random ZH word for the daily-word notification. Unlike
+  /// [getRandomPracticeWords] (which is scoped to the user's saved
+  /// bookmarks/memorized words), this samples the whole dictionary so the daily
+  /// word is fresh rather than something already learned. ZH has no
+  /// `kr_verified`-style validity flag, so "valid" here means a common word:
+  /// HSK-listed OR frequency-ranked, with a non-empty definition so the dict
+  /// card always renders. Mirrors [getRandomKrNotifWord] for KR mode.
+  Future<List<CompoundWord>> getRandomZhNotifWord() async {
+    final rows = await _db.customSelect('''
+      SELECT id, simplified, traditional, pinyin, hangul, han_viet,
+             han_viet_resonance, vietnamese_note, english_def,
+             hsk_level, frequency_rank, origin_type, is_cognate_anchor, ai_generated
+      FROM compound_words
+      WHERE (hsk_level IS NOT NULL OR frequency_rank IS NOT NULL)
+        AND english_def != ''
+      ORDER BY RANDOM() LIMIT 1
+    ''', variables: const [], readsFrom: {_db.compoundWords}).get();
+
+    return rows.map((r) => CompoundWord(
+      id: r.read('id'), simplified: r.read('simplified'),
+      traditional: r.readNullable('traditional'), pinyin: r.read('pinyin'),
+      hangul: r.readNullable('hangul'), hanViet: r.read('han_viet'),
+      hanVietResonance: r.read('han_viet_resonance'),
+      vietnameseNote: r.readNullable('vietnamese_note'),
+      englishDef: r.read('english_def'), hskLevel: r.readNullable('hsk_level'),
+      frequencyRank: r.readNullable('frequency_rank'),
+      originType: r.read('origin_type'),
+      isCognateAnchor: r.read('is_cognate_anchor'),
+      aiGenerated: r.read('ai_generated'),
+      isSinoKorean: 0, batchim: 0, krVerified: 0, pos: null,
+      krSynonyms: null, krAntonyms: null, krExample: null, topikInSource: 0,
+    )).toList();
+  }
 }

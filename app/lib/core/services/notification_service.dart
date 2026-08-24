@@ -289,7 +289,7 @@ Future<void> scheduleWordOfDay(ProviderContainer container, {bool showNow = true
     final dao = container.read(databaseProvider).collectionDao;
     final words = isKorean
         ? await dao.getRandomKrNotifWord()
-        : await dao.getRandomPracticeWords(1);
+        : await dao.getRandomZhNotifWord();
     print('[NOTIF] words=${words.length}');
     if (words.isEmpty) return;
     final word  = words.first;
@@ -302,7 +302,7 @@ Future<void> scheduleWordOfDay(ProviderContainer container, {bool showNow = true
       'Word of the day 📚',
       "Today's word ✨",
       'Time to learn! 🌱',
-      'Your daily word is here 🔤',
+      'Your daily word is here 🌟',
       'Keep your streak going 🔥',
     ];
     final dayOfYear = DateTime.now()
