@@ -66,6 +66,8 @@ String _canonicalZone(String z) {
 }
 
 Future<void> initNotifications() async {
+  if (_initialized) return;
+  _initialized = true;
   tz.initializeTimeZones();
   // Resolve the device's real IANA zone (e.g. "Asia/Bangkok") via a single
   // platform-channel call — NOT by iterating tz.timeZoneDatabase (that 600-entry
@@ -97,6 +99,20 @@ Future<void> initNotifications() async {
     onDidReceiveNotificationResponse: _onTap,
     onDidReceiveBackgroundNotificationResponse: _onTapBackground,
   );
+
+  // Cold-start tap: when the app is launched (not resumed) by tapping a
+  // notification, the plugin does NOT re-invoke onDidReceiveNotificationResponse
+  // — the launch payload is only available here. Without this, tapping the daily
+  // word from a killed app opens the app but never shows the word. Replay it
+  // through the same _handlePayload path (sets pendingNotifWordProvider + tab 0).
+  try {
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      _handlePayload(launch!.notificationResponse?.payload);
+    }
+  } catch (e) {
+    _diag('launch details lookup failed: $e');
+  }
   // Note: Android 13+ permission is requested automatically on first show()
   // Do NOT await requestNotificationsPermission() here — it blocks the UI
 }
