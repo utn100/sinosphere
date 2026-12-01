@@ -5,7 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/database/database.dart';
 import 'core/services/database_provider.dart';
 import 'core/services/lang_mode_provider.dart';
-import 'core/services/notification_service.dart' show notificationContainer, scheduleWordOfDay;
+import 'core/services/notification_service.dart'
+    show notificationContainer, scheduleWordOfDay, initNotifications;
 import 'app.dart';
 
 void main() async {
@@ -37,6 +38,14 @@ void main() async {
     container: container,
     child: const SinosphereApp(),
   ));
+
+  // Initialize notifications early (idempotent) so a cold-start tap — launching
+  // the app from the daily-word notification — has its payload retrieved via
+  // getNotificationAppLaunchDetails() inside initNotifications() and replayed
+  // into pendingNotifWordProvider. Done right after runApp (container is set)
+  // rather than waiting for the delayed scheduleWordOfDay below, so the word
+  // sheet shows without the ~1s lag. Fire-and-forget: never blocks first frame.
+  initNotifications();
 
   // Wait for activity to fully attach before requesting notification permission.
   // addPostFrameCallback alone is not enough in release builds — onAttachedToActivity
