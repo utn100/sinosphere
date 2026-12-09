@@ -176,7 +176,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
   void _fitGraphToViewport({double padding = 60.0}) {
     final size = context.size;
     if (size == null) return;
-    final nodes = ref.read(graphProvider).nodes;
+    final nodes = ref.read(graphProvider).visible().nodes;
     if (nodes.isEmpty) return;
 
     // Bounding box in canvas space
@@ -263,6 +263,9 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
             ? parentNodeId.split(':').last
             : '';
         if (charDbId.isNotEmpty) {
+          if (ref.read(graphProvider).soundAnchor != null) {
+            await notifier.toggleSoundFamily(); // back to the full graph
+          }
           await notifier.expandComponent(compId, charDbId);
         }
 
@@ -281,17 +284,16 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
         }
 
       case GraphNodeType.sound:
-        // Hop to the tapped character — follow the sound family across the graph
-        await notifier.setFocal(node.label);
-        if (!mounted) return;
-        setState(() => _selectedId = null);
-        _centerGraph();
+        // Same as a sibling: tap loads this character's compound words
+        final charId = node.id.replaceFirst('snd:', '');
+        await notifier.expandSibling(charId, node.id, node.label);
 
       case GraphNodeType.showMore:
         if (node.parentId != null) {
           // Strip either 'sib:' or 'focal:' prefix to get the raw DB character id
           final charId = node.parentId!
               .replaceFirst('sib:', '')
+              .replaceFirst('snd:', '')
               .replaceFirst('focal:', '');
           final parentNode = ref.read(graphProvider).nodes
               .firstWhere((n) => n.id == node.parentId, orElse: () => node);
@@ -332,7 +334,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     if (!mounted) return;
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('No sound family for this character'),
+        content: Text('Nothing sounds like this character'),
         duration: Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ));
@@ -344,6 +346,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
 
   Future<void> _onNodeLongPress(GraphNode node) async {
     if (node.type != GraphNodeType.sibling &&
+        node.type != GraphNodeType.sound &&
         node.type != GraphNodeType.component) return;
     ref.read(activeSymbolProvider.notifier).set(node.label);
     ref.read(tabIndexProvider.notifier).set(0);
@@ -390,6 +393,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
   Widget build(BuildContext context) {
     final c        = context.colors;
     final graph    = ref.watch(graphProvider);
+    final shown    = graph.visible(); // hides siblings while 'Sounds like' is on
     final langMode = ref.watch(langModeProvider);
     final isKorean = langMode == LangMode.korean;
     final known    = ref.watch(knownSymbolsProvider).value ?? const <String>{};
@@ -524,18 +528,18 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
                     maxScale: 3.0,
                     child: GestureDetector(
                       onTapUp: (details) {
-                        final node = _hitTest(details.localPosition, graph.nodes);
+                        final node = _hitTest(details.localPosition, shown.nodes);
                         if (node != null) _onNodeTap(node);
                       },
                       onLongPressStart: (details) {
-                        final node = _hitTest(details.localPosition, graph.nodes);
+                        final node = _hitTest(details.localPosition, shown.nodes);
                         if (node != null) _onNodeLongPress(node);
                       },
                       child: SizedBox(
                         width: 800,
                         height: 800,
                         child: CustomPaint(
-                          painter: GraphPainter(graph,
+                          painter: GraphPainter(shown,
                               selectedId: _selectedId,
                               knownSymbols: known),
                           size: const Size(800, 800),
@@ -561,25 +565,17 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
 }
 
 // ── Sound-family toggle ───────────────────────────────────────────────────────
-/// "Sounds like" pill. When active, summarises the Vietnamese readings in the
-/// family, e.g. "青 · TÌNH ×3 · THANH ×2".
+/// "Sounds like" pill. When active, summarises the matches, e.g.
+/// "qíng · 5 same sound".
 class _SoundFamilyBar extends StatelessWidget {
   final GraphData graph;
   final VoidCallback onToggle;
   const _SoundFamilyBar({required this.graph, required this.onToggle});
 
   String _summary() {
-    final counts = <String, int>{};
-    for (final n in graph.nodes) {
-      if (n.type != GraphNodeType.sound) continue;
-      final hv = n.subLabel;
-      if (hv == null) continue; // rare characters with no Hán-Việt reading
-      counts[hv] = (counts[hv] ?? 0) + 1;
-    }
-    final entries = counts.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final parts = entries.take(4).map((e) => '${e.key} ×${e.value}');
-    return '${graph.soundAnchor} · ${parts.join(' · ')}';
+    final count =
+        graph.nodes.where((n) => n.type == GraphNodeType.sound).length;
+    return '${graph.soundAnchor} · $count same sound';
   }
 
   @override

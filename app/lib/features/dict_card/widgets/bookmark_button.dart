@@ -4,6 +4,7 @@ import '../../../core/services/database_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../collections/collections_screen.dart'
     show bookmarkedItemsProvider, bookmarkedSymbolsProvider;
+import '../../graph/graph_provider.dart' show knownSymbolsProvider;
 
 final _bookmarkStateProvider = FutureProvider.family<bool, String>(
   (ref, wordId) =>
@@ -31,6 +32,7 @@ class BookmarkButton extends ConsumerWidget {
         ref.invalidate(_bookmarkStateProvider(wordId));
         ref.invalidate(bookmarkedItemsProvider);
         ref.invalidate(bookmarkedSymbolsProvider);
+        ref.invalidate(knownSymbolsProvider); // graph constellation glow
       },
       child: compact
           ? _CompactButton(isBookmarked: isBookmarked)

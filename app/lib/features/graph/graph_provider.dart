@@ -97,9 +97,10 @@ class GraphNotifier extends Notifier<GraphData> {
     state = GraphData(focalSymbol: symbol, nodes: nodes, edges: edges, compoundPages: {});
   }
 
-  /// Toggle the phonetic "sound family" ring around the focal character.
-  /// Members that share a Hán-Việt reading sit side by side. Returns false
-  /// when the focal character has no sound family to show.
+  /// Toggle the "sounds like" ring around the focal character: characters with
+  /// exactly the same pinyin syllable and tone. They behave like siblings
+  /// (tap → compound words, long-press → Dict). Returns false when nothing
+  /// sounds like the focal character.
   Future<bool> toggleSoundFamily() async {
     if (state.soundAnchor != null) {
       _clearSoundFamily();
@@ -109,20 +110,18 @@ class GraphNotifier extends Notifier<GraphData> {
     if (focal == null || !focal.id.startsWith('focal:')) return false;
 
     final focalSymbol = state.focalSymbol;
+    final focalPinyin = focal.pinyin ?? '';
+    if (focalPinyin.isEmpty) return false;
     final charId = focal.id.replaceFirst('focal:', '');
-    final fam = await _db.graphDao.getSoundFamily(charId, focalSymbol);
+    final alikes = await _db.graphDao.getSoundAlikes(charId, focalPinyin);
     // Focal may have changed while the query ran
-    if (fam == null || fam.members.isEmpty || state.focalSymbol != focalSymbol) {
-      return false;
-    }
+    if (state.focalSymbol != focalSymbol || alikes.isEmpty) return false;
 
-    final members = [...fam.members]
-      ..sort((a, b) => a.hanViet.compareTo(b.hanViet));
-    final n = members.length;
     final newNodes = <GraphNode>[];
     final newEdges = <GraphEdge>[];
+    final n = alikes.length;
     for (var i = 0; i < n; i++) {
-      final m = members[i];
+      final m = alikes[i];
       final angle = (2 * pi * i / n) - pi / 2;
       final nodeId = 'snd:${m.id}';
       final reading = (m.hangul != null && m.hangul!.isNotEmpty)
@@ -133,22 +132,35 @@ class GraphNotifier extends Notifier<GraphData> {
         label: m.symbol, subLabel: m.hanViet.isEmpty ? null : m.hanViet,
         pinyin: reading.isEmpty ? null : reading,
         parentId: focal.id,
-        position: _canvasCenter + Offset(cos(angle) * (_r2 + 25), sin(angle) * (_r2 + 25)),
+        position: _canvasCenter +
+            Offset(cos(angle) * (_r2 + 10), sin(angle) * (_r2 + 10)),
       ));
       newEdges.add(GraphEdge(fromId: focal.id, toId: nodeId, type: GraphEdgeType.sound));
     }
+
     state = state.copyWith(
       nodes: [...state.nodes, ...newNodes],
       edges: [...state.edges, ...newEdges],
-      soundAnchor: fam.anchorSymbol,
+      soundAnchor: focalPinyin,
     );
     return true;
   }
 
+  /// Remove the sound ring and anything expanded from it (compound words).
   void _clearSoundFamily() {
+    final soundIds = state.nodes
+        .where((n) => n.type == GraphNodeType.sound)
+        .map((n) => n.id)
+        .toSet();
+    final removed = state.nodes
+        .where((n) => soundIds.contains(n.id) || soundIds.contains(n.parentId))
+        .map((n) => n.id)
+        .toSet();
     state = state.copyWith(
-      nodes: state.nodes.where((n) => n.type != GraphNodeType.sound).toList(),
-      edges: state.edges.where((e) => e.type != GraphEdgeType.sound).toList(),
+      nodes: state.nodes.where((n) => !removed.contains(n.id)).toList(),
+      edges: state.edges
+          .where((e) => !removed.contains(e.toId) && !removed.contains(e.fromId))
+          .toList(),
       clearSoundAnchor: true,
     );
   }
@@ -257,7 +269,8 @@ class GraphNotifier extends Notifier<GraphData> {
 
     // Collapse any other expanded sibling first (one at a time)
     for (final n in List.of(state.nodes)) {
-      if (n.type == GraphNodeType.sibling && n.isExpanded && n.id != nodeId) {
+      if ((n.type == GraphNodeType.sibling || n.type == GraphNodeType.sound) &&
+          n.isExpanded && n.id != nodeId) {
         _collapseChildren(n.id);
       }
     }
@@ -383,7 +396,8 @@ class GraphNotifier extends Notifier<GraphData> {
     final updatedEdges = state.edges.where((e) => !toRemove.contains(e.toId)).toList();
     // M3: use exact prefix matching to avoid false-positive UUID substring matches
     final newPages = Map<String, int>.from(state.compoundPages)
-      ..removeWhere((k, _) => toRemove.contains('sib:$k') || toRemove.contains('focal:$k'));
+      ..removeWhere((k, _) => toRemove.contains('sib:$k') ||
+          toRemove.contains('snd:$k') || toRemove.contains('focal:$k'));
     state = state.copyWith(nodes: updatedNodes, edges: updatedEdges, compoundPages: newPages);
   }
 

@@ -10,6 +10,7 @@ class AppTheme {
   static const Color iconic   = Color(0xFFA855F7); // purple-500 — iconic
   static const Color sky      = Color(0xFF38BDF8); // sky-400 — compounds
   static const Color learned  = Color(0xFF8B5CF6); // violet-500 — user nodes
+  static const Color constellation = Color(0xFFA3E635); // lime-400 — bookmarked/learned glow on the graph
 
   // ── Dark palette (warmer, less cold than slate) ──────────────────────────
   static const Color background  = Color(0xFF0D1117); // warmer dark

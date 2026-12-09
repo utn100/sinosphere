@@ -60,20 +60,20 @@ class GraphPainter extends CustomPainter {
             ..style = PaintingStyle.stroke);
     }
 
-    // Constellation glow — character nodes the user has bookmarked or learned
-    final isChar = node.type != GraphNodeType.compound &&
-        node.type != GraphNodeType.showMore;
-    if (isChar && knownSymbols.contains(node.label)) {
+    // Constellation glow — nodes (characters or compound words) the user has
+    // bookmarked or learned
+    final isGlowable = node.type != GraphNodeType.showMore;
+    if (isGlowable && knownSymbols.contains(node.label)) {
       canvas.drawCircle(
         node.position, r + 5,
         Paint()
-          ..color = AppTheme.hanviet.withAlpha(110)
+          ..color = AppTheme.constellation.withAlpha(110)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
       );
       canvas.drawCircle(
         node.position, r + 4,
         Paint()
-          ..color = AppTheme.hanviet.withAlpha(210)
+          ..color = AppTheme.constellation.withAlpha(210)
           ..strokeWidth = 1.6
           ..style = PaintingStyle.stroke,
       );

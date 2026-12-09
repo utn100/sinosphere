@@ -60,42 +60,24 @@ class GraphDao {
     )).toList();
   }
 
-  /// Phonetic "sound family": characters sharing the phonetic component of
-  /// [charId] — or, if [symbol] is itself a phonetic component, the characters
-  /// built on it. Most frequent first. Null when no family exists.
-  Future<({String anchorSymbol, List<Character> members})?> getSoundFamily(
-      String charId, String symbol, {int limit = 14}) async {
-    var anchor = await _db.customSelect('''
-      SELECT k.id AS id, k.symbol AS symbol
-      FROM character_components cc
-      JOIN components k ON k.id = cc.component_id
-      WHERE cc.character_id = ? AND cc.component_type = 'phonetic'
-      LIMIT 1
-    ''', variables: [Variable(charId)],
-        readsFrom: {_db.characterComponents, _db.components}).getSingleOrNull();
-    anchor ??= await _db.customSelect(
-      'SELECT id, symbol FROM components WHERE symbol = ? LIMIT 1',
-      variables: [Variable(symbol)], readsFrom: {_db.components},
-    ).getSingleOrNull();
-    if (anchor == null) return null;
-
+  /// Characters with exactly the same pinyin syllable AND tone as [pinyin]
+  /// (e.g. qíng → 情 氰 擎), most frequent first. Other tones are excluded.
+  Future<List<Character>> getSoundAlikes(
+      String charId, String pinyin, {int limit = 14}) async {
+    if (pinyin.trim().isEmpty) return [];
     final rows = await _db.customSelect('''
       SELECT c.id, c.symbol, c.pinyin, c.hangul, c.han_viet,
              c.english_def, c.etymology_story, c.decomposition, c.radical,
              c.hsk_level, c.jp_onyomi, c.stroke_count
-      FROM character_components cc
-      JOIN characters c ON c.id = cc.character_id
-      WHERE cc.component_id = ? AND cc.component_type = 'phonetic'
-        AND c.id != ?
+      FROM characters c
+      WHERE c.id != ? AND c.pinyin = ?
       ORDER BY (
         SELECT COUNT(*) FROM word_characters wc WHERE wc.character_id = c.id
       ) DESC
       LIMIT ?
-    ''', variables: [
-      Variable(anchor.read<String>('id')), Variable(charId), Variable(limit),
-    ], readsFrom: {_db.characterComponents, _db.characters}).get();
-
-    final members = rows.map((r) => Character(
+    ''', variables: [Variable(charId), Variable(pinyin), Variable(limit)],
+        readsFrom: {_db.characters, _db.wordCharacters}).get();
+    return rows.map((r) => Character(
       id: r.read('id'), symbol: r.read('symbol'), pinyin: r.read('pinyin'),
       hangul: r.readNullable('hangul'), hanViet: r.read('han_viet'),
       englishDef: r.read('english_def'), etymologyStory: r.readNullable('etymology_story'),
@@ -103,7 +85,6 @@ class GraphDao {
       hskLevel: r.readNullable('hsk_level'), jpOnyomi: r.readNullable('jp_onyomi'),
       strokeCount: r.read('stroke_count'),
     )).toList();
-    return (anchorSymbol: anchor.read<String>('symbol'), members: members);
   }
 
   /// Tier 3: paginated compounds ordered by HV resonance then frequency
