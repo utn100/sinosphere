@@ -1,7 +1,7 @@
 name: sinosphere_rosetta
 description: "Sinosphere — Hán-Việt Dictionary for Vietnamese learners of Chinese"
 publish_to: 'none'
-version: 1.0.1+2
+version: 1.0.2+4
 
 environment:
   sdk: ^3.13.0
@@ -30,6 +30,9 @@ dependencies:
   # URL launcher (Google lookup)
   url_launcher: ^6.3.1
 
+  # Native share sheet
+  share_plus: ^13.3.1
+
   # Loading skeleton
   shimmer: ^3.0.0
 
@@ -48,6 +51,10 @@ dependencies:
   # Notifications
   flutter_local_notifications: ^18.0.0
   flutter_timezone: 4.1.0
+
+  # Coach marks / onboarding tour
+  tutorial_coach_mark: ^1.3.4
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:

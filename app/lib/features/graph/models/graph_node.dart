@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-enum GraphNodeType { focal, root, component, sibling, compound, showMore }
+enum GraphNodeType { focal, root, component, sibling, compound, showMore, sound }
 
 class GraphNode {
   final String id;
@@ -40,6 +40,7 @@ class GraphNode {
       case GraphNodeType.sibling:  return 18;
       case GraphNodeType.compound: return 14;
       case GraphNodeType.showMore: return 12;
+      case GraphNodeType.sound:    return 18;
     }
   }
 }

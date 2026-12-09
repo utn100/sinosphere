@@ -9,6 +9,8 @@ import '../collections/collections_screen.dart' show bookmarkedSymbolsProvider, 
 import '../shell/app_shell.dart' show tabIndexProvider;
 import '../graph/graph_provider.dart' show graphProvider, koreanGraphSearchProvider;
 import '../practice/practice_screen.dart';
+import '../coach_mark/coach_mark_service.dart'
+    show coachSearchBarKey, coachComponentRowKey, coachBookmarkKey;
 import 'dict_card_provider.dart';
 import 'widgets/character_hero.dart';
 import 'widgets/component_tree.dart';
@@ -124,6 +126,7 @@ class DictCardScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: SinosphereSearchBar(
+              key: coachSearchBarKey,
               placeholder: isKorean
                   ? 'Search: 학교 / hak-gyo / school...'
                   : 'Search: 晨 / chén / morning / THẦN...',
@@ -867,6 +870,7 @@ class _CharacterCardBody extends ConsumerWidget {
             character: char,
             hskLevel: detail.hskLevel,
             isBookmarked: isBookmarked,
+            bookmarkButtonKey: coachBookmarkKey,
             onBookmarkTap: () async {
               await db.collectionDao.toggleBookmark(char.id);
               ref.invalidate(bookmarkProvider(char.id));
@@ -889,6 +893,7 @@ class _CharacterCardBody extends ConsumerWidget {
           ComponentTree(
             components: detail.components,
             decomposition: char.decomposition ?? '',
+            firstRowKey: coachComponentRowKey,
             onComponentTap: (compSymbol) {
               // Save current symbol for back navigation, then navigate to component
               ref.read(previousSymbolProvider.notifier).set(char.symbol);

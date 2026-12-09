@@ -7,6 +7,8 @@ import 'core/services/database_provider.dart';
 import 'core/services/lang_mode_provider.dart';
 import 'core/services/notification_service.dart'
     show notificationContainer, scheduleWordOfDay, initNotifications;
+import 'features/coach_mark/coach_mark_service.dart'
+    show CoachMarkNotifier, GraphCoachMarkNotifier;
 import 'app.dart';
 
 void main() async {
@@ -27,6 +29,8 @@ void main() async {
   if (storedTheme == 'dark')   ThemeModeNotifier.cached = ThemeMode.dark;
   if (storedTheme == 'light')  ThemeModeNotifier.cached = ThemeMode.light;
   if (storedTheme == 'system') ThemeModeNotifier.cached = ThemeMode.system;
+  CoachMarkNotifier.cached       = prefs.getBool('sinosphere_coach_mark_done')    ?? false;
+  GraphCoachMarkNotifier.cached  = prefs.getBool('sinosphere_graph_coach_done')   ?? false;
 
   final db = await dbFuture;
   final container = ProviderContainer(

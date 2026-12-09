@@ -489,6 +489,29 @@ class CollectionDao {
     );
   }
 
+  /// Symbols of every character "in the user's constellation": characters that
+  /// are bookmarked directly, or that appear in a bookmarked / memorized word.
+  Future<Set<String>> getKnownCharacterSymbols() async {
+    final rows = await _db.customSelect('''
+      SELECT c.symbol AS symbol
+      FROM user_collection_words ucw
+      JOIN characters c ON c.id = ucw.word_id
+      WHERE ucw.collection_id = ? OR ucw.collection_id LIKE 'memorized%'
+      UNION
+      SELECT c.symbol AS symbol
+      FROM user_collection_words ucw
+      JOIN word_characters wc ON wc.word_id = ucw.word_id
+      JOIN characters c ON c.id = wc.character_id
+      WHERE ucw.collection_id = ? OR ucw.collection_id LIKE 'memorized%'
+    ''', variables: [
+      Variable(bookmarksCollectionId),
+      Variable(bookmarksCollectionId),
+    ], readsFrom: {
+      _db.userCollectionWords, _db.characters, _db.wordCharacters,
+    }).get();
+    return rows.map((r) => r.read<String>('symbol')).toSet();
+  }
+
   Future<List<String>> getBookmarkedSymbols() async {
     final rows = await _db.customSelect('''
       SELECT display FROM (

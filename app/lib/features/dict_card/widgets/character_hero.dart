@@ -8,6 +8,7 @@ class CharacterHero extends StatelessWidget {
   final bool isBookmarked;
   final VoidCallback onBookmarkTap;
   final VoidCallback? onPracticeTap;
+  final GlobalKey? bookmarkButtonKey;
 
   const CharacterHero({
     super.key,
@@ -16,6 +17,7 @@ class CharacterHero extends StatelessWidget {
     required this.isBookmarked,
     required this.onBookmarkTap,
     this.onPracticeTap,
+    this.bookmarkButtonKey,
   });
 
   @override
@@ -76,6 +78,7 @@ class CharacterHero extends StatelessWidget {
                 GestureDetector(
                   onTap: onBookmarkTap,
                   child: Container(
+                    key: bookmarkButtonKey,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(color: c.surf, borderRadius: BorderRadius.circular(14)),
                     child: Icon(

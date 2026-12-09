@@ -18,12 +18,20 @@ const _spread = pi / 3;
 // Top radicals by character count
 final topRadicalsProvider = FutureProvider<List<String>>((ref) async {
   final rows = await ref.read(databaseProvider).customSelect('''
-    SELECT radical FROM characters
-    WHERE radical IS NOT NULL AND radical != ''
-    GROUP BY radical ORDER BY COUNT(*) DESC LIMIT 214
+    SELECT c.radical FROM characters c
+    WHERE c.radical IS NOT NULL AND c.radical != ''
+      AND EXISTS (SELECT 1 FROM characters s WHERE s.symbol = c.radical)
+    GROUP BY c.radical ORDER BY COUNT(*) DESC LIMIT 214
   ''', readsFrom: {}).get();
   return rows.map((r) => r.read<String>('radical')).toList();
 });
+
+/// Characters the user has bookmarked or learned (directly or via a word).
+/// Drives the "constellation" glow on graph nodes. Invalidated whenever the
+/// Graph tab becomes visible so it reflects the latest bookmarks/memorized.
+final knownSymbolsProvider = FutureProvider.autoDispose<Set<String>>(
+  (ref) => ref.read(databaseProvider).collectionDao.getKnownCharacterSymbols(),
+);
 
 class GraphNotifier extends Notifier<GraphData> {
   AppDatabase get _db => ref.read(databaseProvider);
@@ -87,6 +95,62 @@ class GraphNotifier extends Notifier<GraphData> {
     }
 
     state = GraphData(focalSymbol: symbol, nodes: nodes, edges: edges, compoundPages: {});
+  }
+
+  /// Toggle the phonetic "sound family" ring around the focal character.
+  /// Members that share a Hán-Việt reading sit side by side. Returns false
+  /// when the focal character has no sound family to show.
+  Future<bool> toggleSoundFamily() async {
+    if (state.soundAnchor != null) {
+      _clearSoundFamily();
+      return true;
+    }
+    final focal = state.nodes.where((n) => n.type == GraphNodeType.focal).firstOrNull;
+    if (focal == null || !focal.id.startsWith('focal:')) return false;
+
+    final focalSymbol = state.focalSymbol;
+    final charId = focal.id.replaceFirst('focal:', '');
+    final fam = await _db.graphDao.getSoundFamily(charId, focalSymbol);
+    // Focal may have changed while the query ran
+    if (fam == null || fam.members.isEmpty || state.focalSymbol != focalSymbol) {
+      return false;
+    }
+
+    final members = [...fam.members]
+      ..sort((a, b) => a.hanViet.compareTo(b.hanViet));
+    final n = members.length;
+    final newNodes = <GraphNode>[];
+    final newEdges = <GraphEdge>[];
+    for (var i = 0; i < n; i++) {
+      final m = members[i];
+      final angle = (2 * pi * i / n) - pi / 2;
+      final nodeId = 'snd:${m.id}';
+      final reading = (m.hangul != null && m.hangul!.isNotEmpty)
+          ? '${m.pinyin} · ${m.hangul}'
+          : m.pinyin;
+      newNodes.add(GraphNode(
+        id: nodeId, type: GraphNodeType.sound,
+        label: m.symbol, subLabel: m.hanViet.isEmpty ? null : m.hanViet,
+        pinyin: reading.isEmpty ? null : reading,
+        parentId: focal.id,
+        position: _canvasCenter + Offset(cos(angle) * (_r2 + 25), sin(angle) * (_r2 + 25)),
+      ));
+      newEdges.add(GraphEdge(fromId: focal.id, toId: nodeId, type: GraphEdgeType.sound));
+    }
+    state = state.copyWith(
+      nodes: [...state.nodes, ...newNodes],
+      edges: [...state.edges, ...newEdges],
+      soundAnchor: fam.anchorSymbol,
+    );
+    return true;
+  }
+
+  void _clearSoundFamily() {
+    state = state.copyWith(
+      nodes: state.nodes.where((n) => n.type != GraphNodeType.sound).toList(),
+      edges: state.edges.where((e) => e.type != GraphEdgeType.sound).toList(),
+      clearSoundAnchor: true,
+    );
   }
 
   Future<void> setFocalWord(String wordSimplified, List<String> charSymbols) async {

@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tutorial_coach_mark/tutorial_coach_mark.dart' show TargetPosition;
+import 'package:vector_math/vector_math_64.dart' show Vector3;
 import '../../core/database/database.dart';
 import '../../core/services/database_provider.dart';
 import '../../core/services/lang_mode_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../coach_mark/coach_mark_service.dart'
+    show graphCoachMarkProvider, graphCoachSearchKey, graphCoachRadicalKey,
+         graphCoachCanvasKey, showGraphCoachMarkTour;
 import '../dict_card/dict_card_provider.dart';
 import '../dict_card/widgets/word_enrichment.dart';
 import '../dict_card/widgets/bookmark_button.dart';
@@ -13,6 +18,7 @@ import '../search/search_bar.dart';
 import 'graph_provider.dart';
 import 'graph_painter.dart';
 import 'korean_graph_view.dart';
+import 'models/graph_data.dart';
 import 'models/graph_node.dart';
 import 'widgets/graph_legend.dart';
 
@@ -49,6 +55,112 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     });
   }
 
+  Future<void> _maybeShowGraphTour() async {
+    if (!mounted) return;
+    final done = ref.read(graphCoachMarkProvider);
+    if (done) return;
+
+    // Wait for setFocal to populate the graph (poll up to 2 s)
+    for (var i = 0; i < 20; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      if (!mounted) return;
+      if (ref.read(graphProvider).nodes.isNotEmpty) break;
+    }
+    if (!mounted) return;
+
+    // Load compound words onto the focal node so the compound step is non-empty.
+    // Only expand if no compound nodes exist yet (expandFocalCompounds toggles).
+    final graph = ref.read(graphProvider);
+    final focalNode = graph.nodes.where((n) => n.type == GraphNodeType.focal).firstOrNull;
+    final hasCompounds = graph.nodes.any((n) => n.type == GraphNodeType.compound);
+    if (focalNode != null && !hasCompounds && graph.focalSymbol.length == 1) {
+      final db = ref.read(databaseProvider);
+      final char = await db.characterDao.getBySymbol(graph.focalSymbol);
+      if (!mounted) return;
+      if (char != null) {
+        await ref
+            .read(graphProvider.notifier)
+            .expandFocalCompounds(char.id, focalNode.id, graph.focalSymbol);
+        if (!mounted) return;
+      }
+    }
+
+    // Expand the first component so sibling nodes are present for the tour.
+    // Siblings only appear after expandComponent — they aren't in the initial setFocal state.
+    final graphAfterCompounds = ref.read(graphProvider);
+    final firstComp = graphAfterCompounds.nodes
+        .where((n) => n.type == GraphNodeType.component && !n.isExpanded)
+        .firstOrNull;
+    final hasSiblings = graphAfterCompounds.nodes.any((n) => n.type == GraphNodeType.sibling);
+    if (firstComp != null && !hasSiblings) {
+      final compDbId    = firstComp.id.replaceFirst('comp:', '');
+      final parentNodeId = firstComp.parentId ?? '';
+      final charDbId    = parentNodeId.contains(':') ? parentNodeId.split(':').last : '';
+      if (charDbId.isNotEmpty) {
+        await ref.read(graphProvider.notifier).expandComponent(compDbId, charDbId);
+        if (!mounted) return;
+      }
+    }
+
+    // Re-fit now that compound nodes are in the graph and canvas has repainted
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    if (!mounted) return;
+    _fitGraphToViewport();
+
+    // One more frame for the viewport transform to settle before computing
+    // screen-space coordinates for each node target
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (!mounted) return;
+
+    final nodeTargets = _buildNodeTourTargets();
+    showGraphCoachMarkTour(
+      context: context,
+      ref: ref,
+      nodeTargets: nodeTargets,
+    );
+  }
+
+  /// Converts a canvas-space [Offset] to screen-space using the current
+  /// InteractiveViewer transform and the canvas viewport's screen position.
+  Offset? _nodeToScreen(Offset canvasPos) {
+    final canvasBox = graphCoachCanvasKey.currentContext
+        ?.findRenderObject() as RenderBox?;
+    if (canvasBox == null) return null;
+    final viewportOrigin = canvasBox.localToGlobal(Offset.zero);
+
+    final matrix = _transformCtrl.value;
+    final vec = matrix.transform3(Vector3(canvasPos.dx, canvasPos.dy, 0));
+    return viewportOrigin + Offset(vec.x, vec.y);
+  }
+
+  /// Builds [TargetPosition]s for one node of each type present in the graph,
+  /// in traversal order: focal → component → sibling → compound.
+  List<({GraphNodeType type, TargetPosition pos})> _buildNodeTourTargets() {
+    final nodes = ref.read(graphProvider).nodes;
+    final results = <({GraphNodeType type, TargetPosition pos})>[];
+
+    for (final type in const [
+      GraphNodeType.focal,
+      GraphNodeType.component,
+      GraphNodeType.sibling,
+      GraphNodeType.compound,
+    ]) {
+      final node = nodes.where((n) => n.type == type).firstOrNull;
+      if (node == null) continue;
+      final screen = _nodeToScreen(node.position);
+      if (screen == null) continue;
+      final diameter = node.radius * 2 + 16;
+      results.add((
+        type: type,
+        pos: TargetPosition(
+          Size(diameter, diameter),
+          screen - Offset(diameter / 2, diameter / 2),
+        ),
+      ));
+    }
+    return results;
+  }
+
   void _centerGraph() {
     final size = context.size;
     if (size == null) return;
@@ -56,6 +168,55 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     final dx = (size.width  - canvasSize) / 2;
     final dy = (size.height - canvasSize) / 2;
     _transformCtrl.value = Matrix4.translationValues(dx, dy, 0);
+  }
+
+  /// Fit all current graph nodes into the viewport with padding.
+  /// The focal node is anchored near the upper-centre; the translation is
+  /// then clamped so the full bounding box stays within the padded viewport.
+  void _fitGraphToViewport({double padding = 60.0}) {
+    final size = context.size;
+    if (size == null) return;
+    final nodes = ref.read(graphProvider).nodes;
+    if (nodes.isEmpty) return;
+
+    // Bounding box in canvas space
+    double minX = double.infinity, minY = double.infinity;
+    double maxX = double.negativeInfinity, maxY = double.negativeInfinity;
+    for (final n in nodes) {
+      final r = n.radius;
+      if (n.position.dx - r < minX) minX = n.position.dx - r;
+      if (n.position.dy - r < minY) minY = n.position.dy - r;
+      if (n.position.dx + r > maxX) maxX = n.position.dx + r;
+      if (n.position.dy + r > maxY) maxY = n.position.dy + r;
+    }
+
+    final contentW = maxX - minX;
+    final contentH = maxY - minY;
+    if (contentW <= 0 || contentH <= 0) return;
+
+    final availW = size.width  - padding * 2;
+    final availH = size.height - padding * 2;
+    final scaleX = availW / contentW;
+    final scaleY = availH / contentH;
+    final scale  = (scaleX < scaleY ? scaleX : scaleY).clamp(0.3, 1.0);
+
+    // Anchor focal node at horizontal centre, 35 % from top of available area.
+    final focal = nodes.where((n) => n.type == GraphNodeType.focal).firstOrNull;
+    final focalCanvas = focal?.position ?? Offset((minX + maxX) / 2, (minY + maxY) / 2);
+    var tx = size.width  / 2 - focalCanvas.dx * scale;
+    var ty = padding + availH * 0.35 - focalCanvas.dy * scale;
+
+    // Clamp so the full bounding box stays inside the padded viewport.
+    // Left/top: bbox scaled left/top edge must be >= padding.
+    tx = tx.clamp(padding - minX * scale, double.infinity);
+    ty = ty.clamp(padding - minY * scale, double.infinity);
+    // Right/bottom: bbox scaled right/bottom edge must be <= size - padding.
+    tx = tx.clamp(double.negativeInfinity, size.width  - padding - maxX * scale);
+    ty = ty.clamp(double.negativeInfinity, size.height - padding - maxY * scale);
+
+    final m = Matrix4.diagonal3Values(scale, scale, 1.0);
+    m.setTranslationRaw(tx, ty, 0);
+    _transformCtrl.value = m;
   }
 
   @override
@@ -66,6 +227,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
 
   Future<void> _onNodeTap(GraphNode node) async {
     setState(() => _selectedId = node.id);
+    _maybeShowTapTip();
 
     final notifier = ref.read(graphProvider.notifier);
     final db = ref.read(databaseProvider);
@@ -118,6 +280,13 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
           _showRelatedSheet(cw);
         }
 
+      case GraphNodeType.sound:
+        // Hop to the tapped character — follow the sound family across the graph
+        await notifier.setFocal(node.label);
+        if (!mounted) return;
+        setState(() => _selectedId = null);
+        _centerGraph();
+
       case GraphNodeType.showMore:
         if (node.parentId != null) {
           // Strip either 'sib:' or 'focal:' prefix to get the raw DB character id
@@ -135,7 +304,43 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     }
   }
 
-  static const _graphTipKey = 'sinosphere_graph_tip_shown';
+  static const _graphTipKey    = 'sinosphere_graph_tip_shown';
+  static const _graphTapTipKey = 'sinosphere_graph_tap_tip_shown';
+
+  Future<void> _maybeShowTapTip() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_graphTapTipKey) ?? false) return;
+    await prefs.setBool(_graphTapTipKey, true);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text(
+          'Tap a node to expand it. '
+          'Components drill into radicals · Siblings share the same root · '
+          'Compounds show word meanings.',
+        ),
+        duration: const Duration(seconds: 5),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  Future<void> _toggleSoundFamily() async {
+    final ok = await ref.read(graphProvider.notifier).toggleSoundFamily();
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('No sound family for this character'),
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ));
+      return;
+    }
+    // Zoom out so the new outer ring is fully visible
+    if (ref.read(graphProvider).soundAnchor != null) _fitGraphToViewport();
+  }
 
   Future<void> _onNodeLongPress(GraphNode node) async {
     if (node.type != GraphNodeType.sibling &&
@@ -187,6 +392,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     final graph    = ref.watch(graphProvider);
     final langMode = ref.watch(langModeProvider);
     final isKorean = langMode == LangMode.korean;
+    final known    = ref.watch(knownSymbolsProvider).value ?? const <String>{};
 
     // Reset radical pill whenever focal symbol changes (e.g. navigating from dict card or collections)
     ref.listen(graphProvider, (prev, next) async {
@@ -200,6 +406,14 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
       }
     });
 
+    // Fire Graph coach mark the first time the user navigates to this tab
+    ref.listen(tabIndexProvider, (prev, next) {
+      if (next == 1 && prev != 1) {
+        ref.invalidate(knownSymbolsProvider); // refresh constellation glow
+        _maybeShowGraphTour();
+      }
+    });
+
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
@@ -210,6 +424,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: SinosphereSearchBar(
+              key: graphCoachSearchKey,
               onResultSelected: (result) async {
                 if (result.simplified.length == 1) {
                   ref.read(activeSymbolProvider.notifier).set(result.simplified);
@@ -236,6 +451,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
               GestureDetector(
                 onTap: () => setState(() => _radicalBarVisible = !_radicalBarVisible),
                 child: Container(
+                  key: graphCoachRadicalKey,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: AppTheme.hanviet.withAlpha(26),
@@ -263,6 +479,16 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
           ),
           const SizedBox(height: 6),
 
+          // Sound-family toggle + reading summary
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _SoundFamilyBar(
+              graph: graph,
+              onToggle: _toggleSoundFamily,
+            ),
+          ),
+          const SizedBox(height: 6),
+
           // Radical picker bar — collapsible
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
@@ -287,6 +513,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
 
           // Canvas
           Expanded(
+            key: graphCoachCanvasKey,
             child: graph.nodes.isEmpty
                 ? Center(child: CircularProgressIndicator(
                     strokeWidth: 2, color: AppTheme.hanviet))
@@ -308,7 +535,9 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
                         width: 800,
                         height: 800,
                         child: CustomPaint(
-                          painter: GraphPainter(graph, selectedId: _selectedId),
+                          painter: GraphPainter(graph,
+                              selectedId: _selectedId,
+                              knownSymbols: known),
                           size: const Size(800, 800),
                         ),
                       ),
@@ -328,6 +557,66 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
         ]),  // Column
       ),    // SafeArea
     );
+  }
+}
+
+// ── Sound-family toggle ───────────────────────────────────────────────────────
+/// "Sounds like" pill. When active, summarises the Vietnamese readings in the
+/// family, e.g. "青 · TÌNH ×3 · THANH ×2".
+class _SoundFamilyBar extends StatelessWidget {
+  final GraphData graph;
+  final VoidCallback onToggle;
+  const _SoundFamilyBar({required this.graph, required this.onToggle});
+
+  String _summary() {
+    final counts = <String, int>{};
+    for (final n in graph.nodes) {
+      if (n.type != GraphNodeType.sound) continue;
+      final hv = n.subLabel;
+      if (hv == null) continue; // rare characters with no Hán-Việt reading
+      counts[hv] = (counts[hv] ?? 0) + 1;
+    }
+    final entries = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final parts = entries.take(4).map((e) => '${e.key} ×${e.value}');
+    return '${graph.soundAnchor} · ${parts.join(' · ')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final active = graph.soundAnchor != null;
+    const color = AppTheme.phonetic;
+    return Row(children: [
+      GestureDetector(
+        onTap: onToggle,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: color.withAlpha(active ? 46 : 20),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withAlpha(active ? 200 : 80)),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.graphic_eq, size: 14, color: color),
+            const SizedBox(width: 5),
+            const Text('Sounds like',
+                style: TextStyle(color: color, fontSize: 11,
+                    fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ),
+      if (active) ...[
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(_summary(),
+              maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: c.textMuted, fontSize: 11,
+                  fontWeight: FontWeight.w600)),
+        ),
+      ] else
+        const Spacer(),
+    ]);
   }
 }
 

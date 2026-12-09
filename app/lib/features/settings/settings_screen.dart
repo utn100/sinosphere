@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../../app.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/ai_service.dart';
@@ -8,6 +11,15 @@ import '../../core/services/notification_service.dart'
     show kNotifEnabled, kNotifHour, kNotifMinute, kNotifOnOpen,
          scheduleWordOfDay, notificationContainer,
          notifDiagnostics, sendTestNotificationNow, scheduleTestInOneMinute;
+import '../coach_mark/coach_mark_service.dart'
+    show coachMarkProvider, graphCoachMarkProvider, showCoachMarkTour;
+import '../shell/app_shell.dart' show tabIndexProvider;
+
+/// Installed app version, e.g. "1.0.2 (3)", read from the platform build info.
+final appVersionProvider = FutureProvider<String>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return '${info.version} (${info.buildNumber})';
+});
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -333,6 +345,49 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: 28),
 
+            // ── Actions ──────────────────────────────────────────────
+            _SectionHeader(label: 'ACTIONS', c: c),
+            const SizedBox(height: 8),
+            _SettingsRow(
+              c: c,
+              label: 'Rate the app',
+              subtitle: 'Opens Play Store',
+              trailing: Icon(Icons.star_outline, color: c.textMuted, size: 20),
+              onTap: _launchRateUrl,
+            ),
+            const SizedBox(height: 8),
+            _SettingsRow(
+              c: c,
+              label: 'Share Sinosphere',
+              subtitle: 'Tell a friend about the app',
+              trailing: Icon(Icons.share_outlined, color: c.textMuted, size: 20),
+              onTap: _shareApp,
+            ),
+            const SizedBox(height: 8),
+            _SettingsRow(
+              c: c,
+              label: 'App guide',
+              subtitle: 'Replay the feature walkthrough',
+              trailing: Icon(Icons.menu_book_outlined, color: c.textMuted, size: 20),
+              onTap: () async {
+                await Future.wait([
+                  ref.read(coachMarkProvider.notifier).reset(),
+                  ref.read(graphCoachMarkProvider.notifier).reset(),
+                ]);
+                if (!mounted) return;
+                ref.read(tabIndexProvider.notifier).set(0);
+                Navigator.of(context).pop();
+                // Wait for the Settings route to finish popping so the nav bar
+                // is fully visible before buildCoachTargets reads its render box.
+                await Future.delayed(const Duration(milliseconds: 350));
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                showCoachMarkTour(context: context, ref: ref);
+              },
+            ),
+
+            const SizedBox(height: 28),
+
             // ── About ────────────────────────────────────────────────
             _SectionHeader(label: 'ABOUT', c: c),
             const SizedBox(height: 8),
@@ -345,7 +400,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               child: Column(
                 children: [
-                  _InfoRow(c: c, label: 'Version', value: '1.0.0'),
+                  _InfoRow(c: c, label: 'Version',
+                      value: ref.watch(appVersionProvider).value ?? '…'),
                   Divider(height: 16, thickness: 0.5, color: c.border),
                   _InfoRow(c: c, label: 'DB', value: '82 MB'),
                   Divider(height: 16, thickness: 0.5, color: c.border),
@@ -390,8 +446,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ref.invalidate(llmSettingsProvider);
   }
 
-  Future<void> _testConnection(LlmSettings s) async {
-    setState(() { _testing = true; _testResult = null; });
+  Future<void> _launchRateUrl() async {
+    final market = Uri.parse('market://details?id=com.sinosphere.sinosphere_rosetta');
+    final web    = Uri.parse('https://play.google.com/store/apps/details?id=com.sinosphere.sinosphere_rosetta');
+    if (await canLaunchUrl(market)) {
+      await launchUrl(market, mode: LaunchMode.externalApplication);
+    } else {
+      await launchUrl(web, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  Future<void> _shareApp() async {
+    await SharePlus.instance.share(
+      ShareParams(
+        text: 'Learn Chinese & Korean vocabulary with Sinosphere! '
+              'https://play.google.com/store/apps/details?id=com.sinosphere.sinosphere_rosetta',
+      ),
+    );
+  }
+
+  Future<void> _testConnection(LlmSettings s) async {    setState(() { _testing = true; _testResult = null; });
     final ai     = ref.read(aiServiceProvider);
     String? result;
     String? errorMsg;

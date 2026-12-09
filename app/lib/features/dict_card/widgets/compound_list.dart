@@ -13,7 +13,8 @@ final _wordBookmarkProvider = FutureProvider.family<bool, String>((ref, wordId) 
 class CompoundList extends StatelessWidget {
   final List<CompoundWord> compounds;
   final void Function(CompoundWord) onTap;
-  const CompoundList({super.key, required this.compounds, required this.onTap});
+  final GlobalKey? firstRowKey;
+  const CompoundList({super.key, required this.compounds, required this.onTap, this.firstRowKey});
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +50,7 @@ class CompoundList extends StatelessWidget {
           final word = e.value;
           return Column(children: [
             if (i > 0) Divider(height: 0.5, thickness: 0.5, color: c.border, indent: 16, endIndent: 16),
-            _CompoundRow(word: word, onTap: () => onTap(word)),
+            _CompoundRow(key: i == 0 ? firstRowKey : null, word: word, onTap: () => onTap(word)),
           ]);
         }),
         const SizedBox(height: 4),
@@ -61,7 +62,7 @@ class CompoundList extends StatelessWidget {
 class _CompoundRow extends ConsumerWidget {
   final CompoundWord word;
   final VoidCallback onTap;
-  const _CompoundRow({required this.word, required this.onTap});
+  const _CompoundRow({super.key, required this.word, required this.onTap});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

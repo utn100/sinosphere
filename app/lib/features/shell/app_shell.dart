@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app.dart' show themeModeProvider;
 import '../../core/services/lang_mode_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../coach_mark/coach_mark_service.dart'
+    show coachModePillKey, coachSettingsGearKey, coachGraphNavKey, coachMarkProvider, showCoachMarkTour;
 import '../dict_card/dict_card_screen.dart';
 import '../collections/collections_screen.dart';
 import '../graph/graph_screen.dart';
 import '../reader/reader_screen.dart';
 import '../settings/settings_screen.dart';
+import 'tab_index_provider.dart';
 
-class TabIndexNotifier extends Notifier<int> {
-  @override
-  int build() => 0;
-  void set(int i) => state = i;
-}
-
-final tabIndexProvider = NotifierProvider<TabIndexNotifier, int>(TabIndexNotifier.new);
+export 'tab_index_provider.dart' show tabIndexProvider;
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
@@ -25,9 +22,20 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
+  DateTime? _lastBackPress;
+
   @override
   void initState() {
     super.initState();
+    // Show coach mark tour on first launch, after the first frame so all
+    // GlobalKeys are attached (search bar, mode pill, component row).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final shown = ref.read(coachMarkProvider);
+      if (!shown) {
+        showCoachMarkTour(context: context, ref: ref);
+      }
+    });
   }
 
   @override
@@ -36,7 +44,25 @@ class _AppShellState extends ConsumerState<AppShell> {
     final langMode = ref.watch(langModeProvider);
     final isKorean = langMode == LangMode.korean;
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        final now = DateTime.now();
+        if (_lastBackPress != null &&
+            now.difference(_lastBackPress!) < const Duration(seconds: 2)) {
+          SystemNavigator.pop();
+          return;
+        }
+        _lastBackPress = now;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Press back again to exit'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      },
+      child: Scaffold(
       appBar: AppBar(
         toolbarHeight: 48,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -53,6 +79,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         ),
         actions: [
           IconButton(
+            key: coachSettingsGearKey,
             icon: Icon(Icons.tune,
                 color: isKorean ? const Color(0xFF818CF8) : AppTheme.coral,
                 size: 20),
@@ -63,7 +90,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: _LangModePill(langMode: langMode),
+            child: _LangModePill(key: coachModePillKey, langMode: langMode),
           ),
         ],
       ),
@@ -77,6 +104,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         ],
       ),
       bottomNavigationBar: NavigationBar(
+        key: coachGraphNavKey,
         selectedIndex: tabIndex,
         onDestinationSelected: (i) => ref.read(tabIndexProvider.notifier).set(i),
         destinations: const [
@@ -86,13 +114,14 @@ class _AppShellState extends ConsumerState<AppShell> {
           NavigationDestination(icon: Icon(Icons.layers_outlined),    selectedIcon: Icon(Icons.layers),    label: 'Decks'),
         ],
       ),
-    );
+    ), // Scaffold
+    ); // PopScope
   }
 }
 
 class _LangModePill extends ConsumerWidget {
   final LangMode langMode;
-  const _LangModePill({required this.langMode});
+  const _LangModePill({super.key, required this.langMode});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

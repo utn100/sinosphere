@@ -7,8 +7,10 @@ import 'models/graph_edge.dart';
 class GraphPainter extends CustomPainter {
   final GraphData graph;
   final String? selectedId;
+  /// Symbols the user has bookmarked/learned — drawn with a glow ring.
+  final Set<String> knownSymbols;
 
-  GraphPainter(this.graph, {this.selectedId});
+  GraphPainter(this.graph, {this.selectedId, this.knownSymbols = const {}});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -29,7 +31,7 @@ class GraphPainter extends CustomPainter {
         ..strokeWidth = edge.type == GraphEdgeType.decomposition ? 1.5 : 1.0
         ..style = PaintingStyle.stroke;
 
-      if (edge.type == GraphEdgeType.sibling) {
+      if (edge.type == GraphEdgeType.sibling || edge.type == GraphEdgeType.sound) {
         // Dashed line
         _drawDashedLine(canvas, from.position, to.position, paint);
       } else {
@@ -58,6 +60,25 @@ class GraphPainter extends CustomPainter {
             ..style = PaintingStyle.stroke);
     }
 
+    // Constellation glow — character nodes the user has bookmarked or learned
+    final isChar = node.type != GraphNodeType.compound &&
+        node.type != GraphNodeType.showMore;
+    if (isChar && knownSymbols.contains(node.label)) {
+      canvas.drawCircle(
+        node.position, r + 5,
+        Paint()
+          ..color = AppTheme.hanviet.withAlpha(110)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+      );
+      canvas.drawCircle(
+        node.position, r + 4,
+        Paint()
+          ..color = AppTheme.hanviet.withAlpha(210)
+          ..strokeWidth = 1.6
+          ..style = PaintingStyle.stroke,
+      );
+    }
+
     // Fill
     canvas.drawCircle(node.position, r,
         Paint()..color = color.withAlpha(node.type == GraphNodeType.compound ? 38 : 200));
@@ -77,6 +98,7 @@ class GraphPainter extends CustomPainter {
       GraphNodeType.sibling  => 13.0,
       GraphNodeType.compound => 10.0,
       GraphNodeType.showMore => 10.0,
+      GraphNodeType.sound    => 13.0,
     };
 
     final tp = TextPainter(
@@ -155,6 +177,7 @@ class GraphPainter extends CustomPainter {
       case GraphNodeType.sibling:  return AppTheme.sky;
       case GraphNodeType.compound: return AppTheme.hanviet;  // amber — ZH compounds
       case GraphNodeType.showMore: return AppTheme.textSecond;
+      case GraphNodeType.sound:    return AppTheme.phonetic;
       case GraphNodeType.component:
         switch (node.componentType) {
           case 'semantic': return AppTheme.semantic;
@@ -170,10 +193,13 @@ class GraphPainter extends CustomPainter {
       case GraphEdgeType.decomposition: return _nodeColor(from);
       case GraphEdgeType.sibling:       return AppTheme.sky;
       case GraphEdgeType.compound:      return AppTheme.hanviet;
+      case GraphEdgeType.sound:         return AppTheme.phonetic;
     }
   }
 
   @override
   bool shouldRepaint(GraphPainter old) =>
-      old.graph != graph || old.selectedId != selectedId;
+      old.graph != graph ||
+      old.selectedId != selectedId ||
+      old.knownSymbols != knownSymbols;
 }
