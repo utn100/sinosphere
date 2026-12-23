@@ -5,6 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/database_provider.dart';
+import '../../../core/services/curation_provider.dart';
+import '../../../core/services/ui_lang_provider.dart';
+import '../../../l10n/app_localizations.dart';
 import '../dict_card_provider.dart';
 
 class EtymologyCard extends ConsumerWidget {
@@ -14,7 +17,12 @@ class EtymologyCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final story = character.etymologyStory;
+    final lang  = ref.watch(uiLangProvider);
+    final cur   = ref.watch(curationProvider).asData?.value ?? Curation.empty;
+    // Resolution: curated (UI language) → curated VI → DB text.
+    final story = cur.story(character.symbol, lang) ??
+        cur.story(character.symbol, UiLang.vi) ??
+        character.etymologyStory;
     final state = ref.watch(etymologyStateProvider(character.id));
 
     if (story != null && story.isNotEmpty) return _StoryBox(story: story);
@@ -37,11 +45,11 @@ class _StoryBox extends StatelessWidget {
         border: Border.all(color: AppTheme.hanviet.withAlpha(51)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Row(children: [
-          Icon(Icons.lightbulb_outline, color: AppTheme.hanviet, size: 14),
-          SizedBox(width: 6),
-          Text('Logic Chiết Tự',
-              style: TextStyle(color: AppTheme.hanviet, fontSize: 11, fontWeight: FontWeight.w800)),
+        Row(children: [
+          const Icon(Icons.lightbulb_outline, color: AppTheme.hanviet, size: 14),
+          const SizedBox(width: 6),
+          Text(AppLocalizations.of(context).memoryTrick,
+              style: const TextStyle(color: AppTheme.hanviet, fontSize: 11, fontWeight: FontWeight.w800)),
         ]),
         const SizedBox(height: 8),
         Text(story, style: TextStyle(color: AppTheme.hanviet.withAlpha(230), fontSize: 13, height: 1.5)),
@@ -64,9 +72,9 @@ class _LoadingBox extends StatelessWidget {
           color: AppTheme.hanviet.withAlpha(20),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Center(
-          child: Text('Generating Chiết Tự story…',
-              style: TextStyle(color: AppTheme.hanviet, fontSize: 12, fontWeight: FontWeight.w600)),
+        child: Center(
+          child: Text(AppLocalizations.of(context).generatingStory,
+              style: const TextStyle(color: AppTheme.hanviet, fontSize: 12, fontWeight: FontWeight.w600)),
         ),
       ),
     );
@@ -87,7 +95,10 @@ class _NoStoryBoxState extends ConsumerState<_NoStoryBox> {
 
   // H1 fix: use Uri.https() for proper percent-encoding
   Future<void> _launchGoogle(String symbol) async {
-    final uri = Uri.https('www.google.com', '/search', {'q': '$symbol hán việt chiết tự'});
+    final q = ref.read(uiLangProvider) == UiLang.vi
+        ? '$symbol hán việt chiết tự'
+        : '$symbol character etymology mnemonic';
+    final uri = Uri.https('www.google.com', '/search', {'q': q});
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
       // H2 fix: show paste banner AFTER launching the browser (user can see it when they return)
@@ -100,7 +111,9 @@ class _NoStoryBoxState extends ConsumerState<_NoStoryBox> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => Padding(
+      builder: (ctx) {
+        final t = AppLocalizations.of(ctx);
+        return Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: Container(
           padding: const EdgeInsets.all(20),
@@ -109,18 +122,17 @@ class _NoStoryBoxState extends ConsumerState<_NoStoryBox> {
                 decoration: BoxDecoration(color: AppTheme.textMuted.withAlpha(102),
                     borderRadius: BorderRadius.circular(2)))),
             const SizedBox(height: 16),
-            Text('Paste story for ${widget.character.symbol}',
+            Text(t.pasteStoryTitle(widget.character.symbol),
                 style: const TextStyle(color: AppTheme.textPrimary,
                     fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            const Text('Copy from Google results and paste below',
-                style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
+            Text(t.pasteStoryHint,
+                style: const TextStyle(color: AppTheme.textMuted, fontSize: 12)),
             const SizedBox(height: 12),
             TextField(
               controller: ctrl, maxLines: 4, autofocus: true,
               style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
-              decoration: const InputDecoration(
-                  hintText: 'Paste the Vietnamese etymology story here…'),
+              decoration: InputDecoration(hintText: t.pasteStoryField),
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -143,14 +155,15 @@ class _NoStoryBoxState extends ConsumerState<_NoStoryBox> {
                   if (ctx.mounted) Navigator.pop(ctx);
                   if (mounted) setState(() => _showPasteBanner = false);
                 },
-                child: const Text('Save Story',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                child: Text(t.saveStory,
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
               ),
             ),
             const SizedBox(height: 8),
           ]),
         ),
-      ),
+      );
+      },
     );
   }
 
@@ -158,6 +171,7 @@ class _NoStoryBoxState extends ConsumerState<_NoStoryBox> {
   Widget build(BuildContext context) {
     final c          = context.colors;
     final controller = ref.read(etymologyControllerProvider);
+    final t          = AppLocalizations.of(context);
 
     return Column(children: [
       Container(
@@ -167,26 +181,28 @@ class _NoStoryBoxState extends ConsumerState<_NoStoryBox> {
           border: Border.all(color: c.border, width: 0.5),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Logic Chiết Tự',
+          Text(t.memoryTrick,
               style: TextStyle(color: c.textMuted, fontSize: 11,
                   fontWeight: FontWeight.w700, letterSpacing: 0.5)),
           const SizedBox(height: 8),
-          Text('No etymology story available yet.',
+          Text(t.noStoryYet,
               style: TextStyle(color: c.textSub, fontSize: 13)),
           const SizedBox(height: 12),
           Row(children: [
             Expanded(child: _ActionButton(
-              icon: Icons.auto_awesome, label: 'Generate with AI',
+              icon: Icons.auto_awesome, label: t.generateWithAi,
               color: AppTheme.semantic,
               onTap: () => controller.generate(
                 characterId: widget.character.id, symbol: widget.character.symbol,
                 pinyin: widget.character.pinyin, hanViet: widget.character.hanViet,
-                englishDef: widget.character.englishDef, components: widget.components,
+                englishDef: (ref.read(curationProvider).asData?.value ?? Curation.empty)
+                    .englishDef(widget.character.symbol, widget.character.englishDef),
+                components: widget.components,
               ),
             )),
             const SizedBox(width: 8),
             Expanded(child: _ActionButton(
-              icon: Icons.search, label: 'Look up on Google',
+              icon: Icons.search, label: t.lookUpOnGoogle,
               color: AppTheme.phonetic,
               // H2 fix: only launch browser; paste banner appears after return
               onTap: () => _launchGoogle(widget.character.symbol),
@@ -210,7 +226,7 @@ class _NoStoryBoxState extends ConsumerState<_NoStoryBox> {
             child: Row(children: [
               const Icon(Icons.content_paste, color: AppTheme.phonetic, size: 16),
               const SizedBox(width: 10),
-              Expanded(child: Text('Tap to paste story for ${widget.character.symbol}',
+              Expanded(child: Text(t.tapToPasteStory(widget.character.symbol),
                   style: const TextStyle(color: AppTheme.phonetic,
                       fontSize: 13, fontWeight: FontWeight.w600))),
               Icon(Icons.keyboard_arrow_up, color: AppTheme.phonetic.withAlpha(153), size: 18),

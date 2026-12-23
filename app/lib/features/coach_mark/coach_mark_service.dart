@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../graph/models/graph_node.dart' show GraphNodeType;
 import '../shell/tab_index_provider.dart' show tabIndexProvider;
 
@@ -116,6 +117,7 @@ final graphCoachMarkProvider =
 // ── Tour builder ──────────────────────────────────────────────────────────────
 
 List<TargetFocus> buildCoachTargets(BuildContext context) {
+  final t = AppLocalizations.of(context);
   final isDark = Theme.of(context).brightness == Brightness.dark;
   final labelColor = isDark ? Colors.white : Colors.black87;
 
@@ -133,8 +135,8 @@ List<TargetFocus> buildCoachTargets(BuildContext context) {
           child: _CoachCard(
             icon: Icons.search,
             color: AppTheme.coral,
-            title: 'Search anything',
-            body: 'Search by character (大), pinyin (dà), Hán-Việt (ĐẠI), or English meaning.',
+            title: t.coachSearchTitle,
+            body: t.coachSearchBody,
             labelColor: labelColor,
           ),
         ),
@@ -153,8 +155,8 @@ List<TargetFocus> buildCoachTargets(BuildContext context) {
           child: _CoachCard(
             icon: Icons.translate,
             color: const Color(0xFF818CF8),
-            title: 'Switch language mode',
-            body: 'Tap ZH for Chinese or KR for Korean. Each mode has its own readings, decks, and word graph.',
+            title: t.coachModeTitle,
+            body: t.coachModeBody,
             labelColor: labelColor,
           ),
         ),
@@ -172,8 +174,8 @@ List<TargetFocus> buildCoachTargets(BuildContext context) {
           child: _CoachCard(
             icon: Icons.tune,
             color: const Color(0xFF64748B),
-            title: 'Settings & preferences',
-            body: 'Change theme, notification time, and re-view this guide any time from the Settings screen.',
+            title: t.coachSettingsTitle,
+            body: t.coachSettingsBody,
             labelColor: labelColor,
           ),
         ),
@@ -192,8 +194,8 @@ List<TargetFocus> buildCoachTargets(BuildContext context) {
           child: _CoachCard(
             icon: Icons.bookmark_border,
             color: AppTheme.hanviet,
-            title: 'Save to your deck',
-            body: 'Tap the bookmark to add this character to your collection. Find it later in the Decks tab.',
+            title: t.coachBookmarkTitle,
+            body: t.coachBookmarkBody,
             labelColor: labelColor,
           ),
         ),
@@ -212,8 +214,8 @@ List<TargetFocus> buildCoachTargets(BuildContext context) {
           child: _CoachCard(
             icon: Icons.account_tree_outlined,
             color: AppTheme.semantic,
-            title: 'Structural decomposition',
-            body: 'Each row is a building block of the character. Tap it to drill into its own dict card.',
+            title: t.coachComponentTitle,
+            body: t.coachComponentBody,
             labelColor: labelColor,
           ),
         ),
@@ -232,8 +234,8 @@ List<TargetFocus> buildCoachTargets(BuildContext context) {
           child: _CoachCard(
             icon: Icons.hub_outlined,
             color: const Color(0xFF10B981),
-            title: 'The Graph — heart of the app',
-            body: 'Tap the Graph tab to explore a 3-tier radical network. See how characters share roots across Chinese, Korean, and Vietnamese.',
+            title: t.coachGraphNavTitle,
+            body: t.coachGraphNavBody,
             labelColor: labelColor,
           ),
         ),
@@ -263,7 +265,7 @@ void showCoachMarkTour({
     paddingFocus: 6,
     pulseEnable: true,
     hideSkip: false,
-    textSkip: 'SKIP',
+    textSkip: AppLocalizations.of(context).coachSkip,
     textStyleSkip: const TextStyle(
       color: Colors.white,
       fontSize: 13,
@@ -293,6 +295,7 @@ void showCoachMarkTour({
 // ── Graph tour builder ────────────────────────────────────────────────────────
 
 List<TargetFocus> buildGraphCoachTargets(BuildContext context) {
+  final t = AppLocalizations.of(context);
   final isDark = Theme.of(context).brightness == Brightness.dark;
   final labelColor = isDark ? Colors.white : Colors.black87;
 
@@ -310,8 +313,8 @@ List<TargetFocus> buildGraphCoachTargets(BuildContext context) {
           child: _CoachCard(
             icon: Icons.search,
             color: const Color(0xFF10B981),
-            title: 'Search the graph',
-            body: 'Type any character or word to jump to it in the network. The focal node updates instantly.',
+            title: t.coachGraphSearchTitle,
+            body: t.coachGraphSearchBody,
             labelColor: labelColor,
           ),
         ),
@@ -330,8 +333,8 @@ List<TargetFocus> buildGraphCoachTargets(BuildContext context) {
           child: _CoachCard(
             icon: Icons.category_outlined,
             color: AppTheme.hanviet,
-            title: 'Browse by radical',
-            body: 'Tap to expand the radical picker and jump to any root character. The pill shows the active radical and its reading.',
+            title: t.coachGraphRadicalTitle,
+            body: t.coachGraphRadicalBody,
             labelColor: labelColor,
           ),
         ),
@@ -350,8 +353,8 @@ List<TargetFocus> buildGraphCoachTargets(BuildContext context) {
           child: _CoachCard(
             icon: Icons.hub_outlined,
             color: AppTheme.coral,
-            title: 'Explore the network',
-            body: 'Tap a node to expand its siblings or compounds. Long-press for a quick gloss. Pinch to zoom, drag to pan.',
+            title: t.coachGraphCanvasTitle,
+            body: t.coachGraphCanvasBody,
             labelColor: labelColor,
           ),
         ),
@@ -377,7 +380,7 @@ void showGraphCoachMarkTour({
   // Append one step per node type, in traversal order
   final screenH = MediaQuery.of(context).size.height;
   for (final nt in nodeTargets) {
-    final meta = _nodeTypeMeta(nt.type, isDark);
+    final meta = _nodeTypeMeta(nt.type, isDark, AppLocalizations.of(context));
     if (meta == null) continue;
     // Place the card below the node when the node is in the upper half of the
     // screen, above when it's in the lower half, so the card stays visible.
@@ -413,7 +416,7 @@ void showGraphCoachMarkTour({
     paddingFocus: 6,
     pulseEnable: true,
     hideSkip: false,
-    textSkip: 'SKIP',
+    textSkip: AppLocalizations.of(context).coachSkip,
     textStyleSkip: const TextStyle(
       color: Colors.white,
       fontSize: 13,
@@ -435,28 +438,28 @@ void showGraphCoachMarkTour({
 
 typedef _NodeMeta = ({String title, String body, IconData icon, Color color});
 
-_NodeMeta? _nodeTypeMeta(GraphNodeType type, bool isDark) => switch (type) {
+_NodeMeta? _nodeTypeMeta(GraphNodeType type, bool isDark, AppLocalizations t) => switch (type) {
   GraphNodeType.focal => (
-    title: 'Focal character',
-    body: 'This is the character you\'re exploring. Tap it to open its Dict card.',
+    title: t.coachNodeFocalTitle,
+    body: t.coachNodeFocalBody,
     icon: Icons.center_focus_strong,
     color: AppTheme.coral,
   ),
   GraphNodeType.component => (
-    title: 'Component radicals',
-    body: 'These are its building blocks. Tap a component to expand its own radical family.',
+    title: t.coachNodeComponentTitle,
+    body: t.coachNodeComponentBody,
     icon: Icons.account_tree_outlined,
     color: AppTheme.semantic,
   ),
   GraphNodeType.sibling => (
-    title: 'Sibling characters',
-    body: 'These share the same root radical. Tap one to pivot the whole graph around it.',
+    title: t.coachNodeSiblingTitle,
+    body: t.coachNodeSiblingBody,
     icon: Icons.hub_outlined,
     color: const Color(0xFF10B981),
   ),
   GraphNodeType.compound => (
-    title: 'Compound words',
-    body: 'These are words that use this character. Tap to see the full definition.',
+    title: t.coachNodeCompoundTitle,
+    body: t.coachNodeCompoundBody,
     icon: Icons.menu_book_outlined,
     color: AppTheme.hanviet,
   ),
@@ -518,7 +521,7 @@ class _CoachCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Tap anywhere to continue',
+            AppLocalizations.of(context).coachTapToContinue,
             style: TextStyle(
               color: Colors.white.withAlpha(180),
               fontSize: 11,

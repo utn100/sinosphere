@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/database/database.dart';
+import 'core/services/compound_curation_service.dart';
 import 'core/services/database_provider.dart';
 import 'core/services/lang_mode_provider.dart';
+import 'core/services/ui_lang_provider.dart';
 import 'core/services/notification_service.dart'
     show notificationContainer, scheduleWordOfDay, initNotifications;
 import 'features/coach_mark/coach_mark_service.dart'
@@ -29,10 +31,13 @@ void main() async {
   if (storedTheme == 'dark')   ThemeModeNotifier.cached = ThemeMode.dark;
   if (storedTheme == 'light')  ThemeModeNotifier.cached = ThemeMode.light;
   if (storedTheme == 'system') ThemeModeNotifier.cached = ThemeMode.system;
+  UiLangNotifier.cached = UiLangNotifier.resolve(prefs.getString(kUiLangKey));
+  UiLangChosenNotifier.cached = prefs.containsKey(kUiLangKey);
   CoachMarkNotifier.cached       = prefs.getBool('sinosphere_coach_mark_done')    ?? false;
   GraphCoachMarkNotifier.cached  = prefs.getBool('sinosphere_graph_coach_done')   ?? false;
 
   final db = await dbFuture;
+  await applyCompoundCuration(db, prefs); // one-time per curation file version
   final container = ProviderContainer(
     overrides: [databaseProvider.overrideWithValue(db)],
   );

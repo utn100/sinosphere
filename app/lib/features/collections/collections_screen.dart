@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/services/database_provider.dart';
 import '../../core/services/lang_mode_provider.dart';
 import '../../core/database/database.dart';
@@ -44,6 +45,41 @@ const _topicPacks = [
   (name: 'Strong HV Cognates',  icon: '🔤', topicId: 'cognates', resonance: 'high'),
   (name: 'Popular Song Vocab',  icon: '🎵', topicId: 'songs',    resonance: 'medium'),
 ];
+
+String collectionsHskDesc(AppLocalizations t, int level) => switch (level) {
+      1 => t.collectionsHsk1Desc,
+      2 => t.collectionsHsk2Desc,
+      3 => t.collectionsHsk3Desc,
+      4 => t.collectionsHsk4Desc,
+      5 => t.collectionsHsk5Desc,
+      6 => t.collectionsHsk6Desc,
+      _ => t.collectionsHsk7Desc,
+    };
+
+String collectionsTopikDesc(AppLocalizations t, String band) => switch (band) {
+      'A' => t.collectionsTopikADesc,
+      'B' => t.collectionsTopikBDesc,
+      _ => t.collectionsTopikCDesc,
+    };
+
+String collectionsTopicName(AppLocalizations t, String topicId) => switch (topicId) {
+      'nature' => t.collectionsTopicNature,
+      'body' => t.collectionsTopicBody,
+      'city' => t.collectionsTopicCity,
+      'emotions' => t.collectionsTopicEmotions,
+      'time' => t.collectionsTopicTime,
+      'family' => t.collectionsTopicFamily,
+      'learning' => t.collectionsTopicLearning,
+      'travel' => t.collectionsTopicTravel,
+      'food' => t.collectionsTopicFood,
+      'business' => t.collectionsTopicBusiness,
+      'cognates' => t.collectionsTopicCognates,
+      'songs' => t.collectionsTopicSongs,
+      _ => topicId,
+    };
+
+String collectionsWordCountLabel(AppLocalizations t, int n) =>
+    n == 1 ? t.collectionsOneWord : t.collectionsWordsCount(n);
 
 final userCollectionsProvider = FutureProvider<List<UserCollection>>(
   (ref) => ref.read(databaseProvider).collectionDao.getAllCollections(),
@@ -101,6 +137,7 @@ class CollectionsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c        = context.colors;
+    final t        = AppLocalizations.of(context);
     final langMode = ref.watch(langModeProvider);
     final isKorean = langMode == LangMode.korean;
 
@@ -113,7 +150,7 @@ class CollectionsScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: Text('Decks & Collections',
+                child: Text(t.collectionsTitle,
                     style: TextStyle(
                         color: c.text, fontSize: 24,
                         fontWeight: FontWeight.w800)),
@@ -150,10 +187,10 @@ class CollectionsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 14),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Daily Practice',
-                          style: TextStyle(color: AppTheme.hanviet, fontSize: 15,
+                      Text(t.collectionsDailyPractice,
+                          style: const TextStyle(color: AppTheme.hanviet, fontSize: 15,
                               fontWeight: FontWeight.w800)),
-                      Text('Practice writing 10 random words',
+                      Text(t.collectionsDailyPracticeSub,
                           style: TextStyle(color: c.textMuted, fontSize: 12)),
                     ])),
                     Icon(Icons.chevron_right, color: c.textMuted, size: 20),
@@ -192,10 +229,10 @@ class CollectionsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 14),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Practice Reading',
-                          style: TextStyle(color: AppTheme.semantic, fontSize: 15,
+                      Text(t.collectionsPracticeReading,
+                          style: const TextStyle(color: AppTheme.semantic, fontSize: 15,
                               fontWeight: FontWeight.w800)),
-                      Text('AI story from your saved words',
+                      Text(t.collectionsPracticeReadingSub,
                           style: TextStyle(color: c.textMuted, fontSize: 12)),
                     ])),
                     Icon(Icons.chevron_right, color: c.textMuted, size: 20),
@@ -206,8 +243,8 @@ class CollectionsScreen extends ConsumerWidget {
 
             if (isKorean) ...[
               // TOPIK Level grid
-              SliverToBoxAdapter(child: _sectionHeader(c, 'TOPIK Levels',
-                  subtitle: '${_topikDecks.fold(0, (s, d) => s + d.count).toString()} words total')),
+              SliverToBoxAdapter(child: _sectionHeader(c, t.collectionsTopikLevels,
+                  subtitle: t.collectionsWordsTotal(_topikDecks.fold(0, (s, d) => s + d.count).toString()))),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverGrid(
@@ -218,7 +255,7 @@ class CollectionsScreen extends ConsumerWidget {
                           builder: (_) => TopikDetailScreen(
                               topikLevels: _topikDecks[i].levels,
                               band: _topikDecks[i].band,
-                              desc: _topikDecks[i].desc))),
+                              desc: collectionsTopikDesc(AppLocalizations.of(ctx), _topikDecks[i].band)))),
                     ),
                     childCount: _topikDecks.length,
                   ),
@@ -232,8 +269,8 @@ class CollectionsScreen extends ConsumerWidget {
               ),
             ] else ...[
               // HSK Level grid
-              SliverToBoxAdapter(child: _sectionHeader(c, 'HSK Levels',
-                  subtitle: '10,957 words total')),
+              SliverToBoxAdapter(child: _sectionHeader(c, t.collectionsHskLevels,
+                  subtitle: t.collectionsWordsTotal('10,957'))),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverGrid(
@@ -256,8 +293,8 @@ class CollectionsScreen extends ConsumerWidget {
             ],
 
             // Topic packs
-            SliverToBoxAdapter(child: _sectionHeader(c, 'Topic Collections',
-                subtitle: isKorean ? '% Sino-Korean' : 'Curated by Hán-Việt resonance')),
+            SliverToBoxAdapter(child: _sectionHeader(c, t.collectionsTopicCollections,
+                subtitle: isKorean ? t.collectionsSinoKorean : t.collectionsHvResonance)),
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               sliver: SliverList(
@@ -268,7 +305,7 @@ class CollectionsScreen extends ConsumerWidget {
                     onTap: () => Navigator.push(ctx, MaterialPageRoute(
                         builder: (_) => TopicDetailScreen(
                             topicId: _topicPacks[i].topicId,
-                            topicName: _topicPacks[i].name))),
+                            topicName: collectionsTopicName(AppLocalizations.of(ctx), _topicPacks[i].topicId)))),
                   ),
                   childCount: _topicPacks.length,
                 ),
@@ -277,19 +314,19 @@ class CollectionsScreen extends ConsumerWidget {
 
             // User collections
             SliverToBoxAdapter(
-              child: _sectionHeader(c, 'My Collections', trailing:
+              child: _sectionHeader(c, t.collectionsMyCollections, trailing:
                 TextButton.icon(
                   onPressed: () => _createCollection(context, ref),
                   icon: const Icon(Icons.add, size: 16, color: AppTheme.hanviet),
-                  label: const Text('New',
-                      style: TextStyle(color: AppTheme.hanviet, fontWeight: FontWeight.w700)),
+                  label: Text(t.collectionsNew,
+                      style: const TextStyle(color: AppTheme.hanviet, fontWeight: FontWeight.w700)),
                 ),
               ),
             ),
             _UserCollectionsList(),
 
             // Bookmarks
-            SliverToBoxAdapter(child: _sectionHeader(c, 'Recently Bookmarked')),
+            SliverToBoxAdapter(child: _sectionHeader(c, t.collectionsRecentlyBookmarked)),
             _BookmarksGrid(),
 
             const SliverToBoxAdapter(child: SizedBox(height: 32)),
@@ -332,19 +369,20 @@ class CollectionsScreen extends ConsumerWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) {
+        final t = AppLocalizations.of(ctx);
         final ctrl = TextEditingController();
         return AlertDialog(
-          title: const Text('New Collection'),
+          title: Text(t.collectionsNewCollection),
           content: TextField(
             controller: ctrl,
             autofocus: true,
-            decoration: const InputDecoration(hintText: 'Collection name'),
+            decoration: InputDecoration(hintText: t.collectionsNameHint),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t.collectionsCancel)),
             TextButton(
               onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-              child: const Text('Create'),
+              child: Text(t.collectionsCreate),
             ),
           ],
         );
@@ -366,6 +404,7 @@ class _HskCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     final countAsync = ref.watch(hskWordCountProvider(deck.level));
     final count = countAsync.maybeWhen(data: (n) => n, orElse: () => deck.count);
     final memAsync = ref.watch(hskMemorizedCountProvider(deck.level));
@@ -389,7 +428,7 @@ class _HskCard extends ConsumerWidget {
           Text('$count',
               style: TextStyle(
                   color: c.text, fontSize: 22, fontWeight: FontWeight.w900)),
-          Text(deck.desc,
+          Text(collectionsHskDesc(t, deck.level),
               style: TextStyle(color: c.textMuted, fontSize: 9),
               textAlign: TextAlign.center),
           const SizedBox(height: 4),
@@ -423,6 +462,7 @@ class _TopikCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     final memAsync = ref.watch(topikMemorizedCountProvider(deck.levels.join(',')));
     final mem = memAsync.maybeWhen(data: (n) => n, orElse: () => 0);
     final total = deck.count;
@@ -444,7 +484,7 @@ class _TopikCard extends ConsumerWidget {
           Text('${deck.count}',
               style: TextStyle(color: c.text, fontSize: 22,
                   fontWeight: FontWeight.w900)),
-          Text(deck.desc,
+          Text(collectionsTopikDesc(t, deck.band),
               style: TextStyle(color: c.textMuted, fontSize: 9),
               textAlign: TextAlign.center),
           const SizedBox(height: 4),
@@ -477,10 +517,11 @@ class _TopikCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     final countAsync = ref.watch(
         topicWordCountProvider((topicId: pack.topicId, krOnly: isKorean)));
     final countText = countAsync.maybeWhen(
-        data: (n) => '$n words', orElse: () => '…');
+        data: (n) => collectionsWordCountLabel(t, n), orElse: () => '…');
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -499,7 +540,7 @@ class _TopikCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(pack.name,
+                Text(collectionsTopicName(t, pack.topicId),
                     style: TextStyle(
                         color: c.text, fontSize: 14,
                         fontWeight: FontWeight.w600)),
@@ -523,7 +564,7 @@ class _TopikCard extends ConsumerWidget {
               Text(
                 isKorean
                     ? (pack.resonance == 'high' ? '~85% SK' : '~50% SK')
-                    : (pack.resonance == 'high' ? 'Strong HV' : 'Mixed HV'),
+                    : (pack.resonance == 'high' ? t.collectionsStrongHv : t.collectionsMixedHv),
                 style: TextStyle(color: c.textMuted, fontSize: 9)),
               const SizedBox(width: 6),
               Icon(Icons.chevron_right, color: c.textMuted, size: 16),
@@ -541,6 +582,7 @@ class _UserCollectionsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final collections = ref.watch(userCollectionsProvider);
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       sliver: collections.when(
@@ -555,7 +597,7 @@ class _UserCollectionsList extends ConsumerWidget {
             return SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text('No custom collections yet.',
+                child: Text(t.collectionsNoCustom,
                     style: TextStyle(
                         color: c.textMuted, fontSize: 13,
                         fontStyle: FontStyle.italic)),
@@ -592,7 +634,7 @@ class _UserCollectionsList extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(col.name,
+                            Text(isMemorized ? t.collectionsMemorizedName : col.name,
                                 style: TextStyle(
                                     color: c.text, fontSize: 14,
                                     fontWeight: FontWeight.w600)),
@@ -601,7 +643,7 @@ class _UserCollectionsList extends ConsumerWidget {
                               Consumer(builder: (_, r, _) {
                                 final n = r.watch(totalMemorizedCountProvider(isKorean))
                                     .maybeWhen(data: (v) => v, orElse: () => 0);
-                                return Text('$n word${n == 1 ? '' : 's'}',
+                                return Text(collectionsWordCountLabel(t, n),
                                     style: TextStyle(color: c.textMuted, fontSize: 11));
                               }),
                           ],
@@ -639,6 +681,7 @@ class _BookmarksGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(bookmarkedItemsProvider);
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       sliver: items.when(
@@ -652,7 +695,7 @@ class _BookmarksGrid extends ConsumerWidget {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Image.asset('assets/logo.png', width: 120, height: 120),
                     const SizedBox(height: 12),
-                    Text('No bookmarks yet.',
+                    Text(t.collectionsNoBookmarks,
                     style: TextStyle(
                         color: c.textMuted, fontSize: 13,
                         fontStyle: FontStyle.italic)),

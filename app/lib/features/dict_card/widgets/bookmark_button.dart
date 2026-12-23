@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../collections/collections_screen.dart'
     show bookmarkedItemsProvider, bookmarkedSymbolsProvider;
 import '../../graph/graph_provider.dart' show knownSymbolsProvider;
+import '../../../l10n/app_localizations.dart';
 
 final _bookmarkStateProvider = FutureProvider.family<bool, String>(
   (ref, wordId) =>
@@ -76,6 +77,7 @@ class _FullButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -98,7 +100,7 @@ class _FullButton extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          isBookmarked ? 'Bookmarked' : 'Bookmark',
+          isBookmarked ? t.dictBookmarked : t.dictBookmark,
           style: const TextStyle(
             color: AppTheme.hanviet,
             fontSize: 12,

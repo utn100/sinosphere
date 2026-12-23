@@ -1,9 +1,11 @@
+import '../../core/services/compound_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/database/database.dart';
 import '../../core/services/database_provider.dart';
 import '../../core/services/lang_mode_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../dict_card/dict_card_provider.dart';
 import '../dict_card/widgets/word_enrichment.dart' show copyToClipboard, WordEnrichmentSection;
 import '../dict_card/widgets/bookmark_button.dart';
@@ -38,6 +40,7 @@ class CollectionDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c        = context.colors;
+    final t        = AppLocalizations.of(context);
     final items    = ref.watch(collectionItemsProvider(collectionId));
     final isKorean = ref.watch(langModeProvider) == LangMode.korean;
 
@@ -71,7 +74,7 @@ class CollectionDetailScreen extends ConsumerWidget {
             return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               Image.asset('assets/logo.png', width: 120, height: 120),
               const SizedBox(height: 12),
-              Text('No words in this deck yet.',
+              Text(t.collectionsEmptyDeck,
                   style: TextStyle(color: c.textMuted, fontStyle: FontStyle.italic)),
             ]));
           }
@@ -115,13 +118,14 @@ class MemorizedDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c        = context.colors;
+    final t        = AppLocalizations.of(context);
     final isKorean = ref.watch(langModeProvider) == LangMode.korean;
     final items    = ref.watch(memorizedItemsProvider(isKorean));
 
     return Scaffold(
       backgroundColor: c.bg,
       appBar: AppBar(
-        title: Text('Memorized',
+        title: Text(t.collectionsMemorizedName,
             style: TextStyle(color: c.text, fontWeight: FontWeight.w800)),
         backgroundColor: c.surf,
         iconTheme: IconThemeData(color: c.text),
@@ -138,7 +142,7 @@ class MemorizedDetailScreen extends ConsumerWidget {
               return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Image.asset('assets/logo.png', width: 120, height: 120),
                 const SizedBox(height: 12),
-                Text('No memorized words yet.',
+                Text(t.collectionsNoMemorized,
                     style: TextStyle(color: c.textMuted, fontStyle: FontStyle.italic)),
               ]));
             }
@@ -212,9 +216,7 @@ class _ItemRow extends StatelessWidget {
                     style: const TextStyle(color: Color(0xFF818CF8), fontSize: 12)),
             ]),
             if (item.englishDef.isNotEmpty)
-              Text(
-                item.englishDef.length > 50
-                    ? '${item.englishDef.substring(0, 50)}…' : item.englishDef,
+              DefText(item.isChar ? null : item.id, item.englishDef, symbol: item.display, maxChars: 50,
                 style: TextStyle(color: c.textSub, fontSize: 11),
               ),
           ])),
@@ -297,15 +299,18 @@ class _HskDetailScreenState extends ConsumerState<HskDetailScreen> {
   Future<void> _resetMemorized() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Reset memorized?'),
-        content: const Text('All checked-off words will be restored to this list.'),
+      builder: (ctx) {
+        final t = AppLocalizations.of(ctx);
+        return AlertDialog(
+        title: Text(t.collectionsResetTitle),
+        content: Text(t.collectionsResetBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.collectionsCancel)),
           TextButton(onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Reset', style: TextStyle(color: Colors.orange))),
+              child: Text(t.collectionsReset, style: const TextStyle(color: Colors.orange))),
         ],
-      ),
+      );
+      },
     );
     if (ok != true) return;
     await ref.read(databaseProvider).collectionDao.resetMemorized(widget.hskLevel);
@@ -318,6 +323,7 @@ class _HskDetailScreenState extends ConsumerState<HskDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final c          = context.colors;
+    final t          = AppLocalizations.of(context);
     final pageCount  = (_total / _pageSize).ceil();
     final label      = widget.hskLevel == 7 ? 'HSK 7-9' : 'HSK ${widget.hskLevel}';
     // Filter out memorized words from the displayed list
@@ -337,7 +343,7 @@ class _HskDetailScreenState extends ConsumerState<HskDetailScreen> {
             TextButton.icon(
               onPressed: _resetMemorized,
               icon: const Icon(Icons.refresh, size: 16, color: AppTheme.hanviet),
-              label: Text('Reset (${ _memorized.length})',
+              label: Text(t.collectionsResetCount(_memorized.length),
                   style: const TextStyle(color: AppTheme.hanviet, fontSize: 12)),
             ),
         ],
@@ -351,7 +357,7 @@ class _HskDetailScreenState extends ConsumerState<HskDetailScreen> {
               if (memorizedCount > 0)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                  child: Text('$memorizedCount word${memorizedCount > 1 ? 's' : ''} memorised on this page',
+                  child: Text(t.collectionsMemorisedOnPage(memorizedCount),
                       style: TextStyle(color: AppTheme.semantic, fontSize: 11,
                           fontWeight: FontWeight.w600)),
                 ),
@@ -361,11 +367,11 @@ class _HskDetailScreenState extends ConsumerState<HskDetailScreen> {
                         const Icon(Icons.check_circle_outline,
                             color: AppTheme.semantic, size: 48),
                         const SizedBox(height: 12),
-                        Text('All words on this page memorised!',
+                        Text(t.collectionsAllMemorisedPage,
                             style: TextStyle(color: c.textMuted, fontSize: 14)),
                         const SizedBox(height: 8),
                         TextButton(onPressed: _resetMemorized,
-                            child: const Text('Reset', style: TextStyle(color: AppTheme.hanviet))),
+                            child: Text(t.collectionsReset, style: const TextStyle(color: AppTheme.hanviet))),
                       ]))
                     : ListView.separated(
                   controller: _scrollCtrl,
@@ -426,10 +432,7 @@ class _HskDetailScreenState extends ConsumerState<HskDetailScreen> {
                                     style: const TextStyle(
                                         color: Color(0xFF38BDF8), fontSize: 12)),
                             ]),
-                            Text(
-                              word.englishDef.length > 50
-                                  ? '${word.englishDef.substring(0, 50)}…'
-                                  : word.englishDef,
+                            DefText(word.id, word.englishDef, symbol: word.simplified, maxChars: 50,
                               style: TextStyle(color: c.textSub, fontSize: 11),
                             ),
                           ])),
@@ -472,10 +475,10 @@ class _HskDetailScreenState extends ConsumerState<HskDetailScreen> {
                             borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: _page > 0 ? () => _loadPage(_page - 1) : null,
-                      child: const Text('← Prev'),
+                      child: Text(t.collectionsPrev),
                     ),
                     Expanded(
-                      child: Text('Page ${_page + 1} of $pageCount',
+                      child: Text(t.collectionsPageOf(_page + 1, pageCount),
                           textAlign: TextAlign.center,
                           style: TextStyle(color: c.textMuted, fontSize: 12)),
                     ),
@@ -491,7 +494,7 @@ class _HskDetailScreenState extends ConsumerState<HskDetailScreen> {
                       ),
                       onPressed: _page < pageCount - 1
                           ? () => _loadPage(_page + 1) : null,
-                      child: const Text('Next →'),
+                      child: Text(t.collectionsNext),
                     ),
                   ]),
                 ),
@@ -570,6 +573,7 @@ class _CollectionWordSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c      = context.colors;
+    final t      = AppLocalizations.of(context);
     final chars  = display.split('');
     final isKr   = hangul != null;
     final krColor = const Color(0xFF818CF8);
@@ -591,6 +595,7 @@ class _CollectionWordSheet extends StatelessWidget {
                 pinyin: pinyin,
                 hanViet: hanViet,
                 englishDef: englishDef,
+                wordId: wordId,
               ),
             )),
             child: Padding(
@@ -698,10 +703,10 @@ class _CollectionWordSheet extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Explore Hanja Graph',
+                  Text(t.collectionsExploreHanjaGraph,
                       style: TextStyle(color: krColor, fontSize: 14,
                           fontWeight: FontWeight.w700)),
-                  Text('Open Pivot network',
+                  Text(t.collectionsOpenPivot,
                       style: TextStyle(color: c.textMuted, fontSize: 11)),
                 ])),
                 Icon(Icons.chevron_right, color: krColor, size: 20),
@@ -728,7 +733,7 @@ class _CollectionWordSheet extends StatelessWidget {
             Icon(Icons.touch_app_outlined, size: 14, color: c.textMuted),
             const SizedBox(width: 8),
             Expanded(child: Text(
-              'Tap any character above to open its dictionary card',
+              t.collectionsTapChar,
               style: TextStyle(color: c.textMuted, fontSize: 11),
             )),
           ]),
@@ -823,6 +828,7 @@ class _TopicDetailScreenState extends ConsumerState<TopicDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final c          = context.colors;
+    final t          = AppLocalizations.of(context);
     final pageCount  = (_total / _pageSize).ceil();
     final visible    = _words.where((w) => !_memorized.contains(w.id)).toList();
     final memCount   = _words.where((w) => _memorized.contains(w.id)).length;
@@ -847,7 +853,7 @@ class _TopicDetailScreenState extends ConsumerState<TopicDetailScreen> {
                 setState(() => _memorized = {});
               },
               icon: const Icon(Icons.refresh, size: 16, color: AppTheme.hanviet),
-              label: Text('Reset (${_memorized.length})',
+              label: Text(t.collectionsResetCount(_memorized.length),
                   style: const TextStyle(color: AppTheme.hanviet, fontSize: 12)),
             ),
         ],
@@ -861,7 +867,7 @@ class _TopicDetailScreenState extends ConsumerState<TopicDetailScreen> {
                 if (memCount > 0)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                    child: Text('$memCount word${memCount > 1 ? 's' : ''} memorised on this page',
+                    child: Text(t.collectionsMemorisedOnPage(memCount),
                         style: const TextStyle(color: AppTheme.semantic, fontSize: 11,
                             fontWeight: FontWeight.w600)),
                   ),
@@ -871,7 +877,7 @@ class _TopicDetailScreenState extends ConsumerState<TopicDetailScreen> {
                           const Icon(Icons.check_circle_outline,
                               color: AppTheme.semantic, size: 48),
                           const SizedBox(height: 12),
-                          Text('All words on this page memorised!',
+                          Text(t.collectionsAllMemorisedPage,
                               style: TextStyle(color: c.textMuted, fontSize: 14)),
                           const SizedBox(height: 8),
                           TextButton(
@@ -883,7 +889,7 @@ class _TopicDetailScreenState extends ConsumerState<TopicDetailScreen> {
     ref.invalidate(memorizedItemsProvider);
                               setState(() => _memorized = {});
                             },
-                            child: const Text('Reset', style: TextStyle(color: AppTheme.hanviet))),
+                            child: Text(t.collectionsReset, style: const TextStyle(color: AppTheme.hanviet))),
                         ]))
                       : ListView.separated(
                           controller: _scrollCtrl,
@@ -944,10 +950,7 @@ class _TopicDetailScreenState extends ConsumerState<TopicDetailScreen> {
                                             style: const TextStyle(
                                                 color: Color(0xFF38BDF8), fontSize: 12)),
                                     ]),
-                                    Text(
-                                      word.englishDef.length > 50
-                                          ? '${word.englishDef.substring(0, 50)}…'
-                                          : word.englishDef,
+                                    DefText(word.id, word.englishDef, symbol: word.simplified, maxChars: 50,
                                       style: TextStyle(color: c.textSub, fontSize: 11),
                                     ),
                                   ])),
@@ -988,9 +991,9 @@ class _TopicDetailScreenState extends ConsumerState<TopicDetailScreen> {
                               borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: _page > 0 ? () => _loadPage(_page - 1) : null,
-                        child: const Text('← Prev'),
+                        child: Text(t.collectionsPrev),
                       ),
-                      Expanded(child: Text('Page ${_page + 1} of $pageCount',
+                      Expanded(child: Text(t.collectionsPageOf(_page + 1, pageCount),
                           textAlign: TextAlign.center,
                           style: TextStyle(color: c.textMuted, fontSize: 12))),
                       OutlinedButton(
@@ -1005,7 +1008,7 @@ class _TopicDetailScreenState extends ConsumerState<TopicDetailScreen> {
                         ),
                         onPressed: _page < pageCount - 1
                             ? () => _loadPage(_page + 1) : null,
-                        child: const Text('Next →'),
+                        child: Text(t.collectionsNext),
                       ),
                     ]),
                   ),
@@ -1110,15 +1113,18 @@ class _TopikDetailScreenState extends ConsumerState<TopikDetailScreen> {
   Future<void> _resetMemorized() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Reset memorized?'),
-        content: const Text('All checked-off words will be restored to this list.'),
+      builder: (ctx) {
+        final t = AppLocalizations.of(ctx);
+        return AlertDialog(
+        title: Text(t.collectionsResetTitle),
+        content: Text(t.collectionsResetBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.collectionsCancel)),
           TextButton(onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Reset', style: TextStyle(color: Colors.orange))),
+              child: Text(t.collectionsReset, style: const TextStyle(color: Colors.orange))),
         ],
-      ),
+      );
+      },
     );
     if (ok != true) return;
     await ref.read(databaseProvider).collectionDao
@@ -1132,6 +1138,7 @@ class _TopikDetailScreenState extends ConsumerState<TopikDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final c          = context.colors;
+    final t          = AppLocalizations.of(context);
     final pageCount  = (_total / _pageSize).ceil();
     final visible    = _words.where((w) => !_memorized.contains(w.id)).toList();
 
@@ -1148,7 +1155,7 @@ class _TopikDetailScreenState extends ConsumerState<TopikDetailScreen> {
             TextButton.icon(
               onPressed: _resetMemorized,
               icon: const Icon(Icons.refresh, size: 16, color: _krColor),
-              label: Text('Reset (${_memorized.length})',
+              label: Text(t.collectionsResetCount(_memorized.length),
                   style: const TextStyle(color: _krColor, fontWeight: FontWeight.w700)),
             ),
         ],
@@ -1164,7 +1171,7 @@ class _TopikDetailScreenState extends ConsumerState<TopikDetailScreen> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.error_outline, color: Colors.red, size: 40),
                   const SizedBox(height: 12),
-                  Text('Load error', style: TextStyle(color: c.text,
+                  Text(t.collectionsLoadError, style: TextStyle(color: c.text,
                       fontWeight: FontWeight.w700, fontSize: 16)),
                   const SizedBox(height: 8),
                   Text(_error!, style: TextStyle(color: c.textMuted, fontSize: 12),
@@ -1172,7 +1179,7 @@ class _TopikDetailScreenState extends ConsumerState<TopikDetailScreen> {
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () => _loadPage(0),
-                    child: const Text('Retry'),
+                    child: Text(t.collectionsRetry),
                   ),
                 ]),
               ))
@@ -1183,7 +1190,7 @@ class _TopikDetailScreenState extends ConsumerState<TopikDetailScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                        Text('TOPIK ${widget.band} progress',
+                        Text(t.collectionsTopikProgress(widget.band),
                             style: TextStyle(color: c.textMuted, fontSize: 11,
                                 fontWeight: FontWeight.w600)),
                         Text('${_memorized.length} / $_total',
@@ -1203,7 +1210,7 @@ class _TopikDetailScreenState extends ConsumerState<TopikDetailScreen> {
                 Expanded(
                   child: visible.isEmpty
                       ? Center(child: Text(
-                          _total == 0 ? 'No words found' : 'All words memorized! 🎉',
+                          _total == 0 ? t.collectionsNoWordsFound : t.collectionsAllMemorized,
                           style: TextStyle(color: c.textMuted)))
                       : ListView.separated(
                           controller: _scrollCtrl,
@@ -1243,9 +1250,7 @@ class _TopikDetailScreenState extends ConsumerState<TopikDetailScreen> {
                                       Text(word.romaja!,
                                           style: const TextStyle(color: _krColor,
                                               fontSize: 12, fontWeight: FontWeight.w700)),
-                                    Text(word.englishDef.length > 55
-                                        ? '${word.englishDef.substring(0, 55)}…'
-                                        : word.englishDef,
+                                    DefText(word.id, word.englishDef, symbol: word.simplified, maxChars: 55,
                                         style: TextStyle(color: c.textSub, fontSize: 11)),
                                   ])),
                                   Text(word.simplified,
@@ -1286,9 +1291,9 @@ class _TopikDetailScreenState extends ConsumerState<TopikDetailScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: _page > 0 ? () => _loadPage(_page - 1) : null,
-                        child: const Text('← Prev'),
+                        child: Text(t.collectionsPrev),
                       ),
-                      Expanded(child: Text('Page ${_page + 1} of $pageCount',
+                      Expanded(child: Text(t.collectionsPageOf(_page + 1, pageCount),
                           textAlign: TextAlign.center,
                           style: TextStyle(color: c.textMuted, fontSize: 12))),
                       OutlinedButton(
@@ -1299,7 +1304,7 @@ class _TopikDetailScreenState extends ConsumerState<TopikDetailScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: _page < pageCount - 1 ? () => _loadPage(_page + 1) : null,
-                        child: const Text('Next →'),
+                        child: Text(t.collectionsNext),
                       ),
                     ]),
                   ),

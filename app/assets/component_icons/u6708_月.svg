@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 380" width="280" height="380">
+<rect x="2" y="2" width="276" height="376" rx="24" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+<text x="26" y="84" font-family="'Songti SC','STSong','PingFang SC','STHeiti',serif" font-size="66" font-weight="700" fill="#111827">月</text>
+<path d="M222 36 Q203 62 222 90" fill="none" stroke="#d6453d" stroke-width="6" stroke-linecap="round"/><path d="M212 62 H226" stroke="#d6453d" stroke-width="6" stroke-linecap="round"/>
+<defs><mask id="mm1"><rect width="280" height="380" fill="#fff"/><circle cx="176" cy="182" r="52" fill="#000"/></mask></defs>
+  <circle cx="140" cy="200" r="62" fill="#fcd34d" mask="url(#mm1)"/>
+  <circle cx="205" cy="150" r="3.5" fill="#fde68a"/><circle cx="222" cy="196" r="2.5" fill="#fde68a"/><circle cx="196" cy="240" r="3" fill="#fde68a"/><circle cx="66" cy="138" r="2.5" fill="#fde68a"/>
+<text x="140" y="326" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="20" fill="#0ea5e9">yuè</text>
+<text x="140" y="350" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="16" font-weight="800" fill="#f59e0b">NGUYỆT</text>
+<text x="140" y="368" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="12" fill="#6b7280">mặt trăng</text>
+</svg>

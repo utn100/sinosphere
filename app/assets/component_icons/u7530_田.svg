@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 380" width="280" height="380">
+<rect x="2" y="2" width="276" height="376" rx="24" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+<text x="26" y="84" font-family="'Songti SC','STSong','PingFang SC','STHeiti',serif" font-size="66" font-weight="700" fill="#111827">田</text>
+<rect x="210" y="46" width="32" height="32" fill="none" stroke="#d6453d" stroke-width="6"/><path d="M226 46 V78 M210 62 H242" stroke="#d6453d" stroke-width="5"/>
+<rect x="72" y="132" width="136" height="136" rx="6" fill="#166534"/>
+  <rect x="78" y="138" width="60" height="60" fill="#4ade80"/><rect x="142" y="138" width="60" height="60" fill="#86efac"/>
+  <rect x="78" y="202" width="60" height="60" fill="#86efac"/><rect x="142" y="202" width="60" height="60" fill="#4ade80"/>
+  <g stroke="#15803d" stroke-width="3" stroke-linecap="round" opacity=".7"><line x1="90" y1="144" x2="90" y2="192"/><line x1="90" y1="208" x2="90" y2="256"/><line x1="106" y1="144" x2="106" y2="192"/><line x1="106" y1="208" x2="106" y2="256"/><line x1="122" y1="144" x2="122" y2="192"/><line x1="122" y1="208" x2="122" y2="256"/><line x1="154" y1="144" x2="154" y2="192"/><line x1="154" y1="208" x2="154" y2="256"/><line x1="170" y1="144" x2="170" y2="192"/><line x1="170" y1="208" x2="170" y2="256"/><line x1="186" y1="144" x2="186" y2="192"/><line x1="186" y1="208" x2="186" y2="256"/></g>
+<text x="140" y="326" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="20" fill="#0ea5e9">tián</text>
+<text x="140" y="350" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="16" font-weight="800" fill="#f59e0b">ĐIỀN</text>
+<text x="140" y="368" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="12" fill="#6b7280">ruộng</text>
+</svg>

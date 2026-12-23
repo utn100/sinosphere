@@ -1,14 +1,27 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 
 // ── Conjugation data ──────────────────────────────────────────────────────────
 
 const _kStems = [
-  (stem: '가', romanized: 'ga-', meaning: 'go'),
-  (stem: '먹', romanized: 'meok-', meaning: 'eat'),
-  (stem: '하', romanized: 'ha-', meaning: 'do'),
-  (stem: '배우', romanized: 'bae-u-', meaning: 'learn'),
+  (stem: '가', romanized: 'ga-'),
+  (stem: '먹', romanized: 'meok-'),
+  (stem: '하', romanized: 'ha-'),
+  (stem: '배우', romanized: 'bae-u-'),
 ];
+
+String _stemMeaning(AppLocalizations t, String stem) => switch (stem) {
+      '가' => t.graphStemGo,
+      '먹' => t.graphStemEat,
+      '하' => t.graphStemDo,
+      _ => t.graphStemLearn,
+    };
+
+List<String> _tenses(AppLocalizations t) =>
+    [t.graphTensePresent, t.graphTensePast, t.graphTenseFuture];
+List<String> _formalities(AppLocalizations t) =>
+    [t.graphFormalityCasual, t.graphFormalityPolite, t.graphFormalityFormal];
 
 // [present, past, future] × [casual, polite, formal]
 const _kForms = {
@@ -34,9 +47,7 @@ const _kForms = {
   ],
 };
 
-const _kTenses  = ['Present', 'Past', 'Future'];
 const _kTenseColors = [Color(0xFF6366F1), Color(0xFF10B981), Color(0xFFF59E0B)];
-const _kFormality = ['Casual', 'Polite', 'Formal'];
 
 // ── Widget ────────────────────────────────────────────────────────────────────
 
@@ -54,6 +65,9 @@ class _ConjugationViewState extends State<ConjugationView> {
   @override
   Widget build(BuildContext context) {
     final c    = context.colors;
+    final t    = AppLocalizations.of(context);
+    final tenses = _tenses(t);
+    final formalities = _formalities(t);
     final stem = _kStems[_stemIdx];
     final forms = _kForms[stem.stem]!;
 
@@ -91,7 +105,7 @@ class _ConjugationViewState extends State<ConjugationView> {
                         style: TextStyle(
                             color: active ? const Color(0xFF818CF8) : c.text,
                             fontSize: 15, fontWeight: FontWeight.w700)),
-                    TextSpan(text: '-  ${s.meaning}',
+                    TextSpan(text: '-  ${_stemMeaning(t, s.stem)}',
                         style: TextStyle(color: c.textMuted, fontSize: 11)),
                   ])),
                 ),
@@ -105,7 +119,7 @@ class _ConjugationViewState extends State<ConjugationView> {
       // Formality chips
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(children: List.generate(_kFormality.length, (i) {
+        child: Row(children: List.generate(formalities.length, (i) {
           final active = i == _formalityIdx;
           final colors = [
               const Color(0xFFEF4444), // casual red
@@ -126,7 +140,7 @@ class _ConjugationViewState extends State<ConjugationView> {
                       color: active ? colors[i] : c.border,
                       width: active ? 1.5 : 0.5),
                 ),
-                child: Text(_kFormality[i],
+                child: Text(formalities[i],
                     style: TextStyle(
                         color: active ? colors[i] : c.textMuted,
                         fontSize: 12, fontWeight: FontWeight.w700)),
@@ -145,7 +159,7 @@ class _ConjugationViewState extends State<ConjugationView> {
             // Header row
             Row(children: List.generate(3, (i) => Expanded(
               child: Center(
-                child: Text(_kTenses[i],
+                child: Text(tenses[i],
                     style: TextStyle(color: _kTenseColors[i],
                         fontSize: 11, fontWeight: FontWeight.w700,
                         letterSpacing: 0.5)),
@@ -165,7 +179,7 @@ class _ConjugationViewState extends State<ConjugationView> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: GestureDetector(
-                      onTap: () => _showBreakdown(context, stem.stem, form, _kTenses[tenseIdx], _kFormality[_formalityIdx], color),
+                      onTap: () => _showBreakdown(context, stem.stem, form, tenses[tenseIdx], formalities[_formalityIdx], color),
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -179,7 +193,7 @@ class _ConjugationViewState extends State<ConjugationView> {
                               style: TextStyle(color: c.text, fontSize: 18,
                                   fontWeight: FontWeight.w700)),
                           const SizedBox(height: 4),
-                          Text(_kTenses[tenseIdx],
+                          Text(tenses[tenseIdx],
                               style: TextStyle(color: color, fontSize: 9,
                                   fontWeight: FontWeight.w700)),
                         ]),
@@ -201,7 +215,7 @@ class _ConjugationViewState extends State<ConjugationView> {
               child: Row(children: [
                 Icon(Icons.touch_app_outlined, size: 13, color: c.textMuted),
                 const SizedBox(width: 6),
-                Text('Tap a cell to see the breakdown',
+                Text(t.graphConjHint,
                     style: TextStyle(color: c.textMuted, fontSize: 11)),
               ]),
             ),
@@ -214,6 +228,7 @@ class _ConjugationViewState extends State<ConjugationView> {
   void _showBreakdown(BuildContext context, String stem, String form,
       String tense, String formality, Color color) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       useSafeArea: true,
@@ -231,9 +246,9 @@ class _ConjugationViewState extends State<ConjugationView> {
             _badge(formality, const Color(0xFF818CF8)),
           ]),
           const SizedBox(height: 12),
-          Text('Stem: $stem-', style: TextStyle(color: c.textMuted, fontSize: 13)),
+          Text(t.graphConjStem(stem), style: TextStyle(color: c.textMuted, fontSize: 13)),
           const SizedBox(height: 4),
-          Text('Full form: $stem + conjugation ending → $form',
+          Text(t.graphConjFullForm(stem, form),
               style: TextStyle(color: c.textSub, fontSize: 12)),
         ]),
       ),

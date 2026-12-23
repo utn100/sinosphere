@@ -1,0 +1,199 @@
+{
+ "settingsTitle": {
+  "en": "Settings",
+  "vi": "Cài đặt"
+ },
+ "settingsSectionAiProvider": {
+  "en": "AI PROVIDER",
+  "vi": "CẤU HÌNH AI"
+ },
+ "settingsBaseUrl": {
+  "en": "Base URL",
+  "vi": "Base URL"
+ },
+ "settingsModelName": {
+  "en": "Model name",
+  "vi": "Tên model"
+ },
+ "settingsTesting": {
+  "en": "Testing…",
+  "vi": "Đang kiểm tra…"
+ },
+ "settingsTestConnection": {
+  "en": "Test connection",
+  "vi": "Kiểm tra kết nối"
+ },
+ "settingsTestOk": {
+  "en": "✓ Connected — sample story for 一:\n{result}",
+  "vi": "✓ Đã kết nối — truyện mẫu cho 一:\n{result}",
+  "ph": {
+   "result": "String"
+  }
+ },
+ "settingsTestFailedWithError": {
+  "en": "✗ Connection failed:\n{error}",
+  "vi": "✗ Kết nối thất bại:\n{error}",
+  "ph": {
+   "error": "String"
+  }
+ },
+ "settingsTestFailed": {
+  "en": "✗ Connection failed. Check your API key and try again.",
+  "vi": "✗ Kết nối thất bại. Hãy kiểm tra API key rồi thử lại."
+ },
+ "settingsSectionNotifications": {
+  "en": "NOTIFICATIONS",
+  "vi": "THÔNG BÁO"
+ },
+ "settingsWordOfDay": {
+  "en": "Word of the day",
+  "vi": "Từ vựng mỗi ngày"
+ },
+ "settingsWordOfDaySubtitle": {
+  "en": "Daily vocabulary notification",
+  "vi": "Thông báo từ vựng hằng ngày"
+ },
+ "settingsNotifTime": {
+  "en": "Notification time",
+  "vi": "Giờ thông báo"
+ },
+ "settingsNotifOnOpen": {
+  "en": "Notify on app open",
+  "vi": "Thông báo khi mở ứng dụng"
+ },
+ "settingsNotifOnOpenSubtitle": {
+  "en": "Show word when you open the app",
+  "vi": "Hiện từ vựng khi bạn mở ứng dụng"
+ },
+ "settingsSectionAppearance": {
+  "en": "APPEARANCE",
+  "vi": "GIAO DIỆN"
+ },
+ "settingsDarkMode": {
+  "en": "Dark mode",
+  "vi": "Chế độ tối"
+ },
+ "settingsDarkModeSubtitle": {
+  "en": "Default theme",
+  "vi": "Giao diện mặc định"
+ },
+ "settingsSectionActions": {
+  "en": "ACTIONS",
+  "vi": "TIỆN ÍCH"
+ },
+ "settingsRateApp": {
+  "en": "Rate the app",
+  "vi": "Đánh giá ứng dụng"
+ },
+ "settingsRateAppSubtitle": {
+  "en": "Opens Play Store",
+  "vi": "Mở Play Store"
+ },
+ "settingsShareApp": {
+  "en": "Share Sinosphere",
+  "vi": "Chia sẻ Sinosphere"
+ },
+ "settingsShareAppSubtitle": {
+  "en": "Tell a friend about the app",
+  "vi": "Giới thiệu ứng dụng cho bạn bè"
+ },
+ "settingsShareText": {
+  "en": "Learn Chinese & Korean vocabulary with Sinosphere! {url}",
+  "vi": "Học từ vựng tiếng Trung & tiếng Hàn cùng Sinosphere! {url}",
+  "ph": {
+   "url": "String"
+  }
+ },
+ "settingsAppGuide": {
+  "en": "App guide",
+  "vi": "Hướng dẫn sử dụng"
+ },
+ "settingsAppGuideSubtitle": {
+  "en": "Replay the feature walkthrough",
+  "vi": "Xem lại phần giới thiệu tính năng"
+ },
+ "settingsSectionAbout": {
+  "en": "ABOUT",
+  "vi": "GIỚI THIỆU"
+ },
+ "settingsAboutVersion": {
+  "en": "Version",
+  "vi": "Phiên bản"
+ },
+ "settingsAboutWords": {
+  "en": "Words",
+  "vi": "Từ vựng"
+ },
+ "settingsAboutDataSources": {
+  "en": "Data sources",
+  "vi": "Nguồn dữ liệu"
+ },
+ "settingsTimeAm": {
+  "en": "AM",
+  "vi": "SA"
+ },
+ "settingsTimePm": {
+  "en": "PM",
+  "vi": "CH"
+ },
+ "settingsFreeAiTitle": {
+  "en": "Use AI for free",
+  "vi": "Dùng AI miễn phí"
+ },
+ "settingsFreeAiBody": {
+  "en": "Both have free tiers — no card needed:\n• Gemini Flash — get a key at aistudio.google.com\n• Groq (Custom Endpoint) — Base URL https://api.groq.com/openai, model openai/gpt-oss-20b, key from console.groq.com",
+  "vi": "Cả hai đều có gói miễn phí — không cần thẻ:\n• Gemini Flash — lấy key tại aistudio.google.com\n• Groq (Custom Endpoint) — Base URL https://api.groq.com/openai, model openai/gpt-oss-20b, key lấy từ console.groq.com"
+ },
+ "shellBackToExit": {
+  "en": "Press back again to exit",
+  "vi": "Nhấn Quay lại lần nữa để thoát"
+ },
+ "shellTabDict": {
+  "en": "Dict",
+  "vi": "Tra từ"
+ },
+ "shellTabGraph": {
+  "en": "Graph",
+  "vi": "Sơ đồ"
+ },
+ "shellTabReader": {
+  "en": "Reader",
+  "vi": "Đọc"
+ },
+ "shellTabDecks": {
+  "en": "Decks",
+  "vi": "Bộ từ"
+ },
+ "splashTagline": {
+  "en": "Decode Words. Discover Meaning.",
+  "vi": "Giải mã từ. Khám phá ý nghĩa."
+ },
+ "notifChannelName": {
+  "en": "Daily Word",
+  "vi": "Từ vựng mỗi ngày"
+ },
+ "notifChannelDescription": {
+  "en": "Daily vocabulary word",
+  "vi": "Từ vựng hằng ngày"
+ },
+ "notifTaglineWordOfDay": {
+  "en": "Word of the day 📚",
+  "vi": "Từ vựng mỗi ngày 📚"
+ },
+ "notifTaglineTodaysWord": {
+  "en": "Today's word ✨",
+  "vi": "Từ của hôm nay ✨"
+ },
+ "notifTaglineTimeToLearn": {
+  "en": "Time to learn a new word! 🌱",
+  "vi": "Đến giờ học từ mới rồi! 🌱"
+ },
+ "notifTaglineDailyWordHere": {
+  "en": "Your daily word is here 🌟",
+  "vi": "Từ vựng hôm nay của bạn đây 🌟"
+ },
+ "notifTaglineKeepGoing": {
+  "en": "Let's learn one more new word today 🔥",
+  "vi": "Cùng học thêm một từ mới hôm nay nhé 🔥"
+ }
+}

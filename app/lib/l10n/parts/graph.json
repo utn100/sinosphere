@@ -1,0 +1,188 @@
+{
+ "graphTapNodeTip": {
+  "en": "Tap a node to expand it. Components drill into radicals · Siblings share the same root · Compounds show word meanings.",
+  "vi": "Chạm vào một điểm để mở rộng. Thành phần sẽ dẫn tới các chữ liên quan, chữ cùng bộ sẽ mở rộng họ chữ, còn từ ghép sẽ hiển thị nghĩa và cách dùng."
+ },
+ "graphNothingSoundsLike": {
+  "en": "Nothing sounds like this character",
+  "vi": "Chưa tìm thấy chữ nào có cách đọc tương tự"
+ },
+ "graphLongPressTip": {
+  "en": "Tip: long-press a character node to open its Dict card",
+  "vi": "Mẹo: nhấn giữ một chữ để mở nhanh từ điển"
+ },
+ "graphHintBar": {
+  "en": "Tap component → expand siblings  ·  Tap character → show words  ·  Long-press character → Dict card  ·  Tap focal → Dict card",
+  "vi": "Chạm thành phần → xem các chữ cùng bộ  ·  Chạm chữ → xem từ ghép  ·  Nhấn giữ chữ → thẻ từ điển  ·  Chạm chữ trung tâm → thẻ từ điển"
+ },
+ "graphSoundsLike": {
+  "en": "Sounds like",
+  "vi": "Đọc giống"
+ },
+ "graphSoundSummary": {
+  "en": "{anchor} · {count} same sound",
+  "vi": "{anchor} · {count} chữ cùng âm",
+  "ph": {
+   "anchor": "String",
+   "count": "int"
+  }
+ },
+ "graphSelectRadical": {
+  "en": "SELECT A ROOT RADICAL (BỘ THỦ)",
+  "vi": "CHỌN BỘ THỦ"
+ },
+ "graphCollapse": {
+  "en": "Collapse",
+  "vi": "Thu gọn"
+ },
+ "graphShowAll": {
+  "en": "All {count}",
+  "vi": "Tất cả {count}",
+  "ph": {
+   "count": "int"
+  }
+ },
+ "graphTapAnyChar": {
+  "en": "Tap any character to open its dictionary card",
+  "vi": "Chạm vào chữ để xem nghĩa chi tiết"
+ },
+ "graphLegendSemantic": {
+  "en": "Semantic",
+  "vi": "Biểu ý"
+ },
+ "graphLegendPhonetic": {
+  "en": "Phonetic",
+  "vi": "Biểu âm"
+ },
+ "graphLegendPictographic": {
+  "en": "Pictographic",
+  "vi": "Tượng hình"
+ },
+ "graphLegendRelated": {
+  "en": "Related",
+  "vi": "Liên quan"
+ },
+ "graphRelatedWords": {
+  "en": "RELATED WORDS",
+  "vi": "TỪ LIÊN QUAN"
+ },
+ "graphRelatedError": {
+  "en": "Error loading related words",
+  "vi": "Không tải được từ liên quan"
+ },
+ "graphNoRelated": {
+  "en": "No related words found",
+  "vi": "Không tìm thấy từ liên quan"
+ },
+ "graphNodeMore": {
+  "en": "more",
+  "vi": "thêm"
+ },
+ "graphNodeLess": {
+  "en": "less",
+  "vi": "bớt"
+ },
+ "graphKrSearchHint": {
+  "en": "Search: 학교 / 전화 / school...",
+  "vi": "Tìm: 학교 / 전화 / trường học..."
+ },
+ "graphExploring": {
+  "en": "Exploring: ",
+  "vi": "Đang xem: "
+ },
+ "graphClear": {
+  "en": "Clear",
+  "vi": "Xóa"
+ },
+ "graphFocusLens": {
+  "en": "Focus Lens",
+  "vi": "Trọng tâm"
+ },
+ "graphNativeKoreanWord": {
+  "en": " is a native Korean word — no Hanja pivot graph available.",
+  "vi": " là từ thuần Hàn — không có sơ đồ trục Hanja."
+ },
+ "graphBrowsePivots": {
+  "en": "Browse Sino-Korean pivots below:",
+  "vi": "Chọn một trục Hán-Hàn:"
+ },
+ "graphPivotError": {
+  "en": "Error",
+  "vi": "Lỗi"
+ },
+ "graphNoPivotData": {
+  "en": "No data for this pivot",
+  "vi": "Chưa có dữ liệu cho trục này"
+ },
+ "graphInspectHint": {
+  "en": "Tap a node to inspect · KR nodes right · ZH nodes left",
+  "vi": "Chạm vào một điểm để xem chi tiết · Điểm KR bên phải · Điểm ZH bên trái"
+ },
+ "graphActionDict": {
+  "en": "Dict",
+  "vi": "Tra từ"
+ },
+ "graphActionGraph": {
+  "en": "Graph",
+  "vi": "Sơ đồ"
+ },
+ "graphTensePresent": {
+  "en": "Present",
+  "vi": "Hiện tại"
+ },
+ "graphTensePast": {
+  "en": "Past",
+  "vi": "Quá khứ"
+ },
+ "graphTenseFuture": {
+  "en": "Future",
+  "vi": "Tương lai"
+ },
+ "graphFormalityCasual": {
+  "en": "Casual",
+  "vi": "Thân mật"
+ },
+ "graphFormalityPolite": {
+  "en": "Polite",
+  "vi": "Lịch sự"
+ },
+ "graphFormalityFormal": {
+  "en": "Formal",
+  "vi": "Trang trọng"
+ },
+ "graphStemGo": {
+  "en": "go",
+  "vi": "đi"
+ },
+ "graphStemEat": {
+  "en": "eat",
+  "vi": "ăn"
+ },
+ "graphStemDo": {
+  "en": "do",
+  "vi": "làm"
+ },
+ "graphStemLearn": {
+  "en": "learn",
+  "vi": "học"
+ },
+ "graphConjHint": {
+  "en": "Tap a cell to see the breakdown",
+  "vi": "Chạm vào một ô để xem cách tạo dạng từ"
+ },
+ "graphConjStem": {
+  "en": "Stem: {stem}-",
+  "vi": "Gốc từ: {stem}-",
+  "ph": {
+   "stem": "String"
+  }
+ },
+ "graphConjFullForm": {
+  "en": "Full form: {stem} + conjugation ending → {form}",
+  "vi": "Dạng đầy đủ: {stem} + đuôi chia → {form}",
+  "ph": {
+   "stem": "String",
+   "form": "String"
+  }
+ }
+}

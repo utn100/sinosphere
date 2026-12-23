@@ -1,3 +1,4 @@
+import '../../core/services/compound_text.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +6,7 @@ import '../../core/database/database.dart';
 import '../../core/services/database_provider.dart';
 import '../../core/services/lang_mode_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'stroke_painter.dart';
 
 class DailyPracticeScreen extends ConsumerStatefulWidget {
@@ -105,6 +107,7 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final strokeColor = isDark ? Colors.white : Colors.black87;
     final guideColor  = isDark ? Colors.white : Colors.black;
@@ -126,7 +129,7 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
         body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
           Image.asset('assets/logo.png', width: 120, height: 120),
           const SizedBox(height: 16),
-          Text('No words to practice yet.\nBookmark some words first!',
+          Text(t.practiceNoWords,
             textAlign: TextAlign.center,
             style: TextStyle(color: c.textMuted, fontSize: 16)),
         ])),
@@ -139,8 +142,8 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
     final displayChar = isKorean && word.hangul != null ? word.hangul! : word.simplified;
     final guideChar = isKorean && word.hangul != null ? word.hangul! : word.simplified;
     final progressLabel = _inRetryRound
-        ? 'Retry ${_index + 1} of ${_words.length}'
-        : '${_index + 1} of ${_words.length}';
+        ? t.practiceRetryProgress(_index + 1, _words.length)
+        : t.practiceProgress(_index + 1, _words.length);
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -152,7 +155,7 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_inRetryRound ? 'Retry Round' : 'Daily Practice',
+          Text(_inRetryRound ? t.practiceRetryRound : t.practiceDailyTitle,
               style: TextStyle(color: c.text, fontSize: 16, fontWeight: FontWeight.w800)),
           Text(progressLabel, style: TextStyle(color: c.textMuted, fontSize: 12)),
         ]),
@@ -176,7 +179,7 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
             border: Border.all(color: c.border, width: 0.5),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(word.englishDef,
+            DefText(word.id, word.englishDef, symbol: word.simplified,
                 style: TextStyle(color: c.text, fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Row(children: [
@@ -259,11 +262,11 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Colors.red.withAlpha(70)),
                         ),
-                        child: const Row(mainAxisAlignment: MainAxisAlignment.center,
+                        child: Row(mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.refresh, color: Colors.redAccent, size: 16),
-                              SizedBox(width: 4),
-                              Text('Try again', style: TextStyle(color: Colors.redAccent,
+                              const Icon(Icons.refresh, color: Colors.redAccent, size: 16),
+                              const SizedBox(width: 4),
+                              Text(t.practiceTryAgain, style: const TextStyle(color: Colors.redAccent,
                                   fontWeight: FontWeight.w700, fontSize: 13)),
                             ]),
                       ),
@@ -283,7 +286,7 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
                         ),
                         child: Row(mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text('Next', style: TextStyle(color: c.text,
+                              Text(t.practiceNext, style: TextStyle(color: c.text,
                                   fontWeight: FontWeight.w700, fontSize: 13)),
                               const SizedBox(width: 4),
                               Icon(Icons.arrow_forward, color: c.text, size: 16),
@@ -303,11 +306,11 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Colors.green.withAlpha(70)),
                         ),
-                        child: const Row(mainAxisAlignment: MainAxisAlignment.center,
+                        child: Row(mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.check, color: Colors.greenAccent, size: 16),
-                              SizedBox(width: 4),
-                              Text('Got it', style: TextStyle(color: Colors.greenAccent,
+                              const Icon(Icons.check, color: Colors.greenAccent, size: 16),
+                              const SizedBox(width: 4),
+                              Text(t.practiceGotIt, style: const TextStyle(color: Colors.greenAccent,
                                   fontWeight: FontWeight.w700, fontSize: 13)),
                             ]),
                       ),
@@ -334,7 +337,7 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: c.border),
                       ),
-                      child: Text('Clear',
+                      child: Text(t.practiceClear,
                           style: TextStyle(color: c.text,
                               fontWeight: FontWeight.w600, fontSize: 13)),
                     ),
@@ -348,8 +351,8 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
                         color: AppTheme.hanviet,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text('Reveal',
-                          style: TextStyle(color: Colors.white,
+                      child: Text(t.practiceReveal,
+                          style: const TextStyle(color: Colors.white,
                               fontWeight: FontWeight.w700, fontSize: 13)),
                     ),
                   ),
@@ -362,6 +365,7 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
 
   Widget _buildSummary(BuildContext context, dynamic c) {
     final total = _sessionCount == 0 ? _sessionSize : _sessionCount;
+    final t = AppLocalizations.of(context);
     final pct = (_correct / total * 100).clamp(0, 100).round();
     return Scaffold(
       backgroundColor: c.bg,
@@ -377,7 +381,7 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
                   style: TextStyle(color: c.text, fontSize: 48,
                       fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
-              Text('$pct% correct',
+              Text(t.practicePercentCorrect(pct),
                   style: TextStyle(color: c.textMuted, fontSize: 18)),
               const SizedBox(height: 40),
               GestureDetector(
@@ -395,15 +399,15 @@ class _DailyPracticeScreenState extends ConsumerState<DailyPracticeScreen> {
                     color: AppTheme.hanviet,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Text('Practice again',
-                      style: TextStyle(color: Colors.white,
+                  child: Text(t.practiceAgain,
+                      style: const TextStyle(color: Colors.white,
                           fontWeight: FontWeight.w700, fontSize: 16)),
                 ),
               ),
               const SizedBox(height: 16),
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: Text('Done', style: TextStyle(color: c.textMuted, fontSize: 16)),
+                child: Text(t.practiceDone, style: TextStyle(color: c.textMuted, fontSize: 16)),
               ),
             ]),
           ),

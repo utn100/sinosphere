@@ -61,17 +61,22 @@ class CharacterDao {
     return result;
   }
 
-  Future<List<CompoundWord>> getCompounds(String characterId, {int limit = 8}) async {
+  Future<List<CompoundWord>> getCompounds(String characterId, {int limit = 10}) async {
     return _db.customSelect('''
       SELECT cw.*
       FROM word_characters wc
       JOIN compound_words cw ON cw.id = wc.word_id
       WHERE wc.character_id = ?
+        -- the single-character word that IS this character is not a "compound"
+        AND NOT (length(cw.simplified) = 1
+                 AND (cw.simplified = (SELECT symbol FROM characters WHERE id = ?)
+                      OR cw.traditional = (SELECT symbol FROM characters WHERE id = ?)))
       ORDER BY CASE WHEN cw.frequency_rank IS NOT NULL
                     THEN cw.frequency_rank ELSE 999999 END
       LIMIT ?
-    ''', variables: [Variable(characterId), Variable(limit)],
-        readsFrom: {_db.compoundWords, _db.wordCharacters})
+    ''', variables: [Variable(characterId), Variable(characterId), Variable(characterId),
+                     Variable(limit)],
+        readsFrom: {_db.compoundWords, _db.wordCharacters, _db.characters})
         .map(_rowToCompound).get();
   }
 

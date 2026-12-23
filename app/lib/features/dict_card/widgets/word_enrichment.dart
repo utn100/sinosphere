@@ -1,3 +1,5 @@
+import '../../../core/services/ui_lang_provider.dart';
+import '../../../core/services/compound_text.dart';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
@@ -12,6 +14,7 @@ import '../../../core/theme/app_theme.dart';
 import '../dict_card_provider.dart' show activeSymbolProvider;
 import '../../shell/app_shell.dart' show tabIndexProvider;
 import 'bookmark_button.dart';
+import '../../../l10n/app_localizations.dart';
 
 // ── Clipboard helper ─────────────────────────────────────────────────────────
 
@@ -68,6 +71,7 @@ class _CopyToastState extends State<_CopyToast>
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     return Positioned(
       bottom: 60,
       left: 24,
@@ -92,7 +96,7 @@ class _CopyToastState extends State<_CopyToast>
                   color: Color(0xFF10B981), size: 16),
               const SizedBox(width: 8),
               Flexible(child: Text(
-                '"${widget.text}" copied to clipboard',
+                t.dictCopiedToClipboard(widget.text),
                 style: const TextStyle(
                     color: Color(0xFFF1F5F9), fontSize: 13),
               )),
@@ -230,7 +234,7 @@ class _EnrichmentShimmer extends StatelessWidget {
 }
 
 /// Parses `example_sentence` — JSON array or legacy plain string.
-List<({String zh, String py, String en})> _parseExamples(String? raw) {
+List<({String zh, String py, String en, String vi})> _parseExamples(String? raw) {
   if (raw == null || raw.isEmpty) return [];
   try {
     final list = jsonDecode(raw) as List;
@@ -240,15 +244,16 @@ List<({String zh, String py, String en})> _parseExamples(String? raw) {
         zh: m['zh'] as String? ?? '',
         py: m['py'] as String? ?? '',
         en: m['en'] as String? ?? '',
+        vi: m['vi'] as String? ?? '',
       );
     }).toList();
   } catch (_) {
     // Legacy plain-text row — show as-is with no pinyin/English
-    return [(zh: raw, py: '', en: '')];
+    return [(zh: raw, py: '', en: '', vi: '')];
   }
 }
 
-class _EnrichmentContent extends StatelessWidget {
+class _EnrichmentContent extends ConsumerWidget {
   final String? synonyms;
   final String? antonyms;
   final String? example;
@@ -256,8 +261,10 @@ class _EnrichmentContent extends StatelessWidget {
   const _EnrichmentContent({this.synonyms, this.antonyms, this.example});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = ref.watch(uiLangProvider);
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     final synList = synonyms?.split(',').where((s) => s.isNotEmpty).toList() ?? [];
     final antList = antonyms?.split(',').where((s) => s.isNotEmpty).toList() ?? [];
     final examples = _parseExamples(example);
@@ -274,7 +281,7 @@ class _EnrichmentContent extends StatelessWidget {
         const SizedBox(height: 10),
 
         if (synList.isNotEmpty) ...[
-          _LabelRow(label: 'Synonyms', labelColor: AppTheme.hanviet),
+          _LabelRow(label: t.dictSynonyms, labelColor: AppTheme.hanviet),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8, runSpacing: 6,
@@ -286,7 +293,7 @@ class _EnrichmentContent extends StatelessWidget {
         ],
 
         if (antList.isNotEmpty) ...[
-          _LabelRow(label: 'Antonyms', labelColor: AppTheme.sky),
+          _LabelRow(label: t.dictAntonyms, labelColor: AppTheme.sky),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8, runSpacing: 6,
@@ -298,7 +305,7 @@ class _EnrichmentContent extends StatelessWidget {
         ],
 
         if (examples.isNotEmpty) ...[
-          _LabelRow(label: 'Examples', labelColor: c.textSub),
+          _LabelRow(label: t.dictExamples, labelColor: c.textSub),
           const SizedBox(height: 6),
           ...examples.asMap().entries.map((entry) {
             final ex = entry.value;
@@ -318,8 +325,8 @@ class _EnrichmentContent extends StatelessWidget {
                           style: const TextStyle(
                               color: Color(0xFF38BDF8),
                               fontSize: 12, height: 1.4)),
-                    if (ex.en.isNotEmpty)
-                      Text(ex.en,
+                    if ((lang == UiLang.vi && ex.vi.isNotEmpty ? ex.vi : ex.en).isNotEmpty)
+                      Text(lang == UiLang.vi && ex.vi.isNotEmpty ? ex.vi : ex.en,
                           style: TextStyle(
                               color: c.textMuted,
                               fontSize: 12, height: 1.4,
@@ -413,6 +420,7 @@ class _SynWordSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     final chars = word.simplified.split('');
     return ListView(
       controller: scrollController,
@@ -450,7 +458,7 @@ class _SynWordSheet extends ConsumerWidget {
               style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 14)),
         ]),
         const SizedBox(height: 8),
-        Text(word.englishDef,
+        CompoundDef(word,
             style: TextStyle(color: c.text, fontSize: 14, height: 1.5)),
         if (word.hskLevel != null) ...[
           const SizedBox(height: 8),
@@ -477,7 +485,7 @@ class _SynWordSheet extends ConsumerWidget {
             Icon(Icons.touch_app_outlined, size: 14, color: c.textMuted),
             const SizedBox(width: 8),
             Expanded(child: Text(
-              'Tap any character above to open its dictionary card',
+              t.dictTapCharHint,
               style: TextStyle(color: c.textMuted, fontSize: 11),
             )),
           ]),

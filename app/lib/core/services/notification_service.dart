@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 import 'database_provider.dart';
+import 'ui_lang_provider.dart' show currentL10n;
 import '../../../features/dict_card/dict_card_provider.dart';
 import '../../../features/shell/app_shell.dart';
 import '../../app.dart' show rootScaffoldMessengerKey;
@@ -35,7 +36,6 @@ ProviderContainer? notificationContainer;
 const _notifId     = 1;
 const _testNotifId = 2;
 const _channelId   = 'sinosphere_daily';
-const _channelName = 'Daily Word';
 
 // SharedPreferences keys
 const kNotifEnabled  = 'sinosphere_notif_enabled';
@@ -168,10 +168,14 @@ tz.TZDateTime _nextInstanceOf(int hour, int minute) {
   return scheduled;
 }
 
-const _notifDetails = NotificationDetails(
+/// Built per call (not const) so the channel name/description follow the
+/// current UI language.
+NotificationDetails _notifDetails() {
+  final t = currentL10n();
+  return NotificationDetails(
   android: AndroidNotificationDetails(
-    _channelId, _channelName,
-    channelDescription: 'Daily vocabulary word',
+    _channelId, t.notifChannelName,
+    channelDescription: t.notifChannelDescription,
     importance: Importance.defaultImportance,
     priority: Priority.defaultPriority,
     icon: 'ic_notification',
@@ -182,7 +186,8 @@ const _notifDetails = NotificationDetails(
   iOS: DarwinNotificationDetails(
     presentAlert: true, presentBadge: false, presentSound: false,
   ),
-);
+  );
+}
 
 /// Diagnostic: returns a human-readable snapshot of the notification setup so we
 /// can see on-device (via SnackBar) what the OS actually reports. Covers the
@@ -226,7 +231,7 @@ Future<void> sendTestNotificationNow() async {
   final granted = await requestNotificationPermission();
   _diag('sendTestNow: permission=$granted');
   await _plugin.show(_testNotifId, 'Test notification 🔔',
-      'If you see this, delivery works.', _notifDetails, payload: 'zh|test');
+      'If you see this, delivery works.', _notifDetails(), payload: 'zh|test');
   _diag('sendTestNow: show() returned');
 }
 
@@ -247,7 +252,7 @@ Future<void> scheduleTestInOneMinute() async {
     await _plugin.zonedSchedule(
       _testNotifId, 'Scheduled test ⏰',
       'Fired at ${when.hour}:${when.minute.toString().padLeft(2, '0')} — exact alarm works.',
-      when, _notifDetails,
+      when, _notifDetails(),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
@@ -314,12 +319,15 @@ Future<void> scheduleWordOfDay(ProviderContainer container, {bool showNow = true
 
     // Rotating encouraging tagline, chosen by day-of-year so it stays stable
     // within a day but changes over time (no Math.random in this codebase path).
-    const taglines = [
-      'Word of the day 📚',
-      "Today's word ✨",
-      'Time to learn! 🌱',
-      'Your daily word is here 🌟',
-      'Keep your streak going 🔥',
+    // Localized with the UI language at scheduling time (re-armed whenever
+    // the language changes in Settings).
+    final l10n = currentL10n();
+    final taglines = [
+      l10n.notifTaglineWordOfDay,
+      l10n.notifTaglineTodaysWord,
+      l10n.notifTaglineTimeToLearn,
+      l10n.notifTaglineDailyWordHere,
+      l10n.notifTaglineKeepGoing,
     ];
     final dayOfYear = DateTime.now()
         .difference(DateTime(DateTime.now().year)).inDays;
@@ -358,7 +366,7 @@ Future<void> scheduleWordOfDay(ProviderContainer container, {bool showNow = true
     // changing the time doesn't spam a notification each time.
     if (onOpen && showNow) {
       _diag('calling show()');
-      await _plugin.show(_testNotifId, title, body, _notifDetails,
+      await _plugin.show(_testNotifId, title, body, _notifDetails(),
           payload: payload);
       _diag('show() done');
     }
@@ -368,7 +376,7 @@ Future<void> scheduleWordOfDay(ProviderContainer container, {bool showNow = true
     await _plugin.zonedSchedule(
       _notifId, title, body,
       _nextInstanceOf(hour, minute),
-      _notifDetails,
+      _notifDetails(),
       // Exact alarm — fires precisely at the chosen hour even in Doze.
       // Backed by USE_EXACT_ALARM in the manifest (granted at install).
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,

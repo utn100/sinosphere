@@ -1,0 +1,285 @@
+{
+ "collectionsTitle": {
+  "en": "Decks & Collections",
+  "vi": "Từ vựng của bạn"
+ },
+ "collectionsDailyPractice": {
+  "en": "Daily Practice",
+  "vi": "Luyện tập hằng ngày"
+ },
+ "collectionsDailyPracticeSub": {
+  "en": "Practice writing 10 random words",
+  "vi": "Luyện viết 10 từ ngẫu nhiên"
+ },
+ "collectionsPracticeReading": {
+  "en": "Practice Reading",
+  "vi": "Luyện đọc"
+ },
+ "collectionsPracticeReadingSub": {
+  "en": "AI story from your saved words",
+  "vi": "Truyện AI từ các từ bạn đã lưu"
+ },
+ "collectionsTopikLevels": {
+  "en": "TOPIK Levels",
+  "vi": "Cấp độ TOPIK"
+ },
+ "collectionsHskLevels": {
+  "en": "HSK Levels",
+  "vi": "Cấp độ HSK"
+ },
+ "collectionsWordsTotal": {
+  "en": "{count} words total",
+  "vi": "Tổng {count} từ",
+  "ph": {
+   "count": "String"
+  }
+ },
+ "collectionsTopicCollections": {
+  "en": "Topic Collections",
+  "vi": "Bộ sưu tập theo chủ đề"
+ },
+ "collectionsSinoKorean": {
+  "en": "% Sino-Korean",
+  "vi": "% Hán-Hàn"
+ },
+ "collectionsHvResonance": {
+  "en": "Curated by Hán-Việt resonance",
+  "vi": "Mức độ tương đồng Hán-Việt"
+ },
+ "collectionsMyCollections": {
+  "en": "My Collections",
+  "vi": "Bộ sưu tập của tôi"
+ },
+ "collectionsNew": {
+  "en": "New",
+  "vi": "Mới"
+ },
+ "collectionsRecentlyBookmarked": {
+  "en": "Recently Bookmarked",
+  "vi": "Đánh dấu gần đây"
+ },
+ "collectionsNewCollection": {
+  "en": "New Collection",
+  "vi": "Bộ sưu tập mới"
+ },
+ "collectionsNameHint": {
+  "en": "Collection name",
+  "vi": "Tên bộ sưu tập"
+ },
+ "collectionsCancel": {
+  "en": "Cancel",
+  "vi": "Hủy"
+ },
+ "collectionsCreate": {
+  "en": "Create",
+  "vi": "Tạo"
+ },
+ "collectionsNoCustom": {
+  "en": "No custom collections yet.",
+  "vi": "Chưa có bộ sưu tập tùy chỉnh."
+ },
+ "collectionsNoBookmarks": {
+  "en": "No bookmarks yet.",
+  "vi": "Chưa có đánh dấu nào."
+ },
+ "collectionsWordsCount": {
+  "en": "{count} words",
+  "vi": "{count} từ",
+  "ph": {
+   "count": "int"
+  }
+ },
+ "collectionsOneWord": {
+  "en": "1 word",
+  "vi": "1 từ"
+ },
+ "collectionsStrongHv": {
+  "en": "Strong HV",
+  "vi": "Hán-Việt tương đồng cao"
+ },
+ "collectionsMixedHv": {
+  "en": "Mixed HV",
+  "vi": "Hán-Việt trung bình"
+ },
+ "collectionsMemorizedName": {
+  "en": "Memorized",
+  "vi": "Đã thuộc"
+ },
+ "collectionsEmptyDeck": {
+  "en": "No words in this deck yet.",
+  "vi": "Bộ này chưa có từ nào."
+ },
+ "collectionsNoMemorized": {
+  "en": "No memorized words yet.",
+  "vi": "Chưa có từ nào đã thuộc."
+ },
+ "collectionsResetTitle": {
+  "en": "Reset memorized?",
+  "vi": "Đặt lại từ đã thuộc?"
+ },
+ "collectionsResetBody": {
+  "en": "All checked-off words will be restored to this list.",
+  "vi": "Tất cả từ đã đánh dấu thuộc sẽ được khôi phục vào danh sách này."
+ },
+ "collectionsReset": {
+  "en": "Reset",
+  "vi": "Đặt lại"
+ },
+ "collectionsResetCount": {
+  "en": "Reset ({count})",
+  "vi": "Đặt lại ({count})",
+  "ph": {
+   "count": "int"
+  }
+ },
+ "collectionsMemorisedOnPage": {
+  "en": "Memorized on this page: {count}",
+  "vi": "Đã thuộc trên trang này: {count}",
+  "ph": {
+   "count": "int"
+  }
+ },
+ "collectionsAllMemorisedPage": {
+  "en": "All words on this page memorized!",
+  "vi": "Bạn đã thuộc hết các từ trên trang này!"
+ },
+ "collectionsPrev": {
+  "en": "← Prev",
+  "vi": "← Trước"
+ },
+ "collectionsNext": {
+  "en": "Next →",
+  "vi": "Sau →"
+ },
+ "collectionsPageOf": {
+  "en": "Page {page} of {total}",
+  "vi": "Trang {page} / {total}",
+  "ph": {
+   "page": "int",
+   "total": "int"
+  }
+ },
+ "collectionsTopikProgress": {
+  "en": "TOPIK {band} progress",
+  "vi": "Tiến độ TOPIK {band}",
+  "ph": {
+   "band": "String"
+  }
+ },
+ "collectionsLoadError": {
+  "en": "Load error",
+  "vi": "Lỗi tải dữ liệu"
+ },
+ "collectionsRetry": {
+  "en": "Retry",
+  "vi": "Thử lại"
+ },
+ "collectionsNoWordsFound": {
+  "en": "No words found",
+  "vi": "Không tìm thấy từ nào"
+ },
+ "collectionsAllMemorized": {
+  "en": "All words memorized! 🎉",
+  "vi": "Đã thuộc hết các từ! 🎉"
+ },
+ "collectionsExploreHanjaGraph": {
+  "en": "Explore Hanja Graph",
+  "vi": "Khám phá sơ đồ Hanja"
+ },
+ "collectionsOpenPivot": {
+  "en": "Open Pivot network",
+  "vi": "Mở sơ đồ liên kết Pivot"
+ },
+ "collectionsTapChar": {
+  "en": "Tap any character above to open its dictionary card",
+  "vi": "Chạm vào chữ để xem nghĩa chi tiết"
+ },
+ "collectionsHsk1Desc": {
+  "en": "Core basics",
+  "vi": "Cơ bản"
+ },
+ "collectionsHsk2Desc": {
+  "en": "Everyday use",
+  "vi": "Dùng hằng ngày"
+ },
+ "collectionsHsk3Desc": {
+  "en": "Conversational",
+  "vi": "Giao tiếp"
+ },
+ "collectionsHsk4Desc": {
+  "en": "Upper intermediate",
+  "vi": "Trung cấp cao"
+ },
+ "collectionsHsk5Desc": {
+  "en": "Advanced",
+  "vi": "Nâng cao"
+ },
+ "collectionsHsk6Desc": {
+  "en": "Mastery",
+  "vi": "Thành thạo"
+ },
+ "collectionsHsk7Desc": {
+  "en": "Professional",
+  "vi": "Chuyên nghiệp"
+ },
+ "collectionsTopikADesc": {
+  "en": "Beginner",
+  "vi": "Sơ cấp"
+ },
+ "collectionsTopikBDesc": {
+  "en": "Intermediate",
+  "vi": "Trung cấp"
+ },
+ "collectionsTopikCDesc": {
+  "en": "Advanced",
+  "vi": "Cao cấp"
+ },
+ "collectionsTopicNature": {
+  "en": "Nature & Cosmos",
+  "vi": "Thiên nhiên & Vũ trụ"
+ },
+ "collectionsTopicBody": {
+  "en": "Body & Mind",
+  "vi": "Cơ thể & Tâm trí"
+ },
+ "collectionsTopicCity": {
+  "en": "City & Places",
+  "vi": "Thành phố & Địa điểm"
+ },
+ "collectionsTopicEmotions": {
+  "en": "Emotions & Character",
+  "vi": "Cảm xúc & Tính cách"
+ },
+ "collectionsTopicTime": {
+  "en": "Time & History",
+  "vi": "Thời gian & Lịch sử"
+ },
+ "collectionsTopicFamily": {
+  "en": "Family & Society",
+  "vi": "Gia đình & Xã hội"
+ },
+ "collectionsTopicLearning": {
+  "en": "Learning & Knowledge",
+  "vi": "Học tập & Tri thức"
+ },
+ "collectionsTopicTravel": {
+  "en": "Travel & Transport",
+  "vi": "Du lịch & Giao thông"
+ },
+ "collectionsTopicFood": {
+  "en": "Food & Drink",
+  "vi": "Đồ ăn & Thức uống"
+ },
+ "collectionsTopicBusiness": {
+  "en": "Business & Economy",
+  "vi": "Kinh doanh & Kinh tế"
+ },
+ "collectionsTopicCognates": {
+  "en": "Strong HV Cognates",
+  "vi": "Từ đồng gốc Hán-Việt mạnh"
+ },
+ "collectionsTopicSongs": {
+  "en": "Popular Song Vocab",
+  "vi": "Từ vựng bài hát phổ biến"
+ }
+}

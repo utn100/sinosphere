@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../dict_card_provider.dart';
+import '../../../l10n/app_localizations.dart';
 
 class KoreanHanjaPanel extends ConsumerWidget {
   final String hanja;   // e.g. '學校'
@@ -20,6 +21,7 @@ class KoreanHanjaPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c          = context.colors;
+    final t          = AppLocalizations.of(context);
     final hanjaChars = hanja.split('');
     final hangulChars = hangul.split('');
 
@@ -32,7 +34,7 @@ class KoreanHanjaPanel extends ConsumerWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('HANJA ANALYSIS',
+          Text(t.dictHanjaAnalysis,
               style: TextStyle(color: c.textMuted, fontSize: 10,
                   fontWeight: FontWeight.w700, letterSpacing: 1)),
           Container(
@@ -79,6 +81,7 @@ class _HanjaTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef _) {
     final c       = context.colors;
+    final t       = AppLocalizations.of(context);
     final detail  = ref.watch(characterDetailProvider(symbol));
 
     return Padding(
@@ -159,7 +162,7 @@ class _HanjaTile extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          '${comp.component.symbol} ${isPhonetic ? "phon." : "sem."}',
+                          '${comp.component.symbol} ${isPhonetic ? t.dictPhoneticShort : t.dictSemanticShort}',
                           style: TextStyle(color: color, fontSize: 9,
                               fontWeight: FontWeight.w700),
                         ),

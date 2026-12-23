@@ -6,6 +6,7 @@ import '../../core/services/database_provider.dart';
 import 'models/graph_data.dart';
 import 'models/graph_node.dart';
 import 'models/graph_edge.dart';
+import '../../core/services/ui_lang_provider.dart';
 
 const _pageSize = 5;
 const _canvasCenter = Offset(400, 400);
@@ -364,7 +365,7 @@ class GraphNotifier extends Notifier<GraphData> {
         final pos = _canvasCenter + Offset(cos(angle) * (_r3 + 36), sin(angle) * (_r3 + 36));
         newNodes.add(GraphNode(
           id: showMoreId, type: GraphNodeType.showMore,
-          label: '+', subLabel: 'more', parentId: parentNodeId, position: pos,
+          label: '+', subLabel: currentL10n().graphNodeMore, parentId: parentNodeId, position: pos,
         ));
         newEdges.add(GraphEdge(fromId: parentNodeId, toId: showMoreId, type: GraphEdgeType.compound));
       }
@@ -373,7 +374,7 @@ class GraphNotifier extends Notifier<GraphData> {
         final pos = _canvasCenter + Offset(cos(angle) * (_r3 + 36), sin(angle) * (_r3 + 36));
         newNodes.add(GraphNode(
           id: showLessId, type: GraphNodeType.showMore,
-          label: '−', subLabel: 'less', parentId: parentNodeId, position: pos,
+          label: '−', subLabel: currentL10n().graphNodeLess, parentId: parentNodeId, position: pos,
         ));
         newEdges.add(GraphEdge(fromId: parentNodeId, toId: showLessId, type: GraphEdgeType.compound));
       }

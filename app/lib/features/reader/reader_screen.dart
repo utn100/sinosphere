@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/services/ai_service.dart';
 import '../../core/services/ocr_service.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart'
@@ -65,12 +66,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Choose from gallery'),
+            title: Text(AppLocalizations.of(ctx).readerPickGallery),
             onTap: () => Navigator.pop(ctx, false),
           ),
           ListTile(
             leading: const Icon(Icons.camera_alt_outlined),
-            title: const Text('Take a photo'),
+            title: Text(AppLocalizations.of(ctx).readerPickCamera),
             onTap: () => Navigator.pop(ctx, true),
           ),
           const SizedBox(height: 8),
@@ -93,14 +94,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(isKorean
-              ? 'No Korean text found in image'
-              : 'No Chinese text found in image')),
+              ? AppLocalizations.of(context).readerNoKrText
+              : AppLocalizations.of(context).readerNoZhText)),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not read image: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).readerImageError(e.toString()))),
         );
       }
     } finally {
@@ -146,6 +147,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final c        = context.colors;
+    final t        = AppLocalizations.of(context);
     final state    = ref.watch(readerProvider);
     final langMode = ref.watch(langModeProvider);
     final isKorean = langMode == LangMode.korean;
@@ -183,19 +185,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               padding: const EdgeInsets.fromLTRB(20, 14, 16, 8),
               child: Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Smart Reader',
+                  Text(t.readerTitle,
                       style: TextStyle(color: c.text, fontSize: 22,
                           fontWeight: FontWeight.w800)),
                   Text(
                     isKorean
-                        ? 'Tap words to extract vocabulary'
-                        : 'Interlinear Hán-Việt annotation',
+                        ? t.readerSubtitleKr
+                        : t.readerSubtitleZh,
                     style: TextStyle(color: c.textMuted, fontSize: 11)),
                 ])),
                 if (isKorean) ...[
                   // Highlight toggle: color-codes Sino-Korean words
                   _ModeChip(
-                    label: state.mode == AnnotationMode.romaja ? 'Highlight On' : 'Highlight',
+                    label: state.mode == AnnotationMode.romaja ? t.readerHighlightOn : t.readerHighlight,
                     active: state.mode == AnnotationMode.romaja,
                     color: const Color(0xFF818CF8),
                     onTap: () {
@@ -241,7 +243,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 children: [
-                  Text('SAMPLES',
+                  Text(t.readerSamples,
                       style: TextStyle(color: c.textMuted, fontSize: 9,
                           fontWeight: FontWeight.w800, letterSpacing: 1)),
                   const SizedBox(height: 6),
@@ -284,7 +286,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                               borderRadius: BorderRadius.circular(12)),
                         ),
                         icon: const Icon(Icons.edit_note, size: 14),
-                        label: const Text('Paste text',
+                        label: Text(t.readerPasteText,
                             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                         onPressed: () {
                           _textCtrl.clear();
@@ -307,7 +309,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                             ? const SizedBox(width: 14, height: 14,
                                 child: CircularProgressIndicator(strokeWidth: 2))
                             : const Icon(Icons.image_search, size: 14),
-                        label: Text(state.isExtractingOcr ? 'Extracting…' : 'From image',
+                        label: Text(state.isExtractingOcr ? t.readerExtracting : t.readerFromImage,
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                         onPressed: state.isExtractingOcr ? null : _pickImage,
                       ),
@@ -323,8 +325,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     style: TextStyle(color: c.text, fontSize: 16),
                     decoration: InputDecoration(
                       hintText: isKorean
-                          ? '한국어 텍스트를 붙여넣으세요…'
-                          : 'Paste Chinese text here…',
+                          ? t.readerHintPasteKr
+                          : t.readerHintPasteZh,
                       hintStyle: TextStyle(color: c.textMuted),
                     ),
                     onChanged: (_) => setState(() {}),
@@ -336,7 +338,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                       controller: _titleCtrl,
                       style: TextStyle(color: c.text, fontSize: 13),
                       decoration: InputDecoration(
-                        hintText: 'Title (optional) — saved to history',
+                        hintText: t.readerTitleHint,
                         hintStyle: TextStyle(color: c.textMuted, fontSize: 12),
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 10),
@@ -360,15 +362,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                                   strokeWidth: 2, color: Colors.black))
                           : const Icon(Icons.auto_awesome, size: 16),
                       label: Text(state.isAnnotating
-                          ? (isKorean ? 'Analyzing…' : 'Annotating…')
-                          : (isKorean ? 'Analyze · Extract Vocabulary' : 'Annotate · Extract Vocabulary'),
+                          ? (isKorean ? t.readerAnalyzing : t.readerAnnotating)
+                          : (isKorean ? t.readerAnalyzeButton : t.readerAnnotateButton),
                           style: const TextStyle(
                               fontWeight: FontWeight.w800, fontSize: 13)),
                       onPressed: state.isAnnotating ? null : _annotate,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text('Saved to history automatically',
+                  Text(t.readerSavedAuto,
                       style: TextStyle(color: c.textMuted, fontSize: 10),
                       textAlign: TextAlign.center),
 
@@ -393,8 +395,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                               color: AppTheme.semantic.withAlpha(26),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text('Annotated',
-                                style: TextStyle(color: AppTheme.semantic, fontSize: 9,
+                            child: Text(t.readerAnnotatedBadge,
+                                style: const TextStyle(color: AppTheme.semantic, fontSize: 9,
                                     fontWeight: FontWeight.w700)),
                           ),
                         ]),
@@ -405,7 +407,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                           onTokenLongPress: _longPressToken, // Fix 5
                         ),
                         const SizedBox(height: 12),
-                        Text('Tap any word for details · long-press to add to graph',
+                        Text(t.readerTapHint,
                             style: TextStyle(color: c.textMuted, fontSize: 10),
                             textAlign: TextAlign.center),
                       ]),
@@ -424,7 +426,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                               borderRadius: BorderRadius.circular(12)),
                         ),
                         icon: const Icon(Icons.format_list_bulleted, size: 16),
-                        label: const Text('Save to Decks',
+                        label: Text(t.readerSaveToDecks,
                             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                         onPressed: () =>
                             ref.read(readerProvider.notifier).toggleHarvest(),
@@ -517,6 +519,7 @@ class _TranslationCardState extends ConsumerState<_TranslationCard> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     if (widget.tokens.isEmpty) return const SizedBox.shrink();
 
     final settingsAsync = ref.watch(llmSettingsProvider);
@@ -539,7 +542,7 @@ class _TranslationCardState extends ConsumerState<_TranslationCard> {
             child: Row(children: [
               const Icon(Icons.translate, size: 14, color: AppTheme.phonetic),
               const SizedBox(width: 8),
-              Text('English', style: TextStyle(color: c.text, fontSize: 13,
+              Text(t.readerTranslationEnglish, style: TextStyle(color: c.text, fontSize: 13,
                   fontWeight: FontWeight.w700)),
               const Spacer(),
               Icon(widget.expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
@@ -572,8 +575,7 @@ class _TranslationCardState extends ConsumerState<_TranslationCard> {
                   child: Row(children: [
                     const Icon(Icons.error_outline, color: AppTheme.coral, size: 14),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('Translation failed. Check your '
-                        'connection or API key.',
+                    Expanded(child: Text(t.readerTranslationFailed,
                         style: const TextStyle(color: AppTheme.coral,
                             fontSize: 12, fontWeight: FontWeight.w600))),
                   ]),
@@ -590,14 +592,14 @@ class _TranslationCardState extends ConsumerState<_TranslationCard> {
                           borderRadius: BorderRadius.circular(10)),
                     ),
                     icon: const Icon(Icons.refresh, size: 14),
-                    label: const Text('Retry translation',
+                    label: Text(t.readerRetryTranslation,
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                     onPressed: widget.onTranslate,
                   ),
                 ),
               ]
               else if (widget.aiTranslation != null) ...[
-                Text('AI Translation',
+                Text(t.readerAiTranslation,
                     style: TextStyle(color: c.textMuted, fontSize: 9,
                         fontWeight: FontWeight.w700, letterSpacing: 1)),
                 const SizedBox(height: 6),
@@ -617,7 +619,7 @@ class _TranslationCardState extends ConsumerState<_TranslationCard> {
                     child: Row(children: [
                       const Icon(Icons.info_outline, color: AppTheme.phonetic, size: 14),
                       const SizedBox(width: 8),
-                      Expanded(child: Text('Configure AI in Settings to translate →',
+                      Expanded(child: Text(t.readerConfigureAi,
                           style: const TextStyle(color: AppTheme.phonetic,
                               fontSize: 12, fontWeight: FontWeight.w600))),
                     ]),
@@ -635,7 +637,7 @@ class _TranslationCardState extends ConsumerState<_TranslationCard> {
                           borderRadius: BorderRadius.circular(10)),
                     ),
                     icon: const Icon(Icons.auto_awesome, size: 14),
-                    label: const Text('Translate with AI',
+                    label: Text(t.readerTranslateWithAi,
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                     onPressed: widget.onTranslate,
                   ),
@@ -646,7 +648,7 @@ class _TranslationCardState extends ConsumerState<_TranslationCard> {
               GestureDetector(
                 onTap: () => setState(() => _showGloss = !_showGloss),
                 child: Row(children: [
-                  Text('Word-by-word',
+                  Text(t.readerWordByWord,
                       style: TextStyle(color: c.textMuted, fontSize: 10,
                           fontWeight: FontWeight.w700)),
                   const SizedBox(width: 4),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/lang_mode_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../coach_mark/coach_mark_service.dart'
     show coachModePillKey, coachSettingsGearKey, coachGraphNavKey, coachMarkProvider, showCoachMarkTour;
 import '../dict_card/dict_card_screen.dart';
@@ -43,6 +44,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final tabIndex = ref.watch(tabIndexProvider);
     final langMode = ref.watch(langModeProvider);
     final isKorean = langMode == LangMode.korean;
+    final t = AppLocalizations.of(context);
 
     return PopScope(
       canPop: false,
@@ -56,9 +58,9 @@ class _AppShellState extends ConsumerState<AppShell> {
         }
         _lastBackPress = now;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Press back again to exit'),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(t.shellBackToExit),
+            duration: const Duration(seconds: 2),
           ),
         );
       },
@@ -107,11 +109,11 @@ class _AppShellState extends ConsumerState<AppShell> {
         key: coachGraphNavKey,
         selectedIndex: tabIndex,
         onDestinationSelected: (i) => ref.read(tabIndexProvider.notifier).set(i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Dict'),
-          NavigationDestination(icon: Icon(Icons.hub_outlined),       selectedIcon: Icon(Icons.hub),       label: 'Graph'),
-          NavigationDestination(icon: Icon(Icons.article_outlined),   selectedIcon: Icon(Icons.article),   label: 'Reader'),
-          NavigationDestination(icon: Icon(Icons.layers_outlined),    selectedIcon: Icon(Icons.layers),    label: 'Decks'),
+        destinations: [
+          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: t.shellTabDict),
+          NavigationDestination(icon: Icon(Icons.hub_outlined),       selectedIcon: Icon(Icons.hub),       label: t.shellTabGraph),
+          NavigationDestination(icon: Icon(Icons.article_outlined),   selectedIcon: Icon(Icons.article),   label: t.shellTabReader),
+          NavigationDestination(icon: Icon(Icons.layers_outlined),    selectedIcon: Icon(Icons.layers),    label: t.shellTabDecks),
         ],
       ),
     ), // Scaffold

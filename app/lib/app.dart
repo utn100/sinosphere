@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'core/services/ui_lang_provider.dart';
 import 'core/theme/app_theme.dart';
+import 'l10n/app_localizations.dart';
+import 'features/onboarding/language_picker_screen.dart';
 import 'features/shell/app_shell.dart';
 
 const _kThemeModeKey = 'sinosphere_theme_mode';
@@ -40,6 +44,7 @@ class SinosphereApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final uiLang    = ref.watch(uiLangProvider);
     return MaterialApp(
       title: 'Sinosphere',
       debugShowCheckedModeBanner: false,
@@ -47,7 +52,15 @@ class SinosphereApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      home: const AppShell(),
+      locale: uiLang.locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const LanguageGate(child: AppShell()),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/services/database_provider.dart';
 import '../../../features/collections/collections_screen.dart' show userCollectionsProvider;
 import '../models/token.dart';
@@ -13,6 +14,7 @@ class HarvestPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c     = context.colors;
+    final t     = AppLocalizations.of(context);
     final state = ref.watch(readerProvider);
 
     // Deduplicated CJK tokens ordered by HV resonance (high first)
@@ -33,11 +35,11 @@ class HarvestPanel extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
           child: Row(children: [
-            Text('VOCABULARY HARVEST',
+            Text(t.readerHarvestTitle,
                 style: TextStyle(color: c.textMuted, fontSize: 10,
                     fontWeight: FontWeight.w800, letterSpacing: 1)),
             const Spacer(),
-            Text('${items.length} words',
+            Text(t.readerWordsCount(items.length),
                 style: TextStyle(color: c.textMuted, fontSize: 11)),
             const SizedBox(width: 12),
             GestureDetector(
@@ -61,7 +63,7 @@ class HarvestPanel extends ConsumerWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 icon: const Icon(Icons.bookmark_add_outlined, size: 16),
-                label: Text('Add ${state.starred.length} starred → Bookmarks',
+                label: Text(t.readerAddStarred(state.starred.length),
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
                 onPressed: () => ref.read(readerProvider.notifier).addStarredToBookmarks(),
               ),
@@ -79,7 +81,7 @@ class HarvestPanel extends ConsumerWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 icon: const Icon(Icons.create_new_folder_outlined, size: 16),
-                label: Text('Create new deck (${state.starred.length} words)',
+                label: Text(t.readerCreateDeckCount(state.starred.length),
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                 onPressed: () => _createNewDeck(context, ref, state),
               ),
@@ -134,18 +136,19 @@ class HarvestPanel extends ConsumerWidget {
     if (result == '__new__') {
       // Create new deck
       if (!context.mounted) return;
+      final l10n = AppLocalizations.of(context);
       final name = await showDialog<String>(
         context: context,
         builder: (ctx) {
           final ctrl = TextEditingController();
           return AlertDialog(
-            title: const Text('New Deck'),
+            title: Text(l10n.readerNewDeck),
             content: TextField(controller: ctrl, autofocus: true,
-                decoration: const InputDecoration(hintText: 'Deck name')),
+                decoration: InputDecoration(hintText: l10n.readerDeckNameHint)),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.readerCancel)),
               TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-                  child: const Text('Create')),
+                  child: Text(l10n.readerCreate)),
             ],
           );
         },
@@ -178,7 +181,7 @@ class HarvestPanel extends ConsumerWidget {
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Added $added words to deck')),
+        SnackBar(content: Text(AppLocalizations.of(context).readerAddedToDeck(added))),
       );
     }
   }
@@ -191,6 +194,7 @@ class _DeckPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     return SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         const SizedBox(height: 8),
@@ -199,14 +203,14 @@ class _DeckPickerSheet extends StatelessWidget {
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text('Save to Deck',
+          child: Text(t.readerSaveToDeck,
               style: TextStyle(color: c.text, fontSize: 16, fontWeight: FontWeight.w700)),
         ),
         const SizedBox(height: 8),
         if (existingDecks.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text('EXISTING DECKS',
+            child: Text(t.readerExistingDecks,
                 style: TextStyle(color: c.textMuted, fontSize: 9,
                     fontWeight: FontWeight.w800, letterSpacing: 1)),
           ),
@@ -220,8 +224,8 @@ class _DeckPickerSheet extends StatelessWidget {
         ],
         ListTile(
           leading: const Icon(Icons.create_new_folder_outlined, color: AppTheme.semantic),
-          title: const Text('Create new deck…',
-              style: TextStyle(color: AppTheme.semantic, fontWeight: FontWeight.w600)),
+          title: Text(t.readerCreateNewDeck,
+              style: const TextStyle(color: AppTheme.semantic, fontWeight: FontWeight.w600)),
           onTap: () => Navigator.pop(context, '__new__'),
         ),
         const SizedBox(height: 8),

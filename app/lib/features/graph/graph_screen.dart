@@ -1,3 +1,4 @@
+import '../../core/services/compound_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,8 @@ import 'korean_graph_view.dart';
 import 'models/graph_data.dart';
 import 'models/graph_node.dart';
 import 'widgets/graph_legend.dart';
+import '../../l10n/app_localizations.dart';
+import '../../core/services/ui_lang_provider.dart';
 
 class GraphScreen extends ConsumerStatefulWidget {
   const GraphScreen({super.key});
@@ -316,11 +319,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text(
-          'Tap a node to expand it. '
-          'Components drill into radicals · Siblings share the same root · '
-          'Compounds show word meanings.',
-        ),
+        content: Text(AppLocalizations.of(context).graphTapNodeTip),
         duration: const Duration(seconds: 5),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -333,9 +332,9 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     final ok = await ref.read(graphProvider.notifier).toggleSoundFamily();
     if (!mounted) return;
     if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Nothing sounds like this character'),
-        duration: Duration(seconds: 2),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context).graphNothingSoundsLike),
+        duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ));
       return;
@@ -354,9 +353,9 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     if (!(prefs.getBool(_graphTipKey) ?? false)) {
       await prefs.setBool(_graphTipKey, true);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Tip: long-press a character node to open its Dict card'),
-          duration: Duration(seconds: 3),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).graphLongPressTip),
+          duration: const Duration(seconds: 3),
         ));
       }
     }
@@ -553,7 +552,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Text(
-              'Tap component → expand siblings  ·  Tap character → show words  ·  Long-press character → Dict card  ·  Tap focal → Dict card',
+              AppLocalizations.of(context).graphHintBar,
               style: TextStyle(color: c.textMuted, fontSize: 10),
               textAlign: TextAlign.center,
             ),
@@ -575,7 +574,7 @@ class _SoundFamilyBar extends StatelessWidget {
   String _summary() {
     final count =
         graph.nodes.where((n) => n.type == GraphNodeType.sound).length;
-    return '${graph.soundAnchor} · $count same sound';
+    return currentL10n().graphSoundSummary(graph.soundAnchor ?? '', count);
   }
 
   @override
@@ -596,8 +595,8 @@ class _SoundFamilyBar extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.graphic_eq, size: 14, color: color),
             const SizedBox(width: 5),
-            const Text('Sounds like',
-                style: TextStyle(color: color, fontSize: 11,
+            Text(AppLocalizations.of(context).graphSoundsLike,
+                style: const TextStyle(color: color, fontSize: 11,
                     fontWeight: FontWeight.w700)),
           ]),
         ),
@@ -650,7 +649,7 @@ class _RadicalBarState extends ConsumerState<_RadicalBar> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
               child: Row(children: [
-                Text('SELECT A ROOT RADICAL (BỘ THỦ)',
+                Text(AppLocalizations.of(context).graphSelectRadical,
                     style: TextStyle(color: c.textMuted, fontSize: 9,
                         fontWeight: FontWeight.w800, letterSpacing: 1)),
                 const Spacer(),
@@ -662,7 +661,9 @@ class _RadicalBarState extends ConsumerState<_RadicalBar> {
                       color: AppTheme.hanviet.withAlpha(26),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(_expanded ? 'Collapse' : 'All ${all.length}',
+                    child: Text(_expanded
+                        ? AppLocalizations.of(context).graphCollapse
+                        : AppLocalizations.of(context).graphShowAll(all.length),
                         style: const TextStyle(color: AppTheme.hanviet,
                             fontSize: 10, fontWeight: FontWeight.w700)),
                   ),
@@ -771,7 +772,7 @@ class _GraphWordSheet extends StatelessWidget {
               style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 14))),
         ]),
         const SizedBox(height: 8),
-        Text(word.englishDef, style: TextStyle(color: c.text, fontSize: 14, height: 1.5)),
+        CompoundDef(word, style: TextStyle(color: c.text, fontSize: 14, height: 1.5)),
         if (word.hskLevel != null) ...[
           const SizedBox(height: 10),
           Container(
@@ -802,7 +803,7 @@ class _GraphWordSheet extends StatelessWidget {
           child: Row(children: [
             Icon(Icons.touch_app_outlined, size: 14, color: c.textMuted),
             const SizedBox(width: 8),
-            Expanded(child: Text('Tap any character to open its dictionary card',
+            Expanded(child: Text(AppLocalizations.of(context).graphTapAnyChar,
                 style: TextStyle(color: c.textMuted, fontSize: 11))),
           ]),
         ),

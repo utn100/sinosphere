@@ -1,6 +1,8 @@
+import '../../../core/services/compound_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/services/lang_mode_provider.dart';
 import '../../dict_card/dict_card_provider.dart';
 import '../../dict_card/widgets/word_enrichment.dart';
@@ -20,6 +22,7 @@ class TokenDetailSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c        = context.colors;
+    final t        = AppLocalizations.of(context);
     final chars    = token.text.split('');
     final isKorean = ref.watch(langModeProvider) == LangMode.korean;
 
@@ -40,6 +43,7 @@ class TokenDetailSheet extends ConsumerWidget {
                 pinyin:     token.pinyin,
                 hanViet:    token.hanViet,
                 englishDef: token.englishDef,
+                wordId:     token.isCompound ? token.wordId : null,
               ),
             )),
             child: Padding(
@@ -66,7 +70,7 @@ class TokenDetailSheet extends ConsumerWidget {
           // Tappable hanja character chips — only for Sino-Korean tokens
           if (token.simplified != null && token.simplified != token.text) ...[
             Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Text('Hanja  ', style: TextStyle(color: c.textMuted, fontSize: 11,
+              Text('${t.readerHanjaLabel}  ', style: TextStyle(color: c.textMuted, fontSize: 11,
                   fontWeight: FontWeight.w600)),
               ...token.simplified!.split('').map((ch) => GestureDetector(
                 onTap: () {
@@ -124,7 +128,8 @@ class TokenDetailSheet extends ConsumerWidget {
         ],
         const SizedBox(height: 8),
 
-        Text(token.englishDef,
+        DefText(token.isCompound ? token.wordId : null, token.englishDef,
+            symbol: token.simplified ?? token.text,
             style: TextStyle(color: c.text, fontSize: 14, height: 1.5)),
 
         if (token.wordId != null) ...[
@@ -150,8 +155,8 @@ class TokenDetailSheet extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(child: Text(
               isKorean
-                  ? 'Tap a Hanja character above to open its Chinese dictionary'
-                  : 'Tap any character above to open its dictionary card',
+                  ? t.readerTapHanjaHint
+                  : t.readerTapCharHint,
               style: TextStyle(color: c.textMuted, fontSize: 11),
             )),
           ]),

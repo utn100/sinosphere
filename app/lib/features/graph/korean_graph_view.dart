@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../search/search_bar.dart';
 import 'graph_provider.dart';
 import 'widgets/pivot_browser.dart';
+import '../../l10n/app_localizations.dart';
 
 class KoreanGraphView extends ConsumerStatefulWidget {
   const KoreanGraphView({super.key});
@@ -92,7 +93,7 @@ class _KoreanGraphViewState extends ConsumerState<KoreanGraphView> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         child: Column(children: [
           SinosphereSearchBar(
-            placeholder: 'Search: 학교 / 전화 / school...',
+            placeholder: AppLocalizations.of(context).graphKrSearchHint,
             searchOverride: (q) =>
                 ref.read(databaseProvider).compoundDao.searchKorean(q),
             onResultSelected: _onSearchResult,
@@ -101,14 +102,14 @@ class _KoreanGraphViewState extends ConsumerState<KoreanGraphView> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Row(children: [
-                Text('Exploring: ', style: TextStyle(color: c.textMuted, fontSize: 11)),
+                Text(AppLocalizations.of(context).graphExploring, style: TextStyle(color: c.textMuted, fontSize: 11)),
                 Text(displayWord,
                     style: const TextStyle(color: Color(0xFF818CF8),
                         fontSize: 11, fontWeight: FontWeight.w700)),
                 const Spacer(),
                 GestureDetector(
                   onTap: _clearSearch,
-                  child: Text('Clear', style: TextStyle(color: c.textMuted, fontSize: 11)),
+                  child: Text(AppLocalizations.of(context).graphClear, style: TextStyle(color: c.textMuted, fontSize: 11)),
                 ),
               ]),
             ),
@@ -150,7 +151,7 @@ class _FocusLensBar extends StatelessWidget {
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           const Text('ZH', style: TextStyle(color: AppTheme.hanviet,
               fontSize: 10, fontWeight: FontWeight.w700)),
-          Text('Focus Lens', style: TextStyle(color: c.textMuted,
+          Text(AppLocalizations.of(context).graphFocusLens, style: TextStyle(color: c.textMuted,
               fontSize: 9, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
           const Text('KR', style: TextStyle(color: Color(0xFF818CF8),
               fontSize: 10, fontWeight: FontWeight.w700)),
