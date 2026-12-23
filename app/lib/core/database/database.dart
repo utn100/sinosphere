@@ -1,10 +1,4 @@
-import 'dart:io';
-import 'dart:isolate';
 import 'package:drift/drift.dart';
-import 'package:drift_sqflite/drift_sqflite.dart';
-import 'package:flutter/services.dart';
-import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart' show getDatabasesPath;
 
 import 'tables/tables.dart';
 import 'daos/character_dao.dart';
@@ -19,6 +13,8 @@ export 'daos/compound_dao.dart';
 export 'daos/collection_dao.dart'; // exports CollectionItem too
 export 'daos/graph_dao.dart';
 export 'daos/reader_dao.dart';
+// openDatabase(): native (sqflite file) or web (sqlite3 WASM in OPFS/IndexedDB)
+export 'connection/connection.dart';
 
 part 'database.g.dart';
 
@@ -111,21 +107,4 @@ class AppDatabase extends _$AppDatabase {
       cachedAt: Value(DateTime.now().millisecondsSinceEpoch),
     ));
   }
-}
-
-Future<AppDatabase> openDatabase() async {
-  final dbDir  = await getDatabasesPath();
-  final dbPath = join(dbDir, 'sinosphere.db');
-
-  if (!await File(dbPath).exists()) {
-    // Load asset bytes on main isolate (rootBundle requires it), then
-    // write to disk on a background isolate to avoid blocking the UI.
-    final data  = await rootBundle.load('assets/sinosphere.db');
-    final bytes = data.buffer.asUint8List();
-    await Isolate.run(() async {
-      await File(dbPath).writeAsBytes(bytes, flush: true);
-    });
-  }
-
-  return AppDatabase(SqfliteQueryExecutor.inDatabaseFolder(path: 'sinosphere.db'));
 }
