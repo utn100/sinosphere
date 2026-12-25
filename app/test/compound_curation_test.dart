@@ -45,5 +45,17 @@ void main() {
 
     expect(await applyCompoundCuration(db, prefs), 0); // already applied
     await db.close();
+
+    // A FRESH database (web storage reset / backend switch) must be curated again even though
+    // prefs (localStorage) still hold the version from the old database.
+    final db2 = AppDatabase(NativeDatabase.memory());
+    await db2.customStatement(
+        "INSERT INTO compound_words (id, simplified, pinyin, han_viet, english_def) "
+        "VALUES ('x1','通知','tong zhi','OLD','old def')");
+    expect(await applyCompoundCuration(db2, prefs), greaterThan(0));
+    final vi = await db2.customSelect(
+        "SELECT vietnamese_note FROM compound_words WHERE simplified='通知'").getSingle();
+    expect(vi.read<String?>('vietnamese_note'), isNotNull);
+    await db2.close();
   });
 }

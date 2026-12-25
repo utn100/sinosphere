@@ -15,6 +15,8 @@ import '../dict_card_provider.dart' show activeSymbolProvider;
 import '../../shell/app_shell.dart' show tabIndexProvider;
 import 'bookmark_button.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/widgets/web_selectable.dart';
+import '../../../core/widgets/adaptive_sheet.dart';
 
 // ── Clipboard helper ─────────────────────────────────────────────────────────
 
@@ -398,11 +400,12 @@ class _SynChip extends ConsumerWidget {
   void _onTap(BuildContext context, WidgetRef ref, CompoundWord? word) {
     if (word == null) return;
     // Open a mini word sheet for this synonym/antonym
-    showModalBottomSheet(
+    showAdaptiveSheet(
+      routeWord: word.simplified,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (ctx) => DraggableScrollableSheet(
+      builder: (ctx) => AdaptiveScrollSheet(
         initialChildSize: 0.4, minChildSize: 0.3, maxChildSize: 0.85,
         expand: false,
         builder: (_, ctrl) => _SynWordSheet(word: word, scrollController: ctrl),
@@ -422,7 +425,7 @@ class _SynWordSheet extends ConsumerWidget {
     final c = context.colors;
     final t = AppLocalizations.of(context);
     final chars = word.simplified.split('');
-    return ListView(
+    return WebSelectable(child: ListView(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
@@ -491,6 +494,6 @@ class _SynWordSheet extends ConsumerWidget {
           ]),
         ),
       ],
-    );
+    ));
   }
 }

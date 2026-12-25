@@ -541,6 +541,8 @@
   "shellBackToExit": "Press back again to exit",
   "shellTabDecks": "Decks",
   "shellTabDict": "Dict",
+  "collectionsPickDeck": "Choose a deck to see its words",
+  "shellTabExplore": "Explore",
   "shellTabGraph": "Graph",
   "shellTabReader": "Reader",
   "splashTagline": "Decode Words. Discover Meaning.",
@@ -554,5 +556,55 @@
         "type": "String"
       }
     }
-  }
+  },
+  "soundSheetTitle": "HÁN-VIỆT SOUND",
+  "soundSheetCount": "{count} characters read {sound}",
+  "@soundSheetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sound": {
+        "type": "String"
+      }
+    }
+  },
+  "soundSheetEmpty": "No characters found with this reading.",
+  "soundSheetOtherTones": "SAME SYLLABLE, OTHER TONES",
+  "heroHanVietSameSound": "All characters read {sound}",
+  "@heroHanVietSameSound": {
+    "placeholders": {
+      "sound": {
+        "type": "String"
+      }
+    }
+  },
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "charOfDayBadge": "Character of the day",
+  "graphSaveImage": "Save graph as image",
+  "soundSheetShowRare": "Show {count} rare or traditional forms",
+  "@soundSheetShowRare": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "speakTooltip": "Listen",
+  "speakNoVoice": "No {lang} voice on this device. Install one in your system speech (text-to-speech) settings.",
+  "@speakNoVoice": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "speakLangChinese": "Chinese",
+  "speakLangKorean": "Korean",
+  "readerReadAloud": "Read aloud",
+  "readerPause": "Pause",
+  "readerResume": "Resume",
+  "readerStop": "Stop",
+  "ttsSpeed": "Reading speed"
 }

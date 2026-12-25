@@ -1,3 +1,7 @@
+import '../../core/services/tts_service.dart';
+import 'sentences.dart';
+import 'widgets/read_aloud_bar.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
@@ -20,6 +24,9 @@ import 'widgets/annotated_text.dart';
 import 'widgets/token_detail_sheet.dart';
 import 'widgets/harvest_panel.dart';
 import 'widgets/history_list.dart';
+import '../../core/widgets/web_selectable.dart';
+import '../../core/widgets/adaptive_sheet.dart';
+import '../../core/widgets/layout_mode.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {
   const ReaderScreen({super.key});
@@ -35,12 +42,36 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   final _ocr        = OcrService();
   bool _showHistory = false;
   bool _showTranslation = false;
+  late final TtsService _tts;
+  final _readingKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _tts = ref.read(ttsProvider);
+    _tts.queueIndex.addListener(_keepReadingVisible);
+  }
+
+  /// Scroll so the sentence being read stays on screen (only scrolls when it isn't).
+  void _keepReadingVisible() {
+    if (_tts.queueIndex.value == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _readingKey.currentContext;
+      if (ctx == null || !mounted) return;
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 300),
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    });
+  }
 
   @override
   void dispose() {
+    _tts.queueIndex.removeListener(_keepReadingVisible);
+    if (_tts.queueIndex.value != null) _tts.stop();
     _textCtrl.dispose();
     _titleCtrl.dispose();
     _focusNode.dispose();
+    _panelScroll.dispose();
     super.dispose();
   }
 
@@ -109,12 +140,52 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     }
   }
 
+  // Desktop: the tapped word's details stay in a panel beside the text (no popup per word).
+  Token? _panelToken;
+  final _panelScroll = ScrollController();
+
+  Widget _withTokenPanel(BuildContext context, Widget content) {
+    if (!LayoutScope.isExpanded(context)) return content;
+    final c = context.colors;
+    final hasTokens = ref.read(readerProvider).tokens.isNotEmpty;
+    final token = hasTokens ? _panelToken : null;
+    final width = (MediaQuery.sizeOf(context).width * 0.34).clamp(400.0, 560.0);
+    return Row(children: [
+      Expanded(child: content),
+      const VerticalDivider(width: 1),
+      Container(
+        width: width,
+        color: c.cardBg,
+        child: token == null
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Text(AppLocalizations.of(context).readerTapHint,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: c.textMuted, fontSize: 13)),
+                ),
+              )
+            : TokenDetailSheet(
+                key: ValueKey(token),
+                token: token,
+                scrollController: _panelScroll,
+                onDone: () => setState(() => _panelToken = null),
+              ),
+      ),
+    ]);
+  }
+
   void _showTokenSheet(Token token) {
-    showModalBottomSheet(
+    if (LayoutScope.isExpanded(context)) {
+      setState(() => _panelToken = token);
+      if (_panelScroll.hasClients) _panelScroll.jumpTo(0);
+      return;
+    }
+    showAdaptiveSheet(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (ctx) => DraggableScrollableSheet(
+      builder: (ctx) => AdaptiveScrollSheet(
         initialChildSize: 0.45, minChildSize: 0.3, maxChildSize: 0.9,
         expand: false,
         builder: (_, ctrl) => TokenDetailSheet(token: token, scrollController: ctrl),
@@ -149,6 +220,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final c        = context.colors;
     final t        = AppLocalizations.of(context);
     final state    = ref.watch(readerProvider);
+    final sentences = splitSentences(state.tokens);
     final langMode = ref.watch(langModeProvider);
     final isKorean = langMode == LangMode.korean;
 
@@ -165,6 +237,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     // language are invalid under the new one (e.g. Chinese tokens rendered by the
     // Korean code path show blank romaja). Clear the reader so the user starts
     // fresh in the new language instead of seeing stale output.
+    // Passage reading stops when the passage changes or the user leaves the tab.
+    ref.listen(readerProvider.select((s) => s.tokens), (prev, next) {
+      if (!identical(prev, next) && _tts.queueIndex.value != null) _tts.stop();
+    });
+    ref.listen(tabIndexProvider, (prev, next) {
+      if (prev != next && _tts.queueIndex.value != null) _tts.stop();
+    });
+
     ref.listen(langModeProvider, (prev, next) {
       if (prev != null && prev != next) {
         ref.read(readerProvider.notifier).clearAnnotation();
@@ -175,7 +255,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
-        child: Center(
+        child: _withTokenPanel(context, Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: Stack(children: [
@@ -295,6 +375,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                         },
                       ),
                     ),
+                    // On-device OCR (ML Kit) is mobile-only — hidden on web.
+                    if (!kIsWeb) ...[
                     const SizedBox(width: 8),
                     Expanded(
                       child: OutlinedButton.icon(
@@ -314,6 +396,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                         onPressed: state.isExtractingOcr ? null : _pickImage,
                       ),
                     ),
+                    ],
                   ]),
                   const SizedBox(height: 12),
 
@@ -399,12 +482,28 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                                 style: const TextStyle(color: AppTheme.semantic, fontSize: 9,
                                     fontWeight: FontWeight.w700)),
                           ),
+                          const SizedBox(width: 8),
+                          ReadAloudBar(
+                            sentences: sentences,
+                            lang: ref.watch(langModeProvider) == LangMode.korean
+                                ? SpeakLang.ko : SpeakLang.zh,
+                          ),
                         ]),
                         const SizedBox(height: 12),
-                        AnnotatedText(
-                          tokens: state.tokens, mode: state.mode,
-                          onTokenTap: _showTokenSheet,
-                          onTokenLongPress: _longPressToken, // Fix 5
+                        ValueListenableBuilder<int?>(
+                          valueListenable: _tts.queueIndex,
+                          builder: (context, idx, _) {
+                            final span = idx != null && idx < sentences.length
+                                ? sentences[idx] : null;
+                            return AnnotatedText(
+                              tokens: state.tokens, mode: state.mode,
+                              onTokenTap: _showTokenSheet,
+                              onTokenLongPress: _longPressToken, // Fix 5
+                              highlightStart: span?.start,
+                              highlightEnd: span?.end,
+                              highlightKey: _readingKey,
+                            );
+                          },
                         ),
                         const SizedBox(height: 12),
                         Text(t.readerTapHint,
@@ -435,7 +534,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
                     // Fix 8: English translation card
                     const SizedBox(height: 8),
-                    _TranslationCard(
+                    WebSelectable(child: _TranslationCard(
                       tokens: state.tokens,
                       aiTranslation: state.aiTranslation,
                       isTranslating: state.isTranslating,
@@ -443,7 +542,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                       expanded: _showTranslation,
                       onToggle: () => setState(() => _showTranslation = !_showTranslation),
                       onTranslate: () => ref.read(readerProvider.notifier).translateWithAi(),
-                    ),
+                    )),
                   ],
 
                   // ── Harvest panel ─────────────────────────────────────
@@ -476,7 +575,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             ),
         ]),
           ),
-        ),
+        )),
       ),
     );
   }

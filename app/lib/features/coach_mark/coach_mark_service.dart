@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../graph/models/graph_node.dart' show GraphNodeType;
 import '../shell/tab_index_provider.dart' show tabIndexProvider;
+import '../../core/widgets/layout_mode.dart';
 
 const _kCoachMarkDone      = 'sinosphere_coach_mark_done';
 const _kGraphCoachMarkDone = 'sinosphere_graph_coach_done';
@@ -77,7 +78,11 @@ TargetPosition _graphTabPosition(BuildContext context) {
     final s = MediaQuery.of(context).size;
     return TargetPosition(const Size(72, 56), Offset(s.width / 2 - 36, s.height - 72));
   }
-  final navOffset = navBox.localToGlobal(Offset.zero);
+  // Relative to the Navigator (as the coach-mark package does for keyTargets), so it stays
+  // correct when the app is drawn in a centred column on wide screens (see WideLayout).
+  final navigator = coachGraphNavKey.currentContext
+      ?.findAncestorStateOfType<NavigatorState>()?.context.findRenderObject();
+  final navOffset = navBox.localToGlobal(Offset.zero, ancestor: navigator);
   final navSize   = navBox.size;
   // 4 equal-width slots; Graph is slot index 1
   final slotWidth = navSize.width / 4;
@@ -250,7 +255,10 @@ void showCoachMarkTour({
 }) {
   final targets = buildCoachTargets(context);
   // Keep steps that either have a live keyTarget or use a manual targetPosition
+  // The "Graph tab" step points at the phone's bottom bar; tablets/desktop use a rail.
+  final compact = LayoutScope.read(context) == LayoutMode.compact;
   final live = targets.where((t) {
+    if (t.identify == 'graph_nav') return compact;
     if (t.targetPosition != null) return true;
     final key = t.keyTarget;
     return key != null && key.currentContext != null;

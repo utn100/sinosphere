@@ -22,3 +22,9 @@ Future<AppDatabase> openDatabase() async {
 
   return AppDatabase(SqfliteQueryExecutor.inDatabaseFolder(path: 'sinosphere.db'));
 }
+
+/// No-op on native (the platform splash screen covers startup).
+void hideStartupLoader() {}
+
+/// Native: assets ship inside the app package, there is no HTTP cache to bypass.
+Future<String> loadFreshAsset(String path) => rootBundle.loadString(path);

@@ -1,3 +1,5 @@
+import '../../../core/services/tts_service.dart';
+import '../../../core/widgets/speak_button.dart';
 import '../../../core/services/compound_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,13 +12,17 @@ import '../../dict_card/widgets/bookmark_button.dart';
 import '../../shell/app_shell.dart';
 import '../../practice/practice_screen.dart';
 import '../models/token.dart';
+import '../../../core/widgets/web_selectable.dart';
 
 class TokenDetailSheet extends ConsumerWidget {
   final Token token;
   final ScrollController scrollController;
+  /// Called instead of popping the route when the sheet's actions finish. Set when the sheet
+  /// is shown inline (desktop Reader panel) rather than as a bottom sheet.
+  final VoidCallback? onDone;
 
   const TokenDetailSheet({
-    super.key, required this.token, required this.scrollController,
+    super.key, required this.token, required this.scrollController, this.onDone,
   });
 
   @override
@@ -26,7 +32,7 @@ class TokenDetailSheet extends ConsumerWidget {
     final chars    = token.text.split('');
     final isKorean = ref.watch(langModeProvider) == LangMode.korean;
 
-    return ListView(
+    return WebSelectable(child: ListView(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
@@ -36,6 +42,8 @@ class TokenDetailSheet extends ConsumerWidget {
           Container(width: 40, height: 4,
               decoration: BoxDecoration(color: c.border, borderRadius: BorderRadius.circular(2))),
           const Spacer(),
+          SpeakButton(text: token.text,
+              lang: isKorean ? SpeakLang.ko : SpeakLang.zh),
           GestureDetector(
             onTap: () => Navigator.push(context, MaterialPageRoute(
               builder: (_) => PracticeScreen(
@@ -48,7 +56,7 @@ class TokenDetailSheet extends ConsumerWidget {
             )),
             child: Padding(
               padding: const EdgeInsets.only(right: 4),
-              child: Icon(Icons.edit_outlined, color: c.textMuted, size: 20),
+              child: Icon(Icons.edit_outlined, color: c.textMuted, size: 24),
             ),
           ),
         ]),
@@ -74,7 +82,7 @@ class TokenDetailSheet extends ConsumerWidget {
                   fontWeight: FontWeight.w600)),
               ...token.simplified!.split('').map((ch) => GestureDetector(
                 onTap: () {
-                  Navigator.pop(context);
+                  onDone != null ? onDone!() : Navigator.pop(context);
                   ref.read(langModeProvider.notifier).set(LangMode.chinese);
                   ref.read(activeSymbolProvider.notifier).set(ch);
                   ref.read(tabIndexProvider.notifier).set(0);
@@ -112,7 +120,7 @@ class TokenDetailSheet extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.end,
             children: chars.map((ch) => GestureDetector(
               onTap: () {
-                Navigator.pop(context);
+                onDone != null ? onDone!() : Navigator.pop(context);
                 ref.read(activeSymbolProvider.notifier).set(ch);
                 ref.read(tabIndexProvider.notifier).set(0);
               },
@@ -162,6 +170,6 @@ class TokenDetailSheet extends ConsumerWidget {
           ]),
         ),
       ],
-    );
+    ));
   }
 }

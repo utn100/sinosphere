@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -219,7 +220,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: 28),
 
-            // ── Notifications ────────────────────────────────────────
+            // ── Notifications (not available on web) ─────────────────
+            if (!kIsWeb) ...[
             _SectionHeader(label: t.settingsSectionNotifications, c: c),
             const SizedBox(height: 8),
             _SettingsRow(
@@ -328,6 +330,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
 
             const SizedBox(height: 28),
+            ], // !kIsWeb notifications
 
             // ── Appearance ──────────────────────────────────────────
             _SectionHeader(label: t.settingsSectionAppearance, c: c),
@@ -366,6 +369,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             // ── Actions ──────────────────────────────────────────────
             _SectionHeader(label: t.settingsSectionActions, c: c),
             const SizedBox(height: 8),
+            if (!kIsWeb) ...[
             _SettingsRow(
               c: c,
               label: t.settingsRateApp,
@@ -374,6 +378,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onTap: _launchRateUrl,
             ),
             const SizedBox(height: 8),
+            ],
             _SettingsRow(
               c: c,
               label: t.settingsShareApp,

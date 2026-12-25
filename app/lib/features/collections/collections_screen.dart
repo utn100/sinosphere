@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/layout_mode.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/services/database_provider.dart';
 import '../../core/services/lang_mode_provider.dart';
@@ -131,11 +132,63 @@ final totalMemorizedCountProvider = FutureProvider.family<int, bool>(
       .getTotalMemorizedCount(isKorean: isKorean),
 );
 
+/// Desktop: decks open in a pane beside the list (master–detail) instead of a new page.
+final _deckDetailNav = GlobalKey<NavigatorState>();
+
+void _openDeck(BuildContext ctx, WidgetBuilder builder) {
+  final nav = _deckDetailNav.currentState;
+  if (LayoutScope.isExpanded(ctx) && nav != null) {
+    nav.pushAndRemoveUntil(MaterialPageRoute(builder: builder), (r) => r.isFirst);
+  } else {
+    Navigator.push(ctx, MaterialPageRoute(builder: builder));
+  }
+}
+
 class CollectionsScreen extends ConsumerWidget {
   const CollectionsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final list = _buildList(context, ref);
+    if (LayoutScope.of(context) != LayoutMode.expanded) return list;
+    final c = context.colors;
+    return LayoutBuilder(builder: (context, box) {
+      final listW = (box.maxWidth * 0.38).clamp(380.0, 520.0);
+      final mq = MediaQuery.of(context);
+      return Row(children: [
+        SizedBox(width: listW, child: list),
+        const VerticalDivider(width: 1),
+        Expanded(
+          // The pane's own size, so pages pushed in it lay out for the pane, not the window.
+          child: MediaQuery(
+            data: mq.copyWith(size: Size(box.maxWidth - listW - 1, mq.size.height)),
+            child: Navigator(
+              key: _deckDetailNav,
+              onGenerateRoute: (_) => PageRouteBuilder(
+                pageBuilder: (context, _, _) => ColoredBox(
+                  color: c.bg,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.layers_outlined, size: 44, color: c.textMuted),
+                        const SizedBox(height: 12),
+                        Text(AppLocalizations.of(context).collectionsPickDeck,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: c.textMuted, fontSize: 13)),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]);
+    });
+  }
+
+  Widget _buildList(BuildContext context, WidgetRef ref) {
     final c        = context.colors;
     final t        = AppLocalizations.of(context);
     final langMode = ref.watch(langModeProvider);
@@ -251,11 +304,10 @@ class CollectionsScreen extends ConsumerWidget {
                   delegate: SliverChildBuilderDelegate(
                     (ctx, i) => _TopikCard(
                       deck: _topikDecks[i],
-                      onTap: () => Navigator.push(ctx, MaterialPageRoute(
-                          builder: (_) => TopikDetailScreen(
+                      onTap: () => _openDeck(ctx, (_) => TopikDetailScreen(
                               topikLevels: _topikDecks[i].levels,
                               band: _topikDecks[i].band,
-                              desc: collectionsTopikDesc(AppLocalizations.of(ctx), _topikDecks[i].band)))),
+                              desc: collectionsTopikDesc(AppLocalizations.of(ctx), _topikDecks[i].band))),
                     ),
                     childCount: _topikDecks.length,
                   ),
@@ -277,8 +329,7 @@ class CollectionsScreen extends ConsumerWidget {
                   delegate: SliverChildBuilderDelegate(
                     (ctx, i) => _HskCard(
                       deck: _hskDecks[i],
-                      onTap: () => Navigator.push(ctx, MaterialPageRoute(
-                          builder: (_) => HskDetailScreen(hskLevel: _hskDecks[i].level))),
+                      onTap: () => _openDeck(ctx, (_) => HskDetailScreen(hskLevel: _hskDecks[i].level)),
                     ),
                     childCount: _hskDecks.length,
                   ),
@@ -302,10 +353,9 @@ class CollectionsScreen extends ConsumerWidget {
                   (ctx, i) => _TopicRow(
                     pack: _topicPacks[i],
                     isKorean: isKorean,
-                    onTap: () => Navigator.push(ctx, MaterialPageRoute(
-                        builder: (_) => TopicDetailScreen(
+                    onTap: () => _openDeck(ctx, (_) => TopicDetailScreen(
                             topicId: _topicPacks[i].topicId,
-                            topicName: collectionsTopicName(AppLocalizations.of(ctx), _topicPacks[i].topicId)))),
+                            topicName: collectionsTopicName(AppLocalizations.of(ctx), _topicPacks[i].topicId))),
                   ),
                   childCount: _topicPacks.length,
                 ),
@@ -610,11 +660,10 @@ class _UserCollectionsList extends ConsumerWidget {
                 final col = user[i];
                 final isMemorized = col.id == memorizedCollectionId;
                 return GestureDetector(
-                  onTap: () => Navigator.push(ctx, MaterialPageRoute(
-                      builder: (_) => isMemorized
+                  onTap: () => _openDeck(ctx, (_) => isMemorized
                           ? const MemorizedDetailScreen()
                           : CollectionDetailScreen(
-                              collectionId: col.id, collectionName: col.name))),
+                              collectionId: col.id, collectionName: col.name)),
                   child: Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(14),

@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/services.dart' show rootBundle;
+import '../database/database.dart' show loadFreshAsset;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'ui_lang_provider.dart';
 
@@ -45,6 +45,13 @@ class Curation {
     if (en != null && en.isNotEmpty) return en;
     return _firstClause(dbEnglish);
   }
+
+  /// Characters whose curated (Stories sheet) Hán-Việt is set: symbol -> reading.
+  Map<String, String> curatedHanViet() => {
+        for (final e in _defs.entries)
+          if (((e.value as Map<String, dynamic>?)?['hv'] as String?)?.isNotEmpty ?? false)
+            e.key: (e.value as Map<String, dynamic>)['hv'] as String,
+      };
 
   String? _def(String charSymbol, String key) {
     final v = (_defs[charSymbol] as Map<String, dynamic>?)?[key] as String?;
@@ -111,7 +118,7 @@ class Curation {
 
 Future<Map<String, dynamic>> _load(String name) async {
   try {
-    final raw = await rootBundle.loadString('assets/data/$name');
+    final raw = await loadFreshAsset('assets/data/$name');
     return json.decode(raw) as Map<String, dynamic>;
   } catch (_) {
     return {};

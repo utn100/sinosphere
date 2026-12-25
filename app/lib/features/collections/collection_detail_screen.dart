@@ -1,3 +1,5 @@
+import '../../core/services/tts_service.dart';
+import '../../core/widgets/speak_button.dart';
 import '../../core/services/compound_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +15,8 @@ import '../graph/graph_provider.dart' show koreanGraphSearchProvider;
 import '../shell/app_shell.dart';
 import '../practice/practice_screen.dart';
 import 'collections_screen.dart' show hskMemorizedCountProvider, topikMemorizedCountProvider, userCollectionsProvider, totalMemorizedCountProvider;
+import '../../core/widgets/web_selectable.dart';
+import '../../core/widgets/adaptive_sheet.dart';
 
 // ── Providers ─────────────────────────────────────────────────────────────────
 
@@ -517,11 +521,12 @@ void showCollectionWordSheet(BuildContext context, WidgetRef ref, {
   String? romaja,
   String? simplified,
 }) {
-  showModalBottomSheet(
+  showAdaptiveSheet(
+      routeWord: simplified,
     context: context, isScrollControlled: true, useSafeArea: true,
     builder: (ctx) {
       final nav = Navigator.of(context);
-      return DraggableScrollableSheet(
+      return AdaptiveScrollSheet(
       initialChildSize: 0.45, minChildSize: 0.3, maxChildSize: 0.85,
       expand: false,
       builder: (_, ctrl) => _CollectionWordSheet(
@@ -578,7 +583,7 @@ class _CollectionWordSheet extends StatelessWidget {
     final isKr   = hangul != null;
     final krColor = const Color(0xFF818CF8);
 
-    return ListView(
+    return WebSelectable(child: ListView(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
@@ -588,6 +593,8 @@ class _CollectionWordSheet extends StatelessWidget {
           Container(width: 40, height: 4,
               decoration: BoxDecoration(color: c.border, borderRadius: BorderRadius.circular(2))),
           const Spacer(),
+          SpeakButton(text: isKr ? hangul! : display,
+              lang: isKr ? SpeakLang.ko : SpeakLang.zh),
           GestureDetector(
             onTap: () => Navigator.push(context, MaterialPageRoute(
               builder: (_) => PracticeScreen(
@@ -600,7 +607,7 @@ class _CollectionWordSheet extends StatelessWidget {
             )),
             child: Padding(
               padding: const EdgeInsets.only(right: 4),
-              child: Icon(Icons.edit_outlined, color: c.textMuted, size: 20),
+              child: Icon(Icons.edit_outlined, color: c.textMuted, size: 24),
             ),
           ),
         ]),
@@ -739,7 +746,7 @@ class _CollectionWordSheet extends StatelessWidget {
           ]),
         ),
       ],
-    );
+    ));
   }
 }
 

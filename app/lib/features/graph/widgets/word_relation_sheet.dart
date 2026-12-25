@@ -9,6 +9,8 @@ import '../../../features/dict_card/widgets/word_enrichment.dart';
 import '../../../features/dict_card/widgets/bookmark_button.dart';
 import '../../../features/shell/app_shell.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/widgets/web_selectable.dart';
+import '../../../core/widgets/adaptive_sheet.dart';
 
 final _relatedWordsProvider =
     FutureProvider.family<List<CompoundWord>, (String, String)>((ref, args) async {
@@ -31,7 +33,7 @@ class WordRelationSheet extends ConsumerWidget {
     final c = context.colors;
     final related = ref.watch(_relatedWordsProvider((word.id, word.hanViet)));
 
-    return ListView(
+    return WebSelectable(child: ListView(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
@@ -96,7 +98,7 @@ class WordRelationSheet extends ConsumerWidget {
           },
         ),
       ],
-    );
+    ));
   }
 
   void _openWordSheet(BuildContext context, WidgetRef ref, CompoundWord w) {
@@ -104,11 +106,12 @@ class WordRelationSheet extends ConsumerWidget {
       ref.read(activeSymbolProvider.notifier).set(w.simplified);
       ref.read(tabIndexProvider.notifier).set(0);
     } else {
-      showModalBottomSheet(
+      showAdaptiveSheet(
+      routeWord: w.simplified,
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
-        builder: (ctx) => DraggableScrollableSheet(
+        builder: (ctx) => AdaptiveScrollSheet(
           initialChildSize: 0.5, minChildSize: 0.3, maxChildSize: 0.9,
           expand: false,
           builder: (_, ctrl) => WordRelationSheet(word: w, scrollController: ctrl),

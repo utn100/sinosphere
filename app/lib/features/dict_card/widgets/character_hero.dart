@@ -1,7 +1,10 @@
+import '../../../core/services/tts_service.dart';
+import '../../../core/widgets/speak_button.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/database/database.dart';
 import '../../../l10n/app_localizations.dart';
+import 'copy_link_button.dart';
 
 class CharacterHero extends StatelessWidget {
   final Character character;
@@ -16,6 +19,12 @@ class CharacterHero extends StatelessWidget {
   final VoidCallback onBookmarkTap;
   final VoidCallback? onPracticeTap;
   final GlobalKey? bookmarkButtonKey;
+  /// Opens every character with the same Hán-Việt reading.
+  final VoidCallback? onHanVietTap;
+  /// Shareable link to this card (web); shows a copy-link button when set.
+  final String Function()? link;
+  /// Today's "character of the day".
+  final bool isCharOfDay;
 
   const CharacterHero({
     super.key,
@@ -28,6 +37,9 @@ class CharacterHero extends StatelessWidget {
     required this.onBookmarkTap,
     this.onPracticeTap,
     this.bookmarkButtonKey,
+    this.onHanVietTap,
+    this.link,
+    this.isCharOfDay = false,
   });
 
   @override
@@ -64,10 +76,13 @@ class CharacterHero extends StatelessWidget {
                         Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(t.heroPinyinLabel,
                               style: const TextStyle(color: AppTheme.textMuted, fontSize: 10)),
-                          Text(pinyin, maxLines: 2, overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: const Color(0xFF38BDF8),
-                                  fontSize: pinyin.length > 9 ? 15 : 20,
-                                  fontWeight: FontWeight.w500)),
+                          Row(mainAxisSize: MainAxisSize.min, children: [
+                            Flexible(child: Text(pinyin, maxLines: 2, overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: const Color(0xFF38BDF8),
+                                    fontSize: pinyin.length > 9 ? 15 : 20,
+                                    fontWeight: FontWeight.w500))),
+                            SpeakButton(text: character.symbol, lang: SpeakLang.zh),
+                          ]),
                         ])),
                       ],
                     ),
@@ -99,25 +114,49 @@ class CharacterHero extends StatelessWidget {
                       child: Icon(
                         isBookmarked ? Icons.bookmark : Icons.bookmark_border,
                         color: isBookmarked ? AppTheme.hanviet : c.textMuted,
-                        size: 20,
+                        size: 24,
                       ),
                     ),
                   ),
                 ]),
-                if (onPracticeTap != null) ...[
+                // Link + practice share one row
+                if (link != null || onPracticeTap != null) ...[
                   const SizedBox(height: 8),
-                  GestureDetector(
-                    onTap: onPracticeTap,
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(color: c.surf, borderRadius: BorderRadius.circular(14)),
-                      child: Icon(Icons.edit_outlined, color: c.textMuted, size: 20),
-                    ),
-                  ),
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (link != null) CopyLinkButton(link: link!),
+                    if (link != null && onPracticeTap != null) const SizedBox(width: 8),
+                    if (onPracticeTap != null)
+                      GestureDetector(
+                        onTap: onPracticeTap,
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(color: c.surf, borderRadius: BorderRadius.circular(14)),
+                          child: Icon(Icons.edit_outlined, color: c.textMuted, size: 24),
+                        ),
+                      ),
+                  ]),
                 ],
               ]),
             ],
           ),
+          if (isCharOfDay) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppTheme.coral.withAlpha(26),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppTheme.coral.withAlpha(80)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.wb_sunny_outlined, size: 13, color: AppTheme.coral),
+                const SizedBox(width: 5),
+                Text(t.charOfDayBadge,
+                    style: const TextStyle(color: AppTheme.coral, fontSize: 11,
+                        fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          ],
           const SizedBox(height: 12),
           Text(englishDef,
               style: TextStyle(color: c.text, fontSize: 14, fontWeight: FontWeight.w500)),
@@ -130,6 +169,10 @@ class CharacterHero extends StatelessWidget {
               _CognateCell(
                   label: t.heroHanViet,
                   value: hanViet.isNotEmpty ? hanViet : '—',
+                  onTap: hanViet.isNotEmpty ? onHanVietTap : null,
+                  tooltip: t.heroHanVietSameSound(hanViet),
+                  flex: 2, // readings like TRƯỜNG need the room; always one line
+                  singleLine: true,
                   valueStyle: const TextStyle(color: AppTheme.hanviet, fontSize: 16,
                       fontWeight: FontWeight.w900, letterSpacing: 1)),
               _divider(c.border),
@@ -152,19 +195,44 @@ class CharacterHero extends StatelessWidget {
 class _CognateCell extends StatelessWidget {
   final String label, value;
   final TextStyle? valueStyle;
-  const _CognateCell({required this.label, required this.value, this.valueStyle});
+  final VoidCallback? onTap;
+  final String? tooltip;
+  final int flex;
+  /// Keep the value on one line, shrinking it if it still doesn't fit.
+  final bool singleLine;
+  const _CognateCell({required this.label, required this.value, this.valueStyle,
+      this.onTap, this.tooltip, this.flex = 1, this.singleLine = false});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Expanded(child: Column(children: [
+    final style = valueStyle ??
+        TextStyle(color: c.text, fontSize: 12, fontWeight: FontWeight.w600);
+    final valueRow = Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min,
+        children: [
+      singleLine
+          ? Text(value, style: style, maxLines: 1, softWrap: false)
+          : Flexible(child: Text(value, style: style, textAlign: TextAlign.center)),
+      if (onTap != null)
+        Icon(Icons.chevron_right, size: 16, color: style.color?.withAlpha(160)),
+    ]);
+    final cell = Column(children: [
       Text(label, style: TextStyle(color: c.textMuted, fontSize: 9,
           fontWeight: FontWeight.w600, letterSpacing: 0.5)),
       const SizedBox(height: 2),
-      Text(value,
-          style: valueStyle ??
-              TextStyle(color: c.text, fontSize: 12, fontWeight: FontWeight.w600),
-          textAlign: TextAlign.center),
-    ]));
+      singleLine ? FittedBox(fit: BoxFit.scaleDown, child: valueRow) : valueRow,
+    ]);
+    if (onTap == null) return Expanded(flex: flex, child: cell);
+    return Expanded(
+      flex: flex,
+      child: Tooltip(
+        message: tooltip ?? '',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          child: Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: cell),
+        ),
+      ),
+    );
   }
 }

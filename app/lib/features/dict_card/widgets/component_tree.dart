@@ -29,6 +29,8 @@ class ComponentTree extends ConsumerWidget {
   final String decomposition;
   final void Function(String symbol)? onComponentTap;
   final GlobalKey? firstRowKey;
+  /// Shows an "Explore Component Graph" row at the bottom of the card.
+  final VoidCallback? onExploreGraph;
 
   const ComponentTree({
     super.key,
@@ -38,6 +40,7 @@ class ComponentTree extends ConsumerWidget {
     required this.decomposition,
     this.onComponentTap,
     this.firstRowKey,
+    this.onExploreGraph,
   });
 
   @override
@@ -112,6 +115,30 @@ class ComponentTree extends ConsumerWidget {
                     ? () => onComponentTap!(e.value.symbol)
                     : null,
               )),
+        if (onExploreGraph != null) ...[
+          const SizedBox(height: 10),
+          Material(
+            color: AppTheme.semantic.withAlpha(18),
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onExploreGraph,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                child: Row(children: [
+                  const Icon(Icons.hub_outlined, color: AppTheme.semantic, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(t.dictExploreComponentGraph,
+                        style: const TextStyle(color: AppTheme.semantic, fontSize: 13,
+                            fontWeight: FontWeight.w700)),
+                  ),
+                  const Icon(Icons.chevron_right, color: AppTheme.semantic, size: 18),
+                ]),
+              ),
+            ),
+          ),
+        ],
       ]),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/widgets/readable_column.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import '../../core/services/ui_lang_provider.dart';
@@ -13,7 +14,7 @@ class LanguageGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final chosen = ref.watch(uiLangChosenProvider);
-    return chosen ? child : const LanguagePickerScreen();
+    return chosen ? child : const ReadableColumn(maxWidth: 720, child: LanguagePickerScreen());
   }
 }
 

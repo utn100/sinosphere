@@ -92,13 +92,13 @@ class GraphPainter extends CustomPainter {
 
     // Label (symbol)
     final fontSize = switch (node.type) {
-      GraphNodeType.focal    => 22.0,
-      GraphNodeType.root     => 22.0,
-      GraphNodeType.component => 16.0,
-      GraphNodeType.sibling  => 13.0,
-      GraphNodeType.compound => 10.0,
-      GraphNodeType.showMore => 10.0,
-      GraphNodeType.sound    => 13.0,
+      GraphNodeType.focal    => 26.0,
+      GraphNodeType.root     => 26.0,
+      GraphNodeType.component => 19.0,
+      GraphNodeType.sibling  => 15.0,
+      GraphNodeType.compound => 11.5,
+      GraphNodeType.showMore => 11.0,
+      GraphNodeType.sound    => 15.0,
     };
 
     final tp = TextPainter(
@@ -121,7 +121,7 @@ class GraphPainter extends CustomPainter {
         final sub = TextPainter(
           text: TextSpan(
             text: node.subLabel,
-            style: TextStyle(color: AppTheme.hanviet, fontSize: fontSize * 0.55,
+            style: TextStyle(color: AppTheme.hanviet, fontSize: (fontSize * 0.62).clamp(9.5, 16.0),
                 fontWeight: FontWeight.w800),
           ),
           textDirection: TextDirection.ltr,
@@ -134,7 +134,7 @@ class GraphPainter extends CustomPainter {
         final py = TextPainter(
           text: TextSpan(
             text: node.pinyin,
-            style: TextStyle(color: const Color(0xFF38BDF8), fontSize: fontSize * 0.50),
+            style: TextStyle(color: const Color(0xFF38BDF8), fontSize: (fontSize * 0.58).clamp(9.0, 15.0)),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -177,7 +177,7 @@ class GraphPainter extends CustomPainter {
       case GraphNodeType.sibling:  return AppTheme.sky;
       case GraphNodeType.compound: return AppTheme.hanviet;  // amber — ZH compounds
       case GraphNodeType.showMore: return AppTheme.textSecond;
-      case GraphNodeType.sound:    return AppTheme.phonetic;
+      case GraphNodeType.sound:    return AppTheme.soundAlike;
       case GraphNodeType.component:
         switch (node.componentType) {
           case 'semantic': return AppTheme.semantic;
@@ -193,7 +193,7 @@ class GraphPainter extends CustomPainter {
       case GraphEdgeType.decomposition: return _nodeColor(from);
       case GraphEdgeType.sibling:       return AppTheme.sky;
       case GraphEdgeType.compound:      return AppTheme.hanviet;
-      case GraphEdgeType.sound:         return AppTheme.phonetic;
+      case GraphEdgeType.sound:         return AppTheme.soundAlike;
     }
   }
 

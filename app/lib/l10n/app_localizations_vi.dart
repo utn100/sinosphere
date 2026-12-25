@@ -1033,6 +1033,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shellTabDict => 'Tra từ';
 
   @override
+  String get collectionsPickDeck => 'Chọn một bộ từ để xem các từ';
+
+  @override
+  String get shellTabExplore => 'Khám phá';
+
+  @override
   String get shellTabGraph => 'Sơ đồ';
 
   @override
@@ -1054,4 +1060,69 @@ class AppLocalizationsVi extends AppLocalizations {
   String tapToPasteStory(String symbol) {
     return 'Chạm để dán mẹo nhớ cho $symbol';
   }
+
+  @override
+  String get soundSheetTitle => 'ÂM HÁN-VIỆT';
+
+  @override
+  String soundSheetCount(int count, String sound) {
+    return '$count chữ đọc là $sound';
+  }
+
+  @override
+  String get soundSheetEmpty => 'Không tìm thấy chữ nào có âm này.';
+
+  @override
+  String get soundSheetOtherTones => 'CÙNG VẦN, KHÁC THANH';
+
+  @override
+  String heroHanVietSameSound(String sound) {
+    return 'Tất cả các chữ đọc là $sound';
+  }
+
+  @override
+  String get copyLink => 'Sao chép liên kết';
+
+  @override
+  String get linkCopied => 'Đã sao chép liên kết';
+
+  @override
+  String get charOfDayBadge => 'Chữ của ngày';
+
+  @override
+  String get graphSaveImage => 'Lưu sơ đồ thành ảnh';
+
+  @override
+  String soundSheetShowRare(int count) {
+    return 'Hiện thêm $count chữ hiếm / phồn thể';
+  }
+
+  @override
+  String get speakTooltip => 'Nghe phát âm';
+
+  @override
+  String speakNoVoice(String lang) {
+    return 'Thiết bị chưa có giọng đọc $lang. Hãy cài trong phần cài đặt chuyển văn bản thành giọng nói của hệ thống.';
+  }
+
+  @override
+  String get speakLangChinese => 'tiếng Trung';
+
+  @override
+  String get speakLangKorean => 'tiếng Hàn';
+
+  @override
+  String get readerReadAloud => 'Đọc to';
+
+  @override
+  String get readerPause => 'Tạm dừng';
+
+  @override
+  String get readerResume => 'Đọc tiếp';
+
+  @override
+  String get readerStop => 'Dừng';
+
+  @override
+  String get ttsSpeed => 'Tốc độ đọc';
 }

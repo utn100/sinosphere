@@ -65,7 +65,7 @@ class _CompactButton extends StatelessWidget {
       child: Icon(
         isBookmarked ? Icons.bookmark : Icons.bookmark_border,
         color: AppTheme.hanviet,
-        size: 18,
+        size: 24,
       ),
     );
   }

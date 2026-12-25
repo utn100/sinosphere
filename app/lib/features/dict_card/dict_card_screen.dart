@@ -1,3 +1,5 @@
+import '../../core/services/tts_service.dart';
+import '../../core/widgets/speak_button.dart';
 import '../../core/services/compound_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import '../../core/services/lang_mode_provider.dart';
 import '../search/search_bar.dart';
 import '../collections/collections_screen.dart' show bookmarkedSymbolsProvider, bookmarkedItemsProvider;
 import '../shell/app_shell.dart' show tabIndexProvider;
+import '../../core/widgets/layout_mode.dart';
 import '../graph/graph_provider.dart' show graphProvider, koreanGraphSearchProvider;
 import '../practice/practice_screen.dart';
 import '../coach_mark/coach_mark_service.dart'
@@ -24,6 +27,15 @@ import 'widgets/word_enrichment.dart';
 import 'widgets/bookmark_button.dart';
 import 'widgets/korean_hanja_panel.dart';
 import 'widgets/korean_compounds_panel.dart';
+import '../../core/widgets/web_selectable.dart';
+import '../../core/widgets/adaptive_sheet.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../core/routing/app_router.dart' show linkForCharacter;
+import '../../core/services/char_of_day.dart';
+import 'widgets/hanviet_sound_sheet.dart';
+
+/// Bumped by the "/" and ⌘K / Ctrl+K shortcut (app_shell.dart) to focus the dictionary search.
+final dictSearchFocusRequests = ValueNotifier<int>(0);
 
 // One-shot guard so the cold-start launch payload is replayed only once, even
 // though DictCardScreen.build runs on every rebuild.
@@ -44,6 +56,13 @@ Future<void> _consumePendingNotifWord(
   final db = ref.read(databaseProvider);
 
   switch (kind) {
+    case 'am': // Hán-Việt sound list (/am/<sound>)
+      if (ref.read(langModeProvider) != LangMode.chinese) {
+        await ref.read(langModeProvider.notifier).set(LangMode.chinese);
+      }
+      if (!context.mounted) return;
+      showHanVietSoundSheet(context, value);
+      return;
     case 'krs': // Sino-Korean compound
       final w = await db.compoundDao.getById(value);
       if (w == null) return;
@@ -132,6 +151,7 @@ class DictCardScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: SinosphereSearchBar(
               key: coachSearchBarKey,
+              focusRequests: dictSearchFocusRequests,
               placeholder: isKorean ? t.dictSearchHintKr : t.dictSearchHintZh,
               searchOverride: isKorean
                   ? (q) => ref.read(databaseProvider).compoundDao.searchKorean(q)
@@ -144,6 +164,11 @@ class DictCardScreen extends ConsumerWidget {
                 } else if (isKorean) {
                   ref.read(activeKrWordProvider.notifier).set(result);
                 } else {
+                  // Desktop: the graph beside the card shows the word's constellation too.
+                  if (LayoutScope.isExpanded(context)) {
+                    ref.read(graphProvider.notifier)
+                        .setFocalWord(result.simplified, result.simplified.split(''));
+                  }
                   _showSearchResultSheet(context, ref, result);
                 }
               },
@@ -203,11 +228,12 @@ class DictCardScreen extends ConsumerWidget {
   }
 
   void _showSearchResultSheet(BuildContext context, WidgetRef ref, SearchResult result) {
-    showModalBottomSheet(
+    showAdaptiveSheet(
+      routeWord: result.simplified,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (ctx) => DraggableScrollableSheet(
+      builder: (ctx) => AdaptiveScrollSheet(
         initialChildSize: 0.5,
         minChildSize: 0.3,
         maxChildSize: 0.9,
@@ -229,9 +255,10 @@ class DictCardScreen extends ConsumerWidget {
 // character switches to ZH mode (fixes the case where a tap left the card on
 // the KR branch and showed nothing until a manual toggle).
 void _showZhWordSheet(BuildContext context, WidgetRef ref, CompoundWord word) {
-  showModalBottomSheet(
+  showAdaptiveSheet(
+      routeWord: word.simplified,
     context: context, isScrollControlled: true, useSafeArea: true,
-    builder: (ctx) => DraggableScrollableSheet(
+    builder: (ctx) => AdaptiveScrollSheet(
       initialChildSize: 0.5, minChildSize: 0.3, maxChildSize: 0.9,
       expand: false,
       builder: (_, ctrl) => _WordBottomSheet(
@@ -300,7 +327,7 @@ class _SearchResultSheet extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: ListView(
+      child: WebSelectable(child: ListView(
         controller: scrollController,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
@@ -310,6 +337,7 @@ class _SearchResultSheet extends StatelessWidget {
             Container(width: 40, height: 4,
                 decoration: BoxDecoration(color: c.border, borderRadius: BorderRadius.circular(2))),
             const Spacer(),
+            SpeakButton(text: result.simplified, lang: SpeakLang.zh),
             GestureDetector(
               onTap: () => Navigator.push(context, MaterialPageRoute(
                 builder: (_) => PracticeScreen(
@@ -320,7 +348,7 @@ class _SearchResultSheet extends StatelessWidget {
               )),
               child: Padding(
                 padding: const EdgeInsets.only(right: 4),
-                child: Icon(Icons.edit_outlined, color: c.textMuted, size: 20),
+                child: Icon(Icons.edit_outlined, color: c.textMuted, size: 24),
               ),
             ),
           ]),
@@ -415,7 +443,7 @@ class _SearchResultSheet extends StatelessWidget {
             ]),
           ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -442,7 +470,7 @@ class _KoreanWordCard extends ConsumerWidget {
     // A word has Hanja if the simplified Chinese form differs from the hangul
     final hasSinoKorean = hanja != hangul && hanja.isNotEmpty;
 
-    return ListView(
+    return WebSelectable(child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         // Hero card
@@ -521,6 +549,9 @@ class _KoreanWordCard extends ConsumerWidget {
                 if (result.id.isNotEmpty)
                   BookmarkButton(wordId: result.id, compact: true),
                 const SizedBox(width: 8),
+                SpeakButton(text: hangul, lang: SpeakLang.ko,
+                    color: _krColor, boxColor: _krColor.withAlpha(30)),
+                const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () => Navigator.push(context, MaterialPageRoute(
                     builder: (_) => PracticeScreen(
@@ -535,7 +566,7 @@ class _KoreanWordCard extends ConsumerWidget {
                     decoration: BoxDecoration(
                         color: _krColor.withAlpha(30),
                         borderRadius: BorderRadius.circular(10)),
-                    child: const Icon(Icons.edit_outlined, color: _krColor, size: 20),
+                    child: const Icon(Icons.edit_outlined, color: _krColor, size: 24),
                   ),
                 ),
               ]),
@@ -609,7 +640,7 @@ class _KoreanWordCard extends ConsumerWidget {
             ]),
           ),
       ],
-    );
+    ));
   }
 
   String _capitalise(String s) =>
@@ -867,8 +898,10 @@ class _CharacterCardBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final char = detail.character;
     final db   = ref.read(databaseProvider);
+    // Desktop: the graph is beside the card, so the "Explore graph" link is only useful when
+    // the graph is centred on another character (e.g. after clicking one of its components).
 
-    return ListView(
+    return WebSelectable(child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         // Hero card
@@ -886,6 +919,10 @@ class _CharacterCardBody extends ConsumerWidget {
             hskLevel: detail.hskLevel,
             isBookmarked: isBookmarked,
             bookmarkButtonKey: coachBookmarkKey,
+            onHanVietTap: () => showHanVietSoundSheet(
+                context, cur.hanViet(char.symbol, char.hanViet).trim().split(' ').first),
+            link: kIsWeb ? () => linkForCharacter(char.symbol) : null,
+            isCharOfDay: ref.watch(charOfDayProvider).asData?.value == char.symbol,
             onBookmarkTap: () async {
               await db.collectionDao.toggleBookmark(char.id);
               ref.invalidate(bookmarkProvider(char.id));
@@ -911,6 +948,7 @@ class _CharacterCardBody extends ConsumerWidget {
             components: detail.components,
             decomposition: char.decomposition ?? '',
             firstRowKey: coachComponentRowKey,
+            onExploreGraph: () => _openGraph(ref, char.symbol),
             onComponentTap: (compSymbol) {
               // Save current symbol for back navigation, then navigate to component
               ref.read(previousSymbolProvider.notifier).set(char.symbol);
@@ -927,11 +965,13 @@ class _CharacterCardBody extends ConsumerWidget {
             compounds: detail.compounds,
             onTap: (word) => _showWordSheet(context, ref, word),
           ),
-        const SizedBox(height: 12),
-
-        _GraphTeaser(symbol: char.symbol, hanViet: char.hanViet),
+        // Characters without a "How it's built" card keep the graph link at the end.
+        if (detail.components.isEmpty && char.decomposition == null) ...[
+          const SizedBox(height: 12),
+          _GraphTeaser(symbol: char.symbol, hanViet: char.hanViet),
+        ],
       ],
-    );
+    ));
   }
 
   void _showWordSheet(BuildContext context, WidgetRef ref, CompoundWord word) {
@@ -940,11 +980,12 @@ class _CharacterCardBody extends ConsumerWidget {
       ref.read(activeSymbolProvider.notifier).set(word.simplified);
       return;
     }
-    showModalBottomSheet(
+    showAdaptiveSheet(
+      routeWord: word.simplified,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (ctx) => DraggableScrollableSheet(
+      builder: (ctx) => AdaptiveScrollSheet(
         initialChildSize: 0.5,
         minChildSize: 0.3,
         maxChildSize: 0.9,
@@ -974,7 +1015,7 @@ class _WordBottomSheet extends StatelessWidget {
     final t = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: ListView(
+      child: WebSelectable(child: ListView(
         controller: scrollController,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
@@ -984,6 +1025,7 @@ class _WordBottomSheet extends StatelessWidget {
             Container(width: 40, height: 4,
                 decoration: BoxDecoration(color: c.border, borderRadius: BorderRadius.circular(2))),
             const Spacer(),
+            SpeakButton(text: word.simplified, lang: SpeakLang.zh),
             GestureDetector(
               onTap: () => Navigator.push(context, MaterialPageRoute(
                 builder: (_) => PracticeScreen(
@@ -994,7 +1036,7 @@ class _WordBottomSheet extends StatelessWidget {
               )),
               child: Padding(
                 padding: const EdgeInsets.only(right: 4),
-                child: Icon(Icons.edit_outlined, color: c.textMuted, size: 20),
+                child: Icon(Icons.edit_outlined, color: c.textMuted, size: 24),
               ),
             ),
           ]),
@@ -1083,9 +1125,14 @@ class _WordBottomSheet extends StatelessWidget {
             ]),
           ),
         ],
-      ),
+      )),
     );
   }
+}
+
+Future<void> _openGraph(WidgetRef ref, String symbol) async {
+  await ref.read(graphProvider.notifier).setFocal(symbol);
+  ref.read(tabIndexProvider.notifier).set(1);
 }
 
 class _GraphTeaser extends ConsumerWidget {
@@ -1097,10 +1144,7 @@ class _GraphTeaser extends ConsumerWidget {
     final c = context.colors;
     final t = AppLocalizations.of(context);
     return GestureDetector(
-      onTap: () async {
-        await ref.read(graphProvider.notifier).setFocal(symbol);
-        ref.read(tabIndexProvider.notifier).set(1);
-      },
+      onTap: () => _openGraph(ref, symbol),
       child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(

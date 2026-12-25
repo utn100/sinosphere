@@ -1,3 +1,5 @@
+import '../../core/services/tts_service.dart';
+import '../../core/widgets/speak_button.dart';
 import '../../core/services/compound_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +16,9 @@ import '../coach_mark/coach_mark_service.dart'
 import '../dict_card/dict_card_provider.dart';
 import '../dict_card/widgets/word_enrichment.dart';
 import '../dict_card/widgets/bookmark_button.dart';
+import '../practice/practice_screen.dart';
 import '../shell/app_shell.dart' show tabIndexProvider;
+import '../../core/widgets/layout_mode.dart';
 import '../search/search_bar.dart';
 import 'graph_provider.dart';
 import 'graph_painter.dart';
@@ -24,6 +28,11 @@ import 'models/graph_node.dart';
 import 'widgets/graph_legend.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/services/ui_lang_provider.dart';
+import '../../core/widgets/web_selectable.dart';
+import '../../core/widgets/adaptive_sheet.dart';
+import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../core/platform/download.dart';
 
 class GraphScreen extends ConsumerStatefulWidget {
   const GraphScreen({super.key});
@@ -39,6 +48,15 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
   String  _activePinyin  = 'tǔ';
   final Map<String, CompoundWord> _wordCache = {};
   final _transformCtrl = TransformationController();
+
+  /// Desktop two-pane: the last symbol this graph pushed to the character card. The graph
+  /// follows card changes made elsewhere (search, card links) but not its own.
+  String? _ownSymbol;
+  bool _hoverNode = false;
+  void _setCard(String s) {
+    _ownSymbol = s;
+    ref.read(activeSymbolProvider.notifier).set(s);
+  }
 
   @override
   void initState() {
@@ -60,6 +78,8 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
 
   Future<void> _maybeShowGraphTour() async {
     if (!mounted) return;
+    // Desktop two-pane hides the graph's own search bar the tour starts with.
+    if (LayoutScope.read(context) == LayoutMode.expanded) return;
     final done = ref.read(graphCoachMarkProvider);
     if (done) return;
 
@@ -129,7 +149,11 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     final canvasBox = graphCoachCanvasKey.currentContext
         ?.findRenderObject() as RenderBox?;
     if (canvasBox == null) return null;
-    final viewportOrigin = canvasBox.localToGlobal(Offset.zero);
+    // Relative to the Navigator, matching how the coach-mark package places keyTargets
+    // (correct inside the centred wide-screen column too).
+    final navigator = graphCoachCanvasKey.currentContext
+        ?.findAncestorStateOfType<NavigatorState>()?.context.findRenderObject();
+    final viewportOrigin = canvasBox.localToGlobal(Offset.zero, ancestor: navigator);
 
     final matrix = _transformCtrl.value;
     final vec = matrix.transform3(Vector3(canvasPos.dx, canvasPos.dy, 0));
@@ -164,7 +188,25 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     return results;
   }
 
+  /// Desktop two-pane only: size of the canvas area. The graph is then fitted to it instead
+  /// of centring the 800×800 canvas on the whole screen (the phone behaviour, unchanged).
+  Size? _canvasSize;
+
+  /// Size of the canvas area on every layout (the graph below the header bars).
+  Size? _canvasArea;
+
+  /// Phone / tablet: after a new focal, fit once when its own compound words arrive (they
+  /// sit on the outer ring and would start off-screen at 1:1).
+  String? _fitWhenWordsFor;
+
+  void _scheduleFit({double padding = 40}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fitGraphToViewport(padding: padding);
+    });
+  }
+
   void _centerGraph() {
+    if (_canvasSize != null) return _scheduleFit();
     final size = context.size;
     if (size == null) return;
     const canvasSize = 800.0;
@@ -177,7 +219,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
   /// The focal node is anchored near the upper-centre; the translation is
   /// then clamped so the full bounding box stays within the padded viewport.
   void _fitGraphToViewport({double padding = 60.0}) {
-    final size = context.size;
+    final size = _canvasArea ?? context.size;
     if (size == null) return;
     final nodes = ref.read(graphProvider).visible().nodes;
     if (nodes.isEmpty) return;
@@ -201,7 +243,9 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     final availH = size.height - padding * 2;
     final scaleX = availW / contentW;
     final scaleY = availH / contentH;
-    final scale  = (scaleX < scaleY ? scaleX : scaleY).clamp(0.3, 1.0);
+    // Tablets / desktop have room to zoom in past 1:1 so labels are easier to read.
+    final maxFit = MediaQuery.sizeOf(context).shortestSide >= 600 ? 1.35 : 1.0;
+    final scale  = (scaleX < scaleY ? scaleX : scaleY).clamp(0.3, maxFit);
 
     // Anchor focal node at horizontal centre, 35 % from top of available area.
     final focal = nodes.where((n) => n.type == GraphNodeType.focal).firstOrNull;
@@ -239,8 +283,15 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
       case GraphNodeType.focal:
         final focalSymbol = ref.read(graphProvider).focalSymbol;
         if (focalSymbol.length == 1) {
+          // Something else is open: close it and show the focal's own words instead.
+          if (await notifier.showFocalWords()) {
+            if (!mounted) break;
+            setState(() => _selectedId = null);
+            if (LayoutScope.isExpanded(context)) _setCard(focalSymbol); // card back to the focal
+            break;
+          }
           // Single character — open dict card
-          ref.read(activeSymbolProvider.notifier).set(focalSymbol);
+          _setCard(focalSymbol);
           ref.read(tabIndexProvider.notifier).set(0);
         } else {
           // Compound word — show bottom sheet as before
@@ -259,6 +310,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
 
       case GraphNodeType.component:
         final compId = node.id.replaceFirst('comp:', '');
+        if (LayoutScope.isExpanded(context)) _setCard(node.label); // card beside the graph
         // H6: look up the parent character from the node's parentId, not focalSymbol
         // parentId is 'focal:${char.id}' or 'sib:${char.id}'
         final parentNodeId = node.parentId ?? '';
@@ -274,6 +326,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
 
       case GraphNodeType.sibling:
         final charId = node.id.replaceFirst('sib:', '');
+        if (LayoutScope.isExpanded(context)) _setCard(node.label); // card beside the graph
         await notifier.expandSibling(charId, node.id, node.label);
 
       case GraphNodeType.compound:
@@ -289,6 +342,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
       case GraphNodeType.sound:
         // Same as a sibling: tap loads this character's compound words
         final charId = node.id.replaceFirst('snd:', '');
+        if (LayoutScope.isExpanded(context)) _setCard(node.label);
         await notifier.expandSibling(charId, node.id, node.label);
 
       case GraphNodeType.showMore:
@@ -347,7 +401,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     if (node.type != GraphNodeType.sibling &&
         node.type != GraphNodeType.sound &&
         node.type != GraphNodeType.component) return;
-    ref.read(activeSymbolProvider.notifier).set(node.label);
+    _setCard(node.label);
     ref.read(tabIndexProvider.notifier).set(0);
     final prefs = await SharedPreferences.getInstance();
     if (!(prefs.getBool(_graphTipKey) ?? false)) {
@@ -361,11 +415,12 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
     }
   }
 
-  void _showRelatedSheet(CompoundWord word) {    showModalBottomSheet(
+  void _showRelatedSheet(CompoundWord word) {    showAdaptiveSheet(
+      routeWord: word.simplified,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (ctx) => DraggableScrollableSheet(
+      builder: (ctx) => AdaptiveScrollSheet(
         initialChildSize: 0.5, minChildSize: 0.3, maxChildSize: 0.9,
         expand: false,
         builder: (_, ctrl) => _GraphWordSheet(
@@ -399,6 +454,22 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
 
     // Reset radical pill whenever focal symbol changes (e.g. navigating from dict card or collections)
     ref.listen(graphProvider, (prev, next) async {
+      if (_canvasSize != null &&
+          (next.nodes.length != prev?.nodes.length || next.focalSymbol != prev?.focalSymbol)) {
+        _scheduleFit(); // desktop: keep the whole constellation in view as it grows
+      }
+      if (_canvasSize == null) {
+        // New focal, or the first fill of the graph (it starts as an empty 晨).
+        if (next.focalSymbol != prev?.focalSymbol || (prev?.nodes.isEmpty ?? true)) {
+          _fitWhenWordsFor = next.focalSymbol;
+        }
+        bool hasFocalWords(GraphData? g) => g != null && g.nodes.any((n) =>
+            n.type == GraphNodeType.compound && (n.parentId ?? '').startsWith('focal:'));
+        if (_fitWhenWordsFor == next.focalSymbol && hasFocalWords(next) && !hasFocalWords(prev)) {
+          _fitWhenWordsFor = null;
+          _scheduleFit(padding: 16);
+        }
+      }
       if (next.focalSymbol.isNotEmpty && next.focalSymbol != prev?.focalSymbol) {
         final ch = await ref.read(databaseProvider).characterDao
             .getBySymbol(next.focalSymbol);
@@ -407,6 +478,18 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
           _activePinyin  = ch?.pinyin ?? '';
         });
       }
+    });
+
+    // Desktop two-pane: follow the character card when it changes from the card side.
+    final expanded = LayoutScope.of(context) == LayoutMode.expanded;
+    ref.listen<String>(activeSymbolProvider, (prev, next) async {
+      if (!expanded) return;
+      if (next == _ownSymbol) return;
+      _ownSymbol = null;
+      if (next.isEmpty || next == ref.read(graphProvider).focalSymbol) return;
+      setState(() => _selectedId = null);
+      await ref.read(graphProvider.notifier).setFocal(next);
+      if (mounted) _centerGraph();
     });
 
     // Fire Graph coach mark the first time the user navigates to this tab
@@ -423,8 +506,8 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
         child: isKorean
             ? const KoreanGraphView()
             : Column(children: [
-          // Search bar
-          Padding(
+          // Search bar (desktop: the character card beside the graph has the search)
+          if (!expanded) Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: SinosphereSearchBar(
               key: graphCoachSearchKey,
@@ -498,7 +581,7 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
             curve: Curves.easeInOut,
             child: _radicalBarVisible
                 ? _RadicalBar(onTap: (radical) async {
-                    ref.read(activeSymbolProvider.notifier).set(radical);
+                    _setCard(radical);
                     await ref.read(graphProvider.notifier).setFocal(radical);
                     // Look up pinyin for the pill label
                     final ch = await ref.read(databaseProvider)
@@ -520,12 +603,30 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
             child: graph.nodes.isEmpty
                 ? Center(child: CircularProgressIndicator(
                     strokeWidth: 2, color: AppTheme.hanviet))
-                : InteractiveViewer(
+                : LayoutBuilder(builder: (context, box) {
+                    _canvasArea = box.biggest;
+                    if (expanded) {
+                      final sz = box.biggest;
+                      if (sz != _canvasSize) {
+                        _canvasSize = sz;
+                        _scheduleFit();
+                      }
+                    } else {
+                      _canvasSize = null;
+                    }
+                    final viewer = InteractiveViewer(
                     constrained: false,
                     transformationController: _transformCtrl,
                     minScale: 0.3,
                     maxScale: 3.0,
-                    child: GestureDetector(
+                    child: MouseRegion(
+                      // Pointer cursor over nodes (desktop / web).
+                      cursor: _hoverNode ? SystemMouseCursors.click : MouseCursor.defer,
+                      onHover: (e) {
+                        final over = _hitTest(e.localPosition, shown.nodes) != null;
+                        if (over != _hoverNode) setState(() => _hoverNode = over);
+                      },
+                      child: GestureDetector(
                       onTapUp: (details) {
                         final node = _hitTest(details.localPosition, shown.nodes);
                         if (node != null) _onNodeTap(node);
@@ -545,7 +646,22 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
                         ),
                       ),
                     ),
-                  ),
+                    ),
+                  );
+                    if (!kIsWeb || !canDownloadFiles) return viewer;
+                    return Stack(children: [
+                      Positioned.fill(child: viewer),
+                      Positioned(
+                        right: 12,
+                        bottom: 8,
+                        child: IconButton.filledTonal(
+                          tooltip: AppLocalizations.of(context).graphSaveImage,
+                          icon: const Icon(Icons.download, size: 18),
+                          onPressed: () => _saveGraphImage(shown, known),
+                        ),
+                      ),
+                    ]);
+                  }),
           ),
 
           // Hint bar
@@ -560,6 +676,71 @@ class _GraphScreenState extends ConsumerState<GraphScreen> {
         ]),  // Column
       ),    // SafeArea
     );
+  }
+}
+
+// ── Graph image export (web) ──────────────────────────────────────────────────
+extension on _GraphScreenState {
+  /// Renders the whole graph (not just the visible part) to a PNG with a caption and
+  /// downloads it, e.g. "sinosphere-日.png".
+  Future<void> _saveGraphImage(GraphData shown, Set<String> known) async {
+    if (shown.nodes.isEmpty) return;
+    final c = context.colors;
+    var bounds = Rect.fromCircle(center: shown.nodes.first.position, radius: 1);
+    for (final n in shown.nodes) {
+      // Labels sit under the node, so leave more room below.
+      bounds = bounds.expandToInclude(Rect.fromLTRB(n.position.dx - n.radius - 40,
+          n.position.dy - n.radius - 24, n.position.dx + n.radius + 40,
+          n.position.dy + n.radius + 44));
+    }
+    const minW = 560.0, footerH = 56.0, scale = 2.0;
+    if (bounds.width < minW) {
+      final dx = (minW - bounds.width) / 2;
+      bounds = Rect.fromLTRB(bounds.left - dx, bounds.top, bounds.right + dx, bounds.bottom);
+    }
+    final w = bounds.width, h = bounds.height + footerH;
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(scale);
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), Paint()..color = c.bg);
+    canvas.save();
+    canvas.translate(-bounds.left, -bounds.top);
+    GraphPainter(shown, knownSymbols: known).paint(canvas, const Size(800, 800));
+    canvas.restore();
+
+    final focal = shown.nodes.firstWhere(
+        (n) => n.type == GraphNodeType.focal || n.parentId == null,
+        orElse: () => shown.nodes.first);
+    final font = Theme.of(context).textTheme.bodyMedium?.fontFamily;
+    final title = TextPainter(
+      text: TextSpan(style: TextStyle(fontFamily: font), children: [
+        TextSpan(text: focal.label,
+            style: TextStyle(color: c.text, fontSize: 22, fontWeight: FontWeight.w800)),
+        if (focal.subLabel != null)
+          TextSpan(text: '  ${focal.subLabel}',
+              style: const TextStyle(color: AppTheme.hanviet, fontSize: 15,
+                  fontWeight: FontWeight.w800, letterSpacing: 1)),
+      ]),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: w / 2);
+    final brand = TextPainter(
+      text: TextSpan(text: 'Sinosphere · ${Uri.base.host}',
+          style: TextStyle(fontFamily: font, color: c.textMuted, fontSize: 12,
+              fontWeight: FontWeight.w600)),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+      ellipsis: '…',
+    )..layout(maxWidth: w - title.width - 60);
+    final y = bounds.height + (footerH - title.height) / 2;
+    title.paint(canvas, Offset(20, y));
+    brand.paint(canvas, Offset(w - brand.width - 20, y + (title.height - brand.height) / 2));
+
+    final image = await recorder.endRecording()
+        .toImage((w * scale).ceil(), (h * scale).ceil());
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    if (png == null) return;
+    await downloadBytes(png.buffer.asUint8List(), 'sinosphere-${focal.label}.png', 'image/png');
   }
 }
 
@@ -581,7 +762,7 @@ class _SoundFamilyBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final active = graph.soundAnchor != null;
-    const color = AppTheme.phonetic;
+    const color = AppTheme.soundAlike;
     return Row(children: [
       GestureDetector(
         onTap: onToggle,
@@ -738,12 +919,31 @@ class _GraphWordSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return ListView(
+    return WebSelectable(child: ListView(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
-        Center(child: Container(width: 40, height: 4,
-            decoration: BoxDecoration(color: c.border, borderRadius: BorderRadius.circular(2)))),
+        // Handle + listen + practice row (same as the other word sheets)
+        Row(children: [
+          const Spacer(),
+          Container(width: 40, height: 4,
+              decoration: BoxDecoration(color: c.border, borderRadius: BorderRadius.circular(2))),
+          const Spacer(),
+          SpeakButton(text: word.simplified, lang: SpeakLang.zh),
+          GestureDetector(
+            onTap: () => Navigator.push(context, MaterialPageRoute(
+              builder: (_) => PracticeScreen(
+                symbol: word.simplified, pinyin: word.pinyin,
+                hanViet: word.hanViet, englishDef: word.englishDef,
+                wordId: word.id,
+              ),
+            )),
+            child: Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Icon(Icons.edit_outlined, color: c.textMuted, size: 24),
+            ),
+          ),
+        ]),
         const SizedBox(height: 20),
         Wrap(
           spacing: 4, runSpacing: 4,
@@ -808,6 +1008,6 @@ class _GraphWordSheet extends StatelessWidget {
           ]),
         ),
       ],
-    );
+    ));
   }
 }

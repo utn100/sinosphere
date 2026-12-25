@@ -26,12 +26,15 @@ class SinosphereSearchBar extends ConsumerStatefulWidget {
   final void Function(SearchResult result) onResultSelected;
   final String? placeholder;
   final Future<List<SearchResult>> Function(String query)? searchOverride;
+  /// Each notification focuses the field and selects its text ("/" or ⌘K shortcut).
+  final Listenable? focusRequests;
 
   const SinosphereSearchBar({
     super.key,
     required this.onResultSelected,
     this.placeholder,
     this.searchOverride,
+    this.focusRequests,
   });
 
   @override
@@ -58,7 +61,14 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
   void initState() {
     super.initState();
     _focusNode.addListener(_onFocusChange);
+    widget.focusRequests?.addListener(_focusRequested);
     _loadHistory();
+  }
+
+  void _focusRequested() {
+    _focusNode.requestFocus();
+    _controller.selection =
+        TextSelection(baseOffset: 0, extentOffset: _controller.text.length);
   }
 
   void _onFocusChange() {
@@ -100,6 +110,7 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
   @override
   void dispose() {
     _debounce?.cancel();
+    widget.focusRequests?.removeListener(_focusRequested);
     _focusNode.removeListener(_onFocusChange);
     _controller.dispose();
     _focusNode.dispose();
@@ -208,8 +219,11 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
                 : null,
           ),
         ),
-        if (showHistory) _buildHistory(c),
-        if (_showResults && !showHistory) _buildDropdown(c),
+        // TextFieldTapRegion: presses on the lists count as "inside" the search field. On the
+        // web/desktop a press outside a TextField unfocuses it on pointer-down, which hid the
+        // (focus-dependent) history list before the tap on a history row could register.
+        if (showHistory) TextFieldTapRegion(child: _buildHistory(c)),
+        if (_showResults && !showHistory) TextFieldTapRegion(child: _buildDropdown(c)),
         if (!_showResults && !showHistory && _lastResult != null) _buildChip(c),
       ],
     );

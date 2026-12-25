@@ -1958,6 +1958,18 @@ abstract class AppLocalizations {
   /// **'Dict'**
   String get shellTabDict;
 
+  /// No description provided for @collectionsPickDeck.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a deck to see its words'**
+  String get collectionsPickDeck;
+
+  /// No description provided for @shellTabExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get shellTabExplore;
+
   /// No description provided for @shellTabGraph.
   ///
   /// In en, this message translates to:
@@ -1999,6 +2011,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to paste story for {symbol}'**
   String tapToPasteStory(String symbol);
+
+  /// No description provided for @soundSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HÁN-VIỆT SOUND'**
+  String get soundSheetTitle;
+
+  /// No description provided for @soundSheetCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} characters read {sound}'**
+  String soundSheetCount(int count, String sound);
+
+  /// No description provided for @soundSheetEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No characters found with this reading.'**
+  String get soundSheetEmpty;
+
+  /// No description provided for @soundSheetOtherTones.
+  ///
+  /// In en, this message translates to:
+  /// **'SAME SYLLABLE, OTHER TONES'**
+  String get soundSheetOtherTones;
+
+  /// No description provided for @heroHanVietSameSound.
+  ///
+  /// In en, this message translates to:
+  /// **'All characters read {sound}'**
+  String heroHanVietSameSound(String sound);
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @charOfDayBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Character of the day'**
+  String get charOfDayBadge;
+
+  /// No description provided for @graphSaveImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save graph as image'**
+  String get graphSaveImage;
+
+  /// No description provided for @soundSheetShowRare.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} rare or traditional forms'**
+  String soundSheetShowRare(int count);
+
+  /// No description provided for @speakTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get speakTooltip;
+
+  /// No description provided for @speakNoVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'No {lang} voice on this device. Install one in your system speech (text-to-speech) settings.'**
+  String speakNoVoice(String lang);
+
+  /// No description provided for @speakLangChinese.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese'**
+  String get speakLangChinese;
+
+  /// No description provided for @speakLangKorean.
+  ///
+  /// In en, this message translates to:
+  /// **'Korean'**
+  String get speakLangKorean;
+
+  /// No description provided for @readerReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get readerReadAloud;
+
+  /// No description provided for @readerPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get readerPause;
+
+  /// No description provided for @readerResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get readerResume;
+
+  /// No description provided for @readerStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get readerStop;
+
+  /// No description provided for @ttsSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading speed'**
+  String get ttsSpeed;
 }
 
 class _AppLocalizationsDelegate

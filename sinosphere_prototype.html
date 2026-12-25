@@ -42,6 +42,20 @@
     .tone-mark { color: #94a3b8; font-size: 0.7rem; }
     .graph-canvas { cursor: grab; user-select: none; }
     .graph-canvas:active { cursor: grabbing; }
+    /* Korean pivot styles */
+    .pivot-node { transition: transform 0.15s ease, opacity 0.2s ease; }
+    .pivot-node:hover { transform: scale(1.04); }
+    .kr-branch { color: #6366f1; }
+    .zh-branch { color: #ef4444; }
+    .formality-track { background: linear-gradient(90deg, #6366f1 0%, #f59e0b 50%, #ef4444 100%); }
+    .conj-path { stroke-dasharray: 6 3; animation: dash 1.2s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -18; } }
+    .conj-path-active { stroke-dasharray: none; animation: none; }
+    .syllable-block { transition: all 0.2s ease; }
+    .syllable-block:hover { transform: scale(1.08); }
+    .focus-lens-thumb { transition: left 0.1s ease; }
+    .drawer-slide { transition: transform 0.28s cubic-bezier(0.32,0.72,0,1); }
+    rt.kr { color: #818cf8; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased flex justify-center items-start min-h-screen p-0 md:p-6">
@@ -55,7 +69,7 @@
   <div class="px-6 pt-3 pb-1.5 flex justify-between items-center text-[11px] text-slate-400 select-none bg-slate-900 z-20 shrink-0">
     <span class="font-semibold tabular-nums">9:41</span>
     <div class="flex items-center space-x-1.5">
-      <span class="text-[10px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded-md font-mono font-bold tracking-wider">VN-EN</span>
+      <span id="lang-badge" class="text-[10px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded-md font-mono font-bold tracking-wider">VN-EN</span>
       <svg class="w-3.5 h-3.5 fill-slate-400" viewBox="0 0 24 24"><path d="M1.5 8.5C4.13 5.86 7.86 4 12 4s7.87 1.86 10.5 4.5l-2.1 2.1C18.26 8.46 15.26 7 12 7s-6.26 1.46-8.4 3.6L1.5 8.5zM12 13a3 3 0 00-3 3h6a3 3 0 00-3-3zm-4.2-1.8l2.1 2.1A3.5 3.5 0 0112 12a3.5 3.5 0 012.1.3l2.1-2.1A7.03 7.03 0 0012 9a7.03 7.03 0 00-4.2 2.2z"/></svg>
       <svg class="w-3.5 h-3.5 fill-slate-400" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="11" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="4" y="9" width="11" height="7" rx="1" fill="#10b981"/><path d="M22 11v3h-2v-3h2z" fill="currentColor"/></svg>
     </div>
@@ -140,9 +154,10 @@
               <div class="text-slate-500 text-[9px] uppercase tracking-wider font-semibold mb-0.5">JP Onyomi</div>
               <div class="text-slate-200 font-semibold" id="card-jp">しん (shin)</div>
             </div>
-            <div class="bg-slate-900/50 rounded-xl px-2 py-1.5 text-center">
+            <div id="card-kr-wrap" class="bg-slate-900/50 rounded-xl px-2 py-1.5 text-center cursor-pointer border border-transparent hover:border-indigo-500/40 transition" onclick="tapKrChip()">
               <div class="text-slate-500 text-[9px] uppercase tracking-wider font-semibold mb-0.5">KR Hanja</div>
               <div class="text-slate-200 font-semibold" id="card-kr">신 (sin)</div>
+              <div class="text-[8px] text-indigo-400 font-bold mt-0.5">→ Pivot</div>
             </div>
             <div class="bg-slate-900/50 rounded-xl px-2 py-1.5 text-center">
               <div class="text-slate-500 text-[9px] uppercase tracking-wider font-semibold mb-0.5">Strokes</div>
@@ -203,91 +218,193 @@
          TAB 2: NODE GRAPH EXPLORER
     ══════════════════════════════════════ -->
     <div id="view-graph" class="absolute inset-0 hidden flex-col pb-20">
-      <div class="p-4 pb-2 space-y-3 shrink-0">
-        <!-- Header + Radical Switcher -->
+
+      <!-- Graph shared header: title + mode toggle -->
+      <div class="px-4 pt-3 pb-2 shrink-0 space-y-2">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-lg font-bold text-white leading-tight">Component Graph</h2>
-            <p class="text-[11px] text-slate-500">Root Component → Characters → Compounds</p>
+            <h2 class="text-lg font-bold text-white leading-tight" id="graph-title">Component Graph</h2>
+            <p class="text-[11px] text-slate-500" id="graph-subtitle">Root Component → Characters → Compounds</p>
           </div>
-          <button onclick="toggleRadicalPicker()" id="radical-picker-btn"
-                  class="flex items-center space-x-1.5 bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 text-amber-400 text-xs font-bold px-3 py-1.5 rounded-xl transition">
-            <span id="active-radical-label">土 · Thổ</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-          </button>
-        </div>
-
-        <!-- Radical Picker Panel (collapsible) -->
-        <div id="radical-picker" class="hidden bg-slate-800 border border-slate-700/60 rounded-2xl overflow-hidden">
-          <div class="px-3 pt-3 pb-1">
-            <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-2">Select a Root Radical (Bộ Thủ)</p>
-            <div class="grid grid-cols-6 gap-1.5" id="radical-grid"></div>
+          <!-- Chinese/Korean mode toggle -->
+          <div class="flex items-center bg-slate-800 border border-slate-700/60 rounded-xl p-0.5">
+            <button id="gmode-zh" onclick="switchGraphMode('chinese')"
+              class="text-[11px] font-bold px-2.5 py-1.5 rounded-[10px] transition bg-amber-500/20 text-amber-400">
+              中文
+            </button>
+            <button id="gmode-kr" onclick="switchGraphMode('korean')"
+              class="text-[11px] font-bold px-2.5 py-1.5 rounded-[10px] transition text-slate-500">
+              한국어
+            </button>
           </div>
-          <div class="px-3 py-2 border-t border-slate-700/50 text-[10px] text-slate-500 text-center">214 radicals in full index · showing common set</div>
         </div>
+      </div>
 
-        <!-- Filter Toggle -->
-        <div class="flex items-center space-x-1.5 bg-slate-800/80 border border-slate-700/60 rounded-2xl p-1">
-          <button onclick="setGraphFilter('all')" id="filter-all"
-                  class="graph-filter flex-1 text-[11px] font-bold px-3 py-1.5 rounded-xl transition bg-slate-700 text-slate-100">
-            All words
-          </button>
-          <button onclick="setGraphFilter('high')" id="filter-high"
-                  class="graph-filter flex-1 text-[11px] font-bold px-3 py-1.5 rounded-xl transition text-slate-400">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 mr-1 mb-px"></span>Strong cognates
-          </button>
-          <button onclick="setGraphFilter('learned')" id="filter-learned"
-                  class="graph-filter flex-1 text-[11px] font-bold px-3 py-1.5 rounded-xl transition text-slate-400">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-violet-400 mr-1 mb-px"></span>My words
-          </button>
-        </div>
+      <!-- ── CHINESE MODE CONTENT ── -->
+      <div id="graph-chinese-content" class="flex-1 flex flex-col overflow-hidden min-h-0">
+        <div class="px-4 pb-2 space-y-3 shrink-0">
+          <!-- Radical Switcher -->
+          <div class="flex items-center justify-between">
+            <button onclick="toggleRadicalPicker()" id="radical-picker-btn"
+                    class="flex items-center space-x-1.5 bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 text-amber-400 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+              <span id="active-radical-label">土 · Thổ</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <button onclick="openAddWordModal()"
+                    class="flex items-center space-x-1 bg-violet-500/20 border border-violet-500/40 hover:bg-violet-500/30 text-violet-400 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+              <span>Add word</span>
+            </button>
+          </div>
 
-        <!-- Tier Legend + Add Word button -->
-        <div class="flex items-center justify-between">
+          <!-- Radical Picker Panel (collapsible) -->
+          <div id="radical-picker" class="hidden bg-slate-800 border border-slate-700/60 rounded-2xl overflow-hidden">
+            <div class="px-3 pt-3 pb-1">
+              <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-2">Select a Root Radical (Bộ Thủ)</p>
+              <div class="grid grid-cols-6 gap-1.5" id="radical-grid"></div>
+            </div>
+            <div class="px-3 py-2 border-t border-slate-700/50 text-[10px] text-slate-500 text-center">214 radicals in full index · showing common set</div>
+          </div>
+
+          <!-- Filter Toggle -->
+          <div class="flex items-center space-x-1.5 bg-slate-800/80 border border-slate-700/60 rounded-2xl p-1">
+            <button onclick="setGraphFilter('all')" id="filter-all"
+                    class="graph-filter flex-1 text-[11px] font-bold px-3 py-1.5 rounded-xl transition bg-slate-700 text-slate-100">All words</button>
+            <button onclick="setGraphFilter('high')" id="filter-high"
+                    class="graph-filter flex-1 text-[11px] font-bold px-3 py-1.5 rounded-xl transition text-slate-400">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 mr-1 mb-px"></span>Strong cognates
+            </button>
+            <button onclick="setGraphFilter('learned')" id="filter-learned"
+                    class="graph-filter flex-1 text-[11px] font-bold px-3 py-1.5 rounded-xl transition text-slate-400">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-violet-400 mr-1 mb-px"></span>My words
+            </button>
+          </div>
+
+          <!-- Tier Legend -->
           <div class="flex items-center space-x-3 text-[10px]">
             <div class="flex items-center space-x-1"><div class="w-3 h-3 rounded-md bg-amber-500"></div><span class="text-slate-400 font-medium">Root</span></div>
             <div class="flex items-center space-x-1"><div class="w-3 h-3 rounded-md bg-emerald-500"></div><span class="text-slate-400 font-medium">Character</span></div>
             <div class="flex items-center space-x-1"><div class="w-3 h-3 rounded-md bg-sky-700 border border-sky-400/50"></div><span class="text-slate-400 font-medium">Compound</span></div>
             <div class="flex items-center space-x-1"><div class="w-3 h-3 rounded-md border-2 border-dashed border-violet-400 bg-violet-500/10"></div><span class="text-slate-400 font-medium">Learned</span></div>
           </div>
-          <button onclick="openAddWordModal()"
-                  class="flex items-center space-x-1 bg-violet-500/20 border border-violet-500/40 hover:bg-violet-500/30 text-violet-400 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-            <span>Add word</span>
+        </div>
+
+        <!-- SVG Graph Canvas -->
+        <div class="flex-1 relative overflow-hidden mx-4 mb-2 bg-slate-950/70 border border-slate-800 rounded-3xl min-h-[220px]">
+          <svg id="graph-svg" class="absolute inset-0 w-full h-full graph-canvas" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#334155"/>
+              </marker>
+            </defs>
+            <g id="graph-edges"></g>
+            <g id="graph-nodes"></g>
+          </svg>
+        </div>
+
+        <!-- Graph Inspector Bar -->
+        <div id="graph-inspector" class="mx-4 mb-2 bg-slate-800 border border-slate-700/60 rounded-2xl p-3 flex items-center justify-between shrink-0">
+          <div class="flex items-center space-x-3 min-w-0">
+            <span class="text-3xl font-black text-amber-400 compact-char leading-none" id="insp-symbol">土</span>
+            <div class="min-w-0">
+              <div class="flex items-center space-x-2 flex-wrap gap-y-0.5">
+                <span class="text-xs font-bold text-slate-100" id="insp-pinyin">tǔ</span>
+                <span class="text-sm font-black text-amber-400 tracking-wide" id="insp-hanviet">THỔ</span>
+                <span class="text-[9px] bg-amber-500/20 text-amber-400 font-bold px-1.5 py-0.5 rounded-md" id="insp-type">Root</span>
+              </div>
+              <p class="text-[11px] text-slate-400 truncate mt-0.5" id="insp-def">Earth, soil, ground</p>
+            </div>
+          </div>
+          <button onclick="inspectFull()" class="shrink-0 text-[11px] bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-2 rounded-xl transition ml-2">
+            Full Card
           </button>
         </div>
       </div>
 
-      <!-- SVG Graph Canvas -->
-      <div class="flex-1 relative overflow-hidden mx-4 mb-2 bg-slate-950/70 border border-slate-800 rounded-3xl min-h-[260px]">
-        <svg id="graph-svg" class="absolute inset-0 w-full h-full graph-canvas" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
-              <path d="M0,0 L0,6 L6,3 z" fill="#334155"/>
-            </marker>
-          </defs>
-          <g id="graph-edges"></g>
-          <g id="graph-nodes"></g>
-        </svg>
+      <!-- ── KOREAN MODE CONTENT ── -->
+      <div id="graph-korean-content" class="hidden flex-1 overflow-y-auto pb-2 min-h-0">
+        <div class="px-4 space-y-3">
+
+          <!-- Dual-Language Focus Lens -->
+          <div class="bg-slate-800/70 rounded-2xl p-3 border border-slate-700/50 space-y-2">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span class="text-red-400">中文 Chinese</span>
+              <span class="text-slate-500 uppercase tracking-wider">Focus Lens</span>
+              <span class="text-indigo-400">한국어 Korean</span>
+            </div>
+            <div class="relative h-5 flex items-center">
+              <div class="absolute inset-x-0 h-1.5 rounded-full bg-gradient-to-r from-red-500/60 via-amber-500/60 to-indigo-500/60"></div>
+              <input id="focus-lens-slider" type="range" min="0" max="100" value="50"
+                oninput="updateFocusLens(this.value)"
+                class="w-full appearance-none bg-transparent relative z-10 cursor-pointer"
+                style="accent-color:#f59e0b">
+            </div>
+            <p id="focus-lens-desc" class="text-[10px] text-slate-500 text-center">Balanced — both branches equally visible</p>
+          </div>
+
+          <!-- Layer Filter Toggles -->
+          <div class="flex items-center space-x-1.5 overflow-x-auto pb-1" id="kr-layer-filters">
+            <button onclick="toggleKrLayer('roots')" data-layer="roots"
+              class="kr-layer-btn shrink-0 text-[10px] font-bold px-2.5 py-1.5 rounded-xl border transition bg-amber-500/20 text-amber-400 border-amber-500/30">✓ Hanzi/Hanja Roots</button>
+            <button onclick="toggleKrLayer('cognates')" data-layer="cognates"
+              class="kr-layer-btn shrink-0 text-[10px] font-bold px-2.5 py-1.5 rounded-xl border transition bg-indigo-500/20 text-indigo-400 border-indigo-500/30">✓ Direct Cognates</button>
+            <button onclick="toggleKrLayer('grammar')" data-layer="grammar"
+              class="kr-layer-btn shrink-0 text-[10px] font-bold px-2.5 py-1.5 rounded-xl border transition bg-slate-700/50 text-slate-400 border-slate-700">Agglutinative Trees</button>
+            <button onclick="toggleKrLayer('romaja')" data-layer="romaja"
+              class="kr-layer-btn shrink-0 text-[10px] font-bold px-2.5 py-1.5 rounded-xl border transition bg-slate-700/50 text-slate-400 border-slate-700">Pronunciation Labels</button>
+          </div>
+
+          <!-- Pivot Node Grid -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Shared CJK Pivot Roots</h3>
+              <span class="text-[10px] text-slate-600">Tap to explore</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2" id="pivot-grid"></div>
+          </div>
+
+          <!-- Agglutinative Grammar Tree -->
+          <div class="bg-slate-800/60 rounded-3xl border border-slate-700/40 overflow-hidden" id="grammar-section">
+            <div class="px-4 pt-3 pb-2 flex items-center justify-between border-b border-slate-700/40">
+              <div>
+                <h3 class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Agglutinative Grammar Tree</h3>
+                <p class="text-[10px] text-slate-500 mt-0.5">Korean verb conjugation pathways</p>
+              </div>
+              <div class="text-2xl font-black text-indigo-400 compact-char" id="grammar-stem-display">가-</div>
+            </div>
+            <!-- Formality Slider -->
+            <div class="px-4 py-2.5 border-b border-slate-700/30 space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-indigo-400">반말 Casual</span>
+                <span id="formality-label" class="text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-lg">존댓말 Polite</span>
+                <span class="text-red-400">격식체 Formal</span>
+              </div>
+              <div class="relative h-5 flex items-center">
+                <div class="absolute inset-x-0 h-1.5 rounded-full bg-gradient-to-r from-indigo-500/70 via-amber-500/70 to-red-500/70"></div>
+                <input id="formality-slider" type="range" min="0" max="2" step="1" value="1"
+                  oninput="updateFormalityTree(this.value)"
+                  class="w-full appearance-none bg-transparent relative z-10 cursor-pointer"
+                  style="accent-color:#f59e0b">
+              </div>
+            </div>
+            <!-- Stem selector pills -->
+            <div class="flex space-x-2 px-4 py-2.5 overflow-x-auto border-b border-slate-700/30">
+              <button onclick="selectStem('가')"  data-stem="가"  class="stem-btn shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-xl border transition bg-indigo-500/20 text-indigo-400 border-indigo-500/30">가- (go)</button>
+              <button onclick="selectStem('먹')"  data-stem="먹"  class="stem-btn shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-xl border transition bg-slate-700/50 text-slate-400 border-slate-700">먹- (eat)</button>
+              <button onclick="selectStem('하')"  data-stem="하"  class="stem-btn shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-xl border transition bg-slate-700/50 text-slate-400 border-slate-700">하- (do)</button>
+              <button onclick="selectStem('배우')" data-stem="배우" class="stem-btn shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-xl border transition bg-slate-700/50 text-slate-400 border-slate-700">배우- (learn)</button>
+            </div>
+            <!-- SVG Conjugation Tree -->
+            <div class="relative bg-slate-950/50 mx-3 my-2.5 rounded-2xl overflow-hidden" style="height:200px">
+              <svg id="conj-svg" class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+            <!-- Result forms -->
+            <div id="conj-results" class="px-3 pb-3 grid grid-cols-3 gap-2"></div>
+          </div>
+
+        </div>
       </div>
 
-      <!-- Graph Inspector Bar -->
-      <div id="graph-inspector" class="mx-4 mb-2 bg-slate-800 border border-slate-700/60 rounded-2xl p-3 flex items-center justify-between shrink-0">
-        <div class="flex items-center space-x-3 min-w-0">
-          <span class="text-3xl font-black text-amber-400 compact-char leading-none" id="insp-symbol">土</span>
-          <div class="min-w-0">
-            <div class="flex items-center space-x-2 flex-wrap gap-y-0.5">
-              <span class="text-xs font-bold text-slate-100" id="insp-pinyin">tǔ</span>
-              <span class="text-sm font-black text-amber-400 tracking-wide" id="insp-hanviet">THỔ</span>
-              <span class="text-[9px] bg-amber-500/20 text-amber-400 font-bold px-1.5 py-0.5 rounded-md" id="insp-type">Root</span>
-            </div>
-            <p class="text-[11px] text-slate-400 truncate mt-0.5" id="insp-def">Earth, soil, ground</p>
-          </div>
-        </div>
-        <button onclick="inspectFull()" class="shrink-0 text-[11px] bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-2 rounded-xl transition ml-2">
-          Full Card
-        </button>
-      </div>
     </div>
 
     <!-- ══════════════════════════════════════
@@ -303,10 +420,7 @@
             <p class="text-[11px] text-slate-500">Interlinear Hán-Việt annotation</p>
           </div>
           <div class="flex items-center space-x-1.5">
-            <button onclick="setReaderMode('hanviet')" id="mode-hanviet"
-                    class="text-[10px] px-2.5 py-1 rounded-xl font-bold transition bg-amber-500/20 text-amber-400 border border-amber-500/30">HV</button>
-            <button onclick="setReaderMode('pinyin')" id="mode-pinyin"
-                    class="text-[10px] px-2.5 py-1 rounded-xl font-bold transition bg-slate-700/50 text-slate-400 border border-slate-700">PY</button>
+            <div id="reader-mode-strip" class="flex items-center space-x-1.5"></div>
             <button onclick="toggleHistoryPanel()" id="history-btn"
                     class="text-[10px] px-2.5 py-1 rounded-xl font-bold transition bg-slate-700/50 text-slate-400 border border-slate-700 flex items-center space-x-1">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -414,6 +528,33 @@
           <div class="grid grid-cols-3 gap-2" id="hsk-deck-grid"></div>
         </div>
 
+        <!-- TOPIK Levels -->
+        <div id="topik-section" class="space-y-2 border border-slate-700/40 rounded-2xl p-3 transition-colors">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1.5">
+              <span>TOPIK Levels</span>
+              <span class="text-[9px] bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 px-1.5 py-0.5 rounded-full font-bold">한국어</span>
+            </h3>
+            <span class="text-[10px] text-slate-600">Korea Institute exam standard</span>
+          </div>
+          <!-- TOPIK I -->
+          <div>
+            <div class="flex items-center space-x-2 px-1 mb-1.5">
+              <div class="w-1 h-4 bg-emerald-500/60 rounded-full"></div>
+              <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">TOPIK I · Beginner</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2" id="topik-band-1"></div>
+          </div>
+          <!-- TOPIK II -->
+          <div>
+            <div class="flex items-center space-x-2 px-1 mb-1.5 mt-1">
+              <div class="w-1 h-4 bg-violet-500/60 rounded-full"></div>
+              <span class="text-[10px] font-bold text-violet-400 uppercase tracking-wider">TOPIK II · Intermediate–Advanced</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2" id="topik-band-2"></div>
+          </div>
+        </div>
+
         <!-- Topic Collections -->
         <div class="space-y-2">
           <div class="flex items-center justify-between px-1">
@@ -469,9 +610,9 @@
               </div>
             </div>
             <div class="px-4 py-3 flex items-center justify-between">
-              <div><div class="text-sm font-semibold text-slate-200">Sino-Korean Mode</div><div class="text-[11px] text-slate-500">Show Hanja expansions (P2)</div></div>
-              <div class="w-11 h-6 bg-slate-700 rounded-full relative cursor-pointer flex items-center px-1">
-                <span class="text-[9px] font-bold text-slate-500">SOON</span>
+              <div><div class="text-sm font-semibold text-slate-200">Language Focus</div><div class="text-[11px] text-slate-500" id="lang-focus-desc">Chinese — HV/Pinyin primary</div></div>
+              <div id="lang-focus-toggle" class="w-11 h-6 bg-slate-600 rounded-full relative cursor-pointer" onclick="setLangFocus(langFocus === 'korean' ? 'chinese' : 'korean')">
+                <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all"></div>
               </div>
             </div>
             <div class="px-4 py-3 flex items-center justify-between">
@@ -486,6 +627,70 @@
           <div class="text-[10px] text-slate-700">Data: Unihan · CC-CEDICT · Hán-Việt DB · MakeMeHanzi</div>
         </div>
 
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         PIVOT INSPECTOR DRAWER (Korean tab)
+    ══════════════════════════════════════ -->
+    <div id="pivot-drawer" class="absolute inset-x-0 bottom-0 z-40 bg-slate-900 border-t border-indigo-500/30 rounded-t-[28px] shadow-[0_-20px_60px_rgba(99,102,241,0.2)] translate-y-full drawer-slide flex flex-col" style="max-height:88%">
+      <div class="w-12 h-1 bg-slate-600 rounded-full mx-auto mt-3 shrink-0"></div>
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="text-3xl font-black compact-char" id="pd-pivot-char">學</span>
+            <span class="text-3xl font-black text-indigo-400 compact-char" id="pd-pivot-hangul">학</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5" id="pd-meaning">Core Meaning: To Learn / Study</p>
+        </div>
+        <button onclick="closePivotDrawer()" class="p-2 text-slate-500 hover:text-slate-200 rounded-xl hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 min-h-0">
+        <!-- Simplified/Traditional note -->
+        <div id="pd-variant-note" class="hidden mx-4 mt-3 px-3 py-2 bg-slate-800/60 border border-slate-700/40 rounded-xl text-[10px] text-slate-400 flex items-center space-x-2">
+          <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="pd-variant-text"></span>
+        </div>
+
+        <!-- Side-by-side panel -->
+        <div class="grid grid-cols-2 gap-0 mx-4 mt-3 rounded-2xl overflow-hidden border border-slate-700/50">
+          <!-- Chinese branch -->
+          <div class="bg-red-950/20 border-r border-slate-700/50 p-3 space-y-2">
+            <div class="text-[9px] font-black text-red-400 uppercase tracking-widest mb-2">CHINESE BRANCH 中文</div>
+            <div class="text-xs text-slate-300"><span class="text-slate-500 text-[9px]">Character</span><br><span class="text-lg font-black compact-char" id="pd-zh-char">學</span> <span class="text-sky-400 text-xs font-semibold" id="pd-zh-pinyin">xué</span></div>
+            <div class="text-[10px] text-slate-500 uppercase tracking-wider font-bold mt-1">Compounds</div>
+            <div id="pd-zh-compounds" class="space-y-1.5"></div>
+            <div id="pd-zh-note" class="text-[10px] text-slate-500 italic mt-1 leading-relaxed"></div>
+          </div>
+          <!-- Korean branch -->
+          <div class="bg-indigo-950/20 p-3 space-y-2">
+            <div class="text-[9px] font-black text-indigo-400 uppercase tracking-widest mb-2">KOREAN BRANCH 한국어</div>
+            <div class="text-xs text-slate-300"><span class="text-slate-500 text-[9px]">Hanja (Hangul)</span><br><span class="text-lg font-black compact-char" id="pd-kr-hanja">學</span> <span class="text-indigo-400 text-xs font-semibold" id="pd-kr-romaja">(학 · hak)</span></div>
+            <div class="text-[10px] text-slate-500 uppercase tracking-wider font-bold mt-1">Compounds</div>
+            <div id="pd-kr-compounds" class="space-y-1.5"></div>
+            <div id="pd-kr-note" class="text-[10px] text-slate-500 italic mt-1 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Batchim Inspector -->
+        <div id="pd-batchim" class="mx-4 mt-3 mb-2 p-3 bg-slate-800/50 border border-slate-700/40 rounded-2xl space-y-2">
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1.5">
+            <span>받침 Batchim Inspector</span>
+            <span id="batchim-badge" class="text-[9px] px-1.5 py-0.5 rounded-md font-bold"></span>
+          </div>
+          <div class="text-[11px] text-slate-300" id="batchim-particle-note"></div>
+          <div class="flex space-x-2" id="batchim-particles"></div>
+        </div>
+
+        <!-- Syllable decomposer -->
+        <div class="mx-4 mt-2 mb-4 p-3 bg-slate-800/50 border border-slate-700/40 rounded-2xl space-y-2">
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Syllable Decomposer — tap a block</div>
+          <div class="flex space-x-2 flex-wrap gap-y-2" id="pd-syllables"></div>
+          <div id="pd-decomp-detail" class="hidden mt-2 p-2.5 bg-slate-900/60 rounded-xl text-[11px] space-y-1"></div>
+        </div>
       </div>
     </div>
 
@@ -1084,6 +1289,209 @@ function saveUserDecks() {
 
 const BOOKMARKS = ['晨', '城', '明', '学', '心', '地', '水', '人'];
 
+// ─── KOREAN DATA ─────────────────────────────────────────────────────────────
+const KR_CHARACTERS = {
+  '학교': { hangul:'학교', romaja:'hak-gyo', english:'School', topik:1,
+             hanja:'學校', hanziSimp:'学校', pinyin:'xuéxiào',
+             batchim: false,
+             components: [
+               { hangul:'학', hanja:'學', romaja:'hak', meaning:'Learn', type:'semantic' },
+               { hangul:'교', hanja:'校', romaja:'gyo', meaning:'School/Correct', type:'semantic' },
+             ],
+             kr_compounds: [
+               { term:'학생', romaja:'hak-saeng', hanja:'學生', meaning:'Student', topik:1 },
+               { term:'학원', romaja:'hak-won',   hanja:'學院', meaning:'Academy',  topik:3 },
+               { term:'학습', romaja:'hak-seup',  hanja:'學習', meaning:'Learning', topik:2 },
+             ]},
+  '전화': { hangul:'전화', romaja:'jeon-hwa', english:'Telephone, Phone call', topik:1,
+             hanja:'電話', hanziSimp:'电话', pinyin:'diànhuà',
+             batchim: false,
+             components: [
+               { hangul:'전', hanja:'電', romaja:'jeon', meaning:'Electricity/Lightning', type:'semantic' },
+               { hangul:'화', hanja:'話', romaja:'hwa', meaning:'Speech/Talk', type:'semantic' },
+             ],
+             kr_compounds: [
+               { term:'전기', romaja:'jeon-gi',    hanja:'電氣', meaning:'Electricity', topik:2 },
+               { term:'전철', romaja:'jeon-cheol', hanja:'電鐵', meaning:'Subway', topik:2 },
+               { term:'전화기', romaja:'jeon-hwa-gi', hanja:'電話機', meaning:'Phone device', topik:2 },
+             ]},
+  '중심': { hangul:'중심', romaja:'jung-sim', english:'Center, Core', topik:3,
+             hanja:'中心', hanziSimp:'中心', pinyin:'zhōngxīn',
+             batchim: true,
+             components: [
+               { hangul:'중', hanja:'中', romaja:'jung', meaning:'Middle/Center', type:'semantic' },
+               { hangul:'심', hanja:'心', romaja:'sim', meaning:'Heart/Mind', type:'semantic' },
+             ],
+             kr_compounds: [
+               { term:'중요', romaja:'jung-yo',   hanja:'重要', meaning:'Important', topik:2 },
+               { term:'중학교', romaja:'jung-hak-gyo', hanja:'中學校', meaning:'Middle school', topik:1 },
+               { term:'집중', romaja:'jip-jung',  hanja:'集中', meaning:'Concentrate', topik:3 },
+             ]},
+  '한국': { hangul:'한국', romaja:'han-guk', english:'Korea, South Korea', topik:1,
+             hanja:'韓國', hanziSimp:'韩国', pinyin:'hánguó',
+             batchim: true,
+             components: [
+               { hangul:'한', hanja:'韓', romaja:'han', meaning:'Korea/Great', type:'semantic' },
+               { hangul:'국', hanja:'國', romaja:'guk', meaning:'Country/Nation', type:'semantic' },
+             ],
+             kr_compounds: [
+               { term:'한국어', romaja:'han-guk-eo', hanja:'韓國語', meaning:'Korean language', topik:1 },
+               { term:'한국인', romaja:'han-guk-in', hanja:'韓國人', meaning:'Korean person', topik:1 },
+               { term:'한국사', romaja:'han-guk-sa', hanja:'韓國史', meaning:'Korean history', topik:4 },
+             ]},
+  '음악': { hangul:'음악', romaja:'eum-ak', english:'Music', topik:2,
+             hanja:'音樂', hanziSimp:'音乐', pinyin:'yīnyuè',
+             batchim: true,
+             components: [
+               { hangul:'음', hanja:'音', romaja:'eum', meaning:'Sound/Tone', type:'semantic' },
+               { hangul:'악', hanja:'樂', romaja:'ak', meaning:'Music/Joy', type:'semantic' },
+             ],
+             kr_compounds: [
+               { term:'음악가', romaja:'eum-ak-ga', hanja:'音樂家', meaning:'Musician', topik:3 },
+               { term:'음악회', romaja:'eum-ak-hoe', hanja:'音樂會', meaning:'Concert', topik:3 },
+               { term:'국악', romaja:'guk-ak',      hanja:'國樂', meaning:'Traditional Korean music', topik:4 },
+             ]},
+  '시간': { hangul:'시간', romaja:'si-gan', english:'Time, Hour', topik:1,
+             hanja:'時間', hanziSimp:'时间', pinyin:'shíjiān',
+             batchim: false,
+             components: [
+               { hangul:'시', hanja:'時', romaja:'si', meaning:'Time/Hour', type:'semantic' },
+               { hangul:'간', hanja:'間', romaja:'gan', meaning:'Between/Space', type:'semantic' },
+             ],
+             kr_compounds: [
+               { term:'시계', romaja:'si-gye',  hanja:'時計', meaning:'Clock/Watch', topik:1 },
+               { term:'시대', romaja:'si-dae',  hanja:'時代', meaning:'Era/Age', topik:3 },
+               { term:'시작', romaja:'si-jak',  hanja:'始作', meaning:'Beginning/Start', topik:1 },
+             ]},
+  '학생': { hangul:'학생', romaja:'hak-saeng', english:'Student', topik:1,
+             hanja:'學生', hanziSimp:'学生', pinyin:'xuéshēng',
+             batchim: true,
+             components: [
+               { hangul:'학', hanja:'學', romaja:'hak', meaning:'Learn', type:'semantic' },
+               { hangul:'생', hanja:'生', romaja:'saeng', meaning:'Life/Born', type:'semantic' },
+             ],
+             kr_compounds: [
+               { term:'대학생', romaja:'dae-hak-saeng', hanja:'大學生', meaning:'University student', topik:1 },
+               { term:'중학생', romaja:'jung-hak-saeng', hanja:'中學生', meaning:'Middle school student', topik:1 },
+               { term:'유학생', romaja:'yu-hak-saeng', hanja:'留學生', meaning:'International student', topik:3 },
+             ]},
+  '수영': { hangul:'수영', romaja:'su-yeong', english:'Swimming', topik:2,
+             hanja:'水泳', hanziSimp:'游泳', pinyin:'yóuyǒng',
+             batchim: false,
+             components: [
+               { hangul:'수', hanja:'水', romaja:'su', meaning:'Water', type:'semantic' },
+               { hangul:'영', hanja:'泳', romaja:'yeong', meaning:'Swim', type:'semantic' },
+             ],
+             kr_compounds: [
+               { term:'수영장', romaja:'su-yeong-jang', hanja:'水泳場', meaning:'Swimming pool', topik:2 },
+               { term:'수영복', romaja:'su-yeong-bok',  hanja:'水泳服', meaning:'Swimsuit', topik:2 },
+               { term:'수상', romaja:'su-sang',         hanja:'水上', meaning:'On water', topik:4 },
+             ]},
+};
+
+const KR_PIVOT_GRAPHS = {
+  '학': {
+    pivot: { title:'學/학', sub:'xué/hak', meaning:'Learn/Study' },
+    kr: [
+      { title:'학교', sub:'hak-gyo',   meaning:'School',   hanja:'學校', topik:1, batchim:false },
+      { title:'학생', sub:'hak-saeng', meaning:'Student',  hanja:'學生', topik:1, batchim:true  },
+      { title:'학원', sub:'hak-won',   meaning:'Academy',  hanja:'學院', topik:3, batchim:true  },
+    ],
+    zh: [
+      { title:'学习', sub:'xuéxí',    meaning:'To Study' },
+      { title:'学校', sub:'xuéxiào', meaning:'School'   },
+    ]
+  },
+  '전': {
+    pivot: { title:'電/전', sub:'diàn/jeon', meaning:'Electricity' },
+    kr: [
+      { title:'전화', sub:'jeon-hwa',   meaning:'Telephone',  hanja:'電話', topik:1, batchim:false },
+      { title:'전기', sub:'jeon-gi',    meaning:'Electricity', hanja:'電氣', topik:2, batchim:false },
+      { title:'전철', sub:'jeon-cheol', meaning:'Subway',     hanja:'電鐵', topik:2, batchim:true  },
+    ],
+    zh: [
+      { title:'电话', sub:'diànhuà',  meaning:'Telephone' },
+      { title:'电影', sub:'diànyǐng', meaning:'Movie'    },
+    ]
+  },
+  '심': {
+    pivot: { title:'心/심', sub:'xīn/sim', meaning:'Heart/Mind' },
+    kr: [
+      { title:'중심', sub:'jung-sim', meaning:'Center',    hanja:'中心', topik:3, batchim:true },
+      { title:'관심', sub:'gwan-sim', meaning:'Interest',  hanja:'關心', topik:2, batchim:true },
+      { title:'심리', sub:'sim-ni',   meaning:'Psychology', hanja:'心理', topik:4, batchim:false },
+    ],
+    zh: [
+      { title:'心情', sub:'xīnqíng',  meaning:'Mood'   },
+      { title:'中心', sub:'zhōngxīn', meaning:'Center' },
+    ]
+  },
+  '수': {
+    pivot: { title:'水/수', sub:'shuǐ/su', meaning:'Water' },
+    kr: [
+      { title:'수영', sub:'su-yeong', meaning:'Swimming',   hanja:'水泳', topik:2, batchim:false },
+      { title:'생수', sub:'saeng-su', meaning:'Mineral Water', hanja:'生水', topik:2, batchim:false },
+      { title:'수도', sub:'su-do',    meaning:'Waterway',   hanja:'水道', topik:3, batchim:false },
+    ],
+    zh: [
+      { title:'水果', sub:'shuǐguǒ', meaning:'Fruit'   },
+      { title:'海水', sub:'hǎishuǐ', meaning:'Seawater' },
+    ]
+  },
+};
+
+const KR_SNIPPETS = [
+  {
+    title: '《어린 왕자》· Snippet',
+    words: [
+      { text:'사막',   romaja:'sa-mak',    hanja:'沙漠', english:'Desert',             topik:3, isSinoKorean:true  },
+      { text:'에서',   romaja:'e-seo',     hanja:null,   english:'(location particle)', topik:1, isSinoKorean:false },
+      { text:'작은',   romaja:'ja-geun',   hanja:null,   english:'Small/Little',        topik:1, isSinoKorean:false },
+      { text:'왕자',   romaja:'wang-ja',   hanja:'王子', english:'Prince',             topik:3, isSinoKorean:true  },
+      { text:'가',     romaja:'ga',        hanja:null,   english:'(subject particle)', topik:1, isSinoKorean:false },
+      { text:'별',     romaja:'byeol',     hanja:null,   english:'Star',               topik:1, isSinoKorean:false },
+      { text:'에서',   romaja:'e-seo',     hanja:null,   english:'(from)',             topik:1, isSinoKorean:false },
+      { text:'내려왔다', romaja:'nae-ryeo-wat-da', hanja:null, english:'Came down',    topik:2, isSinoKorean:false },
+      { text:'。',     romaja:'',          hanja:null,   english:'',                   topik:0, isSinoKorean:false },
+    ]
+  },
+  {
+    title: 'K-Pop Sample',
+    words: [
+      { text:'오늘',   romaja:'o-neul',    hanja:null,   english:'Today',              topik:1, isSinoKorean:false },
+      { text:'밤',     romaja:'bam',       hanja:null,   english:'Night',              topik:1, isSinoKorean:false },
+      { text:'은',     romaja:'eun',       hanja:null,   english:'(topic particle)',   topik:1, isSinoKorean:false },
+      { text:'음악',   romaja:'eum-ak',    hanja:'音樂', english:'Music',              topik:2, isSinoKorean:true  },
+      { text:'이',     romaja:'i',         hanja:null,   english:'(subject particle)', topik:1, isSinoKorean:false },
+      { text:'흘러',   romaja:'heul-leo',  hanja:null,   english:'Flows',              topik:2, isSinoKorean:false },
+      { text:'。',     romaja:'',          hanja:null,   english:'',                   topik:0, isSinoKorean:false },
+    ]
+  }
+];
+
+const KR_FAKE_ANNOTATIONS = {
+  '학교': { romaja:'hak-gyo',    hanja:'學校', english:'School',         topik:1, isSinoKorean:true  },
+  '전화': { romaja:'jeon-hwa',   hanja:'電話', english:'Phone',          topik:1, isSinoKorean:true  },
+  '시간': { romaja:'si-gan',     hanja:'時間', english:'Time',           topik:1, isSinoKorean:true  },
+  '음악': { romaja:'eum-ak',     hanja:'音樂', english:'Music',          topik:2, isSinoKorean:true  },
+  '한국': { romaja:'han-guk',    hanja:'韓國', english:'Korea',          topik:1, isSinoKorean:true  },
+  '학생': { romaja:'hak-saeng',  hanja:'學生', english:'Student',        topik:1, isSinoKorean:true  },
+  '수영': { romaja:'su-yeong',   hanja:'水泳', english:'Swimming',       topik:2, isSinoKorean:true  },
+  '중심': { romaja:'jung-sim',   hanja:'中心', english:'Center',         topik:3, isSinoKorean:true  },
+  '중요': { romaja:'jung-yo',    hanja:'重要', english:'Important',      topik:2, isSinoKorean:true  },
+  '사막': { romaja:'sa-mak',     hanja:'沙漠', english:'Desert',         topik:3, isSinoKorean:true  },
+  '왕자': { romaja:'wang-ja',    hanja:'王子', english:'Prince',         topik:3, isSinoKorean:true  },
+  '국가': { romaja:'guk-ga',     hanja:'國家', english:'Nation',         topik:3, isSinoKorean:true  },
+  '인구': { romaja:'in-gu',      hanja:'人口', english:'Population',     topik:4, isSinoKorean:true  },
+  '전기': { romaja:'jeon-gi',    hanja:'電氣', english:'Electricity',    topik:2, isSinoKorean:true  },
+  '관심': { romaja:'gwan-sim',   hanja:'關心', english:'Interest',       topik:2, isSinoKorean:true  },
+  '심리': { romaja:'sim-ni',     hanja:'心理', english:'Psychology',     topik:4, isSinoKorean:true  },
+  '수도': { romaja:'su-do',      hanja:'水道', english:'Capital/Tap',    topik:3, isSinoKorean:true  },
+  '대학': { romaja:'dae-hak',    hanja:'大學', english:'University',     topik:1, isSinoKorean:true  },
+  '오늘': { romaja:'o-neul',     hanja:null,   english:'Today',          topik:1, isSinoKorean:false },
+  '사랑': { romaja:'sa-rang',    hanja:null,   english:'Love',           topik:1, isSinoKorean:false },
+};
+
 // ─── STATE ──────────────────────────────────────────────────────────────────
 let currentChar = '晨';
 let activeGraph = '土';
@@ -1183,12 +1591,21 @@ document.addEventListener('DOMContentLoaded', () => {
   loadUserGraph();
   loadUserDecks();
   loadReadingHistory();
+  loadLangFocus();
   loadCharCard('晨');
   renderRadicalGrid();
   renderGraph('土');
   loadSnippet(0);
+  renderReaderModeButtons();
   renderDecks();
   renderBookmarksGrid();
+  // wire add-word input hint
+  document.getElementById('aw-chinese').addEventListener('input', e => {
+    updateAddWordHint(e.target.value.trim());
+  });
+  // grammar section hidden by default; shown when layer toggled on
+  const gs = document.getElementById('grammar-section');
+  if (gs) gs.style.display = 'none';
 });
 
 // ─── TAB SWITCHING ───────────────────────────────────────────────────────────
@@ -1208,7 +1625,8 @@ function switchTab(tab) {
   nav.classList.remove('text-slate-500');
   nav.classList.add('text-amber-400');
   closeReaderModal();
-  if (tab === 'graph') { setTimeout(() => renderGraph(activeGraph), 50); }
+  if (tab === 'graph') { setTimeout(() => switchGraphMode(graphMode), 50); }
+  if (tab === 'reader') renderReaderModeButtons();
 }
 
 // ─── CHARACTER CARD ──────────────────────────────────────────────────────────
@@ -1789,20 +2207,23 @@ function renderAnnotatedText(words) {
     if (w.text === '。' || w.text === '，' || !w.def) {
       return `<span class="text-slate-500 self-end pb-1">${w.text}</span>`;
     }
-    const annotation = readerMode === 'hanviet' ? w.hanviet : w.pinyin;
+    let annotation = '';
+    let rtClass = '';
+    if (readerMode === 'hanviet')     { annotation = w.hanviet; }
+    else if (readerMode === 'pinyin') { annotation = w.pinyin; }
+    else if (readerMode === 'romaja') { annotation = w.romaja || w.hangul || '—'; rtClass = 'kr'; }
     const isSinoViet = w.hanviet && w.hanviet.length > 1 && w.hanviet !== w.text;
     const borderClass = isSinoViet ? 'border-b-2 border-amber-500/60' : '';
     return `<ruby class="cursor-pointer hover:bg-slate-700/50 rounded-lg px-1 pb-0.5 transition ${borderClass}"
                   onclick="openReaderModal('${w.text}', '${w.hanviet}', '${w.pinyin}', '${w.def}')">
-      ${w.text}<rt>${annotation || ''}</rt>
+      ${w.text}<rt class="${rtClass}">${annotation || ''}</rt>
     </ruby>`;
   }).join(' ');
 }
 
 function setReaderMode(mode) {
   readerMode = mode;
-  document.getElementById('mode-hanviet').className = `text-[10px] px-2.5 py-1 rounded-xl font-bold transition ${mode === 'hanviet' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-slate-700/50 text-slate-400 border border-slate-700'}`;
-  document.getElementById('mode-pinyin').className  = `text-[10px] px-2.5 py-1 rounded-xl font-bold transition ${mode === 'pinyin'  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-slate-700/50 text-slate-400 border border-slate-700'}`;
+  renderReaderModeButtons();
   if (SNIPPETS[currentSnippet]) renderAnnotatedText(SNIPPETS[currentSnippet].words);
 }
 
@@ -2089,6 +2510,28 @@ function renderDecks() {
       <div class="text-[9px] text-slate-500 font-medium">${d.desc}</div>
     </div>`).join('');
 
+  // ── TOPIK grids ───────────────────────────────────────────────────────────
+  const band1 = document.getElementById('topik-band-1');
+  const band2 = document.getElementById('topik-band-2');
+  if (band1) band1.innerHTML = TOPIK_DECKS.filter(d => d.band === 'I').map(d => `
+    <div class="flex flex-col p-3 ${d.bg} border ${d.border} rounded-2xl cursor-pointer hover:opacity-90 active:scale-95 transition space-y-0.5">
+      <div class="flex items-center justify-between">
+        <div class="text-[10px] font-black ${d.text} uppercase tracking-widest">TOPIK ${d.level}</div>
+        <div class="text-[8px] text-slate-600">${d.range}</div>
+      </div>
+      <div class="text-lg font-black text-slate-100">${d.count.toLocaleString()}</div>
+      <div class="text-[9px] text-slate-500 font-medium">${d.desc}</div>
+    </div>`).join('');
+  if (band2) band2.innerHTML = TOPIK_DECKS.filter(d => d.band === 'II').map(d => `
+    <div class="flex flex-col p-3 ${d.bg} border ${d.border} rounded-2xl cursor-pointer hover:opacity-90 active:scale-95 transition space-y-0.5">
+      <div class="flex items-center justify-between">
+        <div class="text-[10px] font-black ${d.text} uppercase tracking-widest">TOPIK ${d.level}</div>
+        <div class="text-[8px] text-slate-600">${d.range}</div>
+      </div>
+      <div class="text-lg font-black text-slate-100">${d.count.toLocaleString()}</div>
+      <div class="text-[9px] text-slate-500 font-medium">${d.desc}</div>
+    </div>`).join('');
+
   // ── Topic list ─────────────────────────────────────────────────────────────
   const colorMap = {
     emerald: { bg: 'bg-emerald-500/12', border: 'border-emerald-500/25', text: 'text-emerald-400', badge: 'bg-emerald-500/20' },
@@ -2225,12 +2668,6 @@ function closeAddWordModal() {
   document.getElementById('add-word-modal').classList.remove('flex');
 }
 
-// As user types the Chinese field, detect which radical bucket it belongs to
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('aw-chinese').addEventListener('input', e => {
-    updateAddWordHint(e.target.value.trim());
-  });
-});
 
 function updateAddWordHint(text) {
   const hint = document.getElementById('aw-radical-hint');
@@ -2262,6 +2699,688 @@ function detectRadical(text) {
     if (radData.chars.find(c => c.symbol === text[0])) return radKey;
   }
   return activeGraph;
+}
+
+// ─── KOREAN PIVOT DATA ───────────────────────────────────────────────────────
+const CJK_PIVOTS = [
+  {
+    hanziSimp: '学', hanziTrad: '學', hangul: '학', romaja: 'hak', meaning: 'To Learn / Study',
+    variantNote: 'Simplified 学 vs Traditional 學 — unified key U+5B78',
+    zh: {
+      pinyin: 'xué',
+      compounds: [
+        { term: '学习', pinyin: 'xuéxí',   meaning: 'To Study' },
+        { term: '学校', pinyin: 'xuéxiào', meaning: 'School' },
+        { term: '大学', pinyin: 'dàxué',   meaning: 'University' },
+      ],
+      note: 'Standalone verb: to learn/study.'
+    },
+    kr: {
+      compounds: [
+        { term: '학생', hanja: '學生', romaja: 'hak-saeng', meaning: 'Student' },
+        { term: '학교', hanja: '學校', romaja: 'hak-gyo',   meaning: 'School' },
+        { term: '학습', hanja: '學習', romaja: 'hak-seup',  meaning: 'Learning' },
+      ],
+      note: 'Used as prefix root 학- in most compounds.',
+      batchimWord: '학교', batchimFinal: 'consonant'
+    }
+  },
+  {
+    hanziSimp: '水', hanziTrad: '水', hangul: '수', romaja: 'su', meaning: 'Water',
+    variantNote: null,
+    zh: {
+      pinyin: 'shuǐ',
+      compounds: [
+        { term: '水果', pinyin: 'shuǐguǒ', meaning: 'Fruit' },
+        { term: '水壶', pinyin: 'shuǐhú',  meaning: 'Kettle / Bottle' },
+        { term: '海水', pinyin: 'hǎishuǐ', meaning: 'Seawater' },
+      ],
+      note: 'Standalone word for water.'
+    },
+    kr: {
+      compounds: [
+        { term: '수영', hanja: '水泳', romaja: 'su-yeong',  meaning: 'Swimming' },
+        { term: '생수', hanja: '生水', romaja: 'saeng-su',  meaning: 'Mineral Water' },
+        { term: '수도', hanja: '水道', romaja: 'su-do',     meaning: 'Waterway / Tap' },
+      ],
+      note: "Used as prefix root; native word for water is '물'.",
+      batchimWord: '수영', batchimFinal: 'vowel'
+    }
+  },
+  {
+    hanziSimp: '心', hanziTrad: '心', hangul: '심', romaja: 'sim', meaning: 'Heart / Mind',
+    variantNote: null,
+    zh: {
+      pinyin: 'xīn',
+      compounds: [
+        { term: '心情', pinyin: 'xīnqíng',  meaning: 'Mood / Feeling' },
+        { term: '中心', pinyin: 'zhōngxīn', meaning: 'Center / Core' },
+        { term: '开心', pinyin: 'kāixīn',   meaning: 'Happy' },
+      ],
+      note: 'Core philosophical concept in East Asian thought.'
+    },
+    kr: {
+      compounds: [
+        { term: '중심', hanja: '中心', romaja: 'jung-sim', meaning: 'Center / Core' },
+        { term: '관심', hanja: '關心', romaja: 'gwan-sim', meaning: 'Interest / Concern' },
+        { term: '심리', hanja: '心理', romaja: 'sim-ni',   meaning: 'Psychology' },
+      ],
+      note: 'Used as suffix -심 for "concern/interest" type compounds.',
+      batchimWord: '관심', batchimFinal: 'consonant'
+    }
+  },
+  {
+    hanziSimp: '电', hanziTrad: '電', hangul: '전', romaja: 'jeon', meaning: 'Electricity / Lightning',
+    variantNote: 'Simplified 电 vs Traditional 電 — unified key U+96FB',
+    zh: {
+      pinyin: 'diàn',
+      compounds: [
+        { term: '电话', pinyin: 'diànhuà',  meaning: 'Telephone' },
+        { term: '电影', pinyin: 'diànyǐng', meaning: 'Movie / Film' },
+        { term: '电视', pinyin: 'diànshì',  meaning: 'Television' },
+      ],
+      note: 'High-frequency modern technology root.'
+    },
+    kr: {
+      compounds: [
+        { term: '전화', hanja: '電話', romaja: 'jeon-hwa', meaning: 'Telephone' },
+        { term: '전기', hanja: '電氣', romaja: 'jeon-gi',  meaning: 'Electricity' },
+        { term: '전철', hanja: '電鐵', romaja: 'jeon-cheol', meaning: 'Subway (electric rail)' },
+      ],
+      note: '전화 is a perfect 1-to-1 cognate with 电话 — same meaning, same root.',
+      batchimWord: '전화', batchimFinal: 'consonant'
+    }
+  },
+  {
+    hanziSimp: '人', hanziTrad: '人', hangul: '인', romaja: 'in', meaning: 'Person / Human',
+    variantNote: null,
+    zh: {
+      pinyin: 'rén',
+      compounds: [
+        { term: '人口', pinyin: 'rénkǒu', meaning: 'Population' },
+        { term: '人生', pinyin: 'rénshēng', meaning: 'Life / Human life' },
+        { term: '个人', pinyin: 'gèrén', meaning: 'Individual' },
+      ],
+      note: 'One of the most common Chinese characters.'
+    },
+    kr: {
+      compounds: [
+        { term: '인구', hanja: '人口', romaja: 'in-gu',    meaning: 'Population' },
+        { term: '인생', hanja: '人生', romaja: 'in-saeng',  meaning: 'Life / Human life' },
+        { term: '외국인', hanja: '外國人', romaja: 'oe-gug-in', meaning: 'Foreigner' },
+      ],
+      note: 'Near-perfect cognate alignment with Chinese 人 compounds.',
+      batchimWord: '인구', batchimFinal: 'vowel'
+    }
+  },
+  {
+    hanziSimp: '国', hanziTrad: '國', hangul: '국', romaja: 'guk', meaning: 'Country / Nation',
+    variantNote: 'Simplified 国 vs Traditional 國 — unified key U+570B',
+    zh: {
+      pinyin: 'guó',
+      compounds: [
+        { term: '国家', pinyin: 'guójiā',   meaning: 'Nation / State' },
+        { term: '中国', pinyin: 'zhōngguó', meaning: 'China' },
+        { term: '外国', pinyin: 'wàiguó',   meaning: 'Foreign country' },
+      ],
+      note: 'Core geopolitical root.'
+    },
+    kr: {
+      compounds: [
+        { term: '국가', hanja: '國家', romaja: 'guk-ga',  meaning: 'Nation / State' },
+        { term: '한국', hanja: '韓國', romaja: 'han-guk', meaning: 'Korea' },
+        { term: '외국', hanja: '外國', romaja: 'oe-guk',  meaning: 'Foreign country' },
+      ],
+      note: '국가 = 国家 — identical meaning, transparent Hanja root.',
+      batchimWord: '한국', batchimFinal: 'consonant'
+    }
+  },
+  {
+    hanziSimp: '语', hanziTrad: '語', hangul: '어', romaja: 'eo', meaning: 'Language / Speech',
+    variantNote: 'Simplified 语 vs Traditional 語 — unified key U+8A9E',
+    zh: {
+      pinyin: 'yǔ',
+      compounds: [
+        { term: '语言', pinyin: 'yǔyán',   meaning: 'Language' },
+        { term: '中文', pinyin: 'zhōngwén', meaning: 'Chinese language' },
+        { term: '词语', pinyin: 'cíyǔ',    meaning: 'Words / Vocabulary' },
+      ],
+      note: 'Used as suffix -语 for language names (英语, 法语).'
+    },
+    kr: {
+      compounds: [
+        { term: '한국어', hanja: '韓國語', romaja: 'han-guk-eo', meaning: 'Korean language' },
+        { term: '영어',  hanja: '英語',   romaja: 'yeong-eo',   meaning: 'English language' },
+        { term: '어휘',  hanja: '語彙',   romaja: 'eo-hwi',     meaning: 'Vocabulary' },
+      ],
+      note: 'Used as suffix -어 for language names (한국어, 영어).',
+      batchimWord: '한국어', batchimFinal: 'vowel'
+    }
+  },
+  {
+    hanziSimp: '山', hanziTrad: '山', hangul: '산', romaja: 'san', meaning: 'Mountain',
+    variantNote: null,
+    zh: {
+      pinyin: 'shān',
+      compounds: [
+        { term: '山水', pinyin: 'shānshuǐ', meaning: 'Landscape' },
+        { term: '火山', pinyin: 'huǒshān',  meaning: 'Volcano' },
+        { term: '山脉', pinyin: 'shānmài',  meaning: 'Mountain range' },
+      ],
+      note: 'Pictographic — three peaks of a mountain.'
+    },
+    kr: {
+      compounds: [
+        { term: '산수', hanja: '山水', romaja: 'san-su',   meaning: 'Landscape / Scenery' },
+        { term: '화산', hanja: '火山', romaja: 'hwa-san',  meaning: 'Volcano' },
+        { term: '등산', hanja: '登山', romaja: 'deung-san', meaning: 'Mountain hiking' },
+      ],
+      note: '산수 = 山水 — perfect cognate pair.',
+      batchimWord: '등산', batchimFinal: 'consonant'
+    }
+  },
+];
+
+// Conjugation data: stem → { casual, polite, formal } × { present, past, future }
+const CONJ_DATA = {
+  '가': {
+    meaning: 'go',
+    casual:  { present: '가',      past: '갔어',    future: '갈 거야' },
+    polite:  { present: '가요',    past: '갔어요',  future: '갈 거예요' },
+    formal:  { present: '갑니다',  past: '갔습니다', future: '갈 것입니다' },
+    suffixes: {
+      casual:  ['가-', '', '어/아'],
+      polite:  ['가-', '', '아요/어요'],
+      formal:  ['가-', '', '(으)ㅂ니다'],
+    }
+  },
+  '먹': {
+    meaning: 'eat',
+    casual:  { present: '먹어',     past: '먹었어',    future: '먹을 거야' },
+    polite:  { present: '먹어요',   past: '먹었어요',  future: '먹을 거예요' },
+    formal:  { present: '먹습니다', past: '먹었습니다', future: '먹을 것입니다' },
+    suffixes: {
+      casual:  ['먹-', '', '어'],
+      polite:  ['먹-', '', '어요'],
+      formal:  ['먹-', '', '습니다'],
+    }
+  },
+  '하': {
+    meaning: 'do',
+    casual:  { present: '해',      past: '했어',    future: '할 거야' },
+    polite:  { present: '해요',    past: '했어요',  future: '할 거예요' },
+    formal:  { present: '합니다',  past: '했습니다', future: '할 것입니다' },
+    suffixes: {
+      casual:  ['하-', '', '여/해'],
+      polite:  ['하-', '', '여요/해요'],
+      formal:  ['하-', '', 'ㅂ니다'],
+    }
+  },
+  '배우': {
+    meaning: 'learn',
+    casual:  { present: '배워',     past: '배웠어',    future: '배울 거야' },
+    polite:  { present: '배워요',   past: '배웠어요',  future: '배울 거예요' },
+    formal:  { present: '배웁니다', past: '배웠습니다', future: '배울 것입니다' },
+    suffixes: {
+      casual:  ['배우-', '', '어'],
+      polite:  ['배우-', '', '어요'],
+      formal:  ['배우-', '', 'ㅂ니다'],
+    }
+  },
+};
+
+// Syllable decomposition map (jamo)
+const JAMO = {
+  '학': { initial: 'ㅎ', vowel: 'ㅏ', final: 'ㄱ', meaning: 'learn' },
+  '교': { initial: 'ㄱ', vowel: 'ㅛ', final: '',   meaning: 'school' },
+  '한': { initial: 'ㅎ', vowel: 'ㅏ', final: 'ㄴ', meaning: 'Korea/great' },
+  '국': { initial: 'ㄱ', vowel: 'ㅜ', final: 'ㄱ', meaning: 'country' },
+  '어': { initial: '',   vowel: 'ㅓ', final: '',   meaning: 'language' },
+  '수': { initial: 'ㅅ', vowel: 'ㅜ', final: '',   meaning: 'water/number' },
+  '영': { initial: '',   vowel: 'ㅕ', final: 'ㅇ', meaning: 'swim/England' },
+  '심': { initial: 'ㅅ', vowel: 'ㅣ', final: 'ㅁ', meaning: 'heart' },
+  '전': { initial: 'ㅈ', vowel: 'ㅓ', final: 'ㄴ', meaning: 'electricity' },
+  '화': { initial: 'ㅎ', vowel: 'ㅘ', final: '',   meaning: 'speech/flower' },
+  '인': { initial: '',   vowel: 'ㅣ', final: 'ㄴ', meaning: 'person' },
+  '구': { initial: 'ㄱ', vowel: 'ㅜ', final: '',   meaning: 'mouth/sphere' },
+  '산': { initial: 'ㅅ', vowel: 'ㅏ', final: 'ㄴ', meaning: 'mountain' },
+  '등': { initial: 'ㄷ', vowel: 'ㅡ', final: 'ㅇ', meaning: 'climb/back' },
+  '관': { initial: 'ㄱ', vowel: 'ㅘ', final: 'ㄴ', meaning: 'relate/watch' },
+};
+
+// ─── KOREAN STATE ────────────────────────────────────────────────────────────
+let activePivot = null;
+let activeStem  = '가';
+let formalityLevel = 1; // 0=casual 1=polite 2=formal
+let krLayers = { roots: true, cognates: true, grammar: false, romaja: false };
+let focusLens = 50;
+let graphMode = 'chinese'; // 'chinese' | 'korean'
+
+// ─── LANGUAGE FOCUS ───────────────────────────────────────────────────────────
+let langFocus = 'chinese'; // 'chinese' | 'korean' — persisted to localStorage
+
+function loadLangFocus() {
+  langFocus = localStorage.getItem('sinosphere_lang_focus') || 'chinese';
+  applyLangFocus();
+}
+
+function setLangFocus(focus) {
+  langFocus = focus;
+  localStorage.setItem('sinosphere_lang_focus', focus);
+  applyLangFocus();
+}
+
+function applyLangFocus() {
+  // Status bar badge
+  const badge = document.getElementById('lang-badge');
+  if (badge) {
+    if (langFocus === 'korean') {
+      badge.textContent = 'KR';
+      badge.className = 'text-[10px] bg-indigo-500/20 text-indigo-400 px-1.5 py-0.5 rounded-md font-mono font-bold tracking-wider';
+    } else {
+      badge.textContent = 'VN-EN';
+      badge.className = 'text-[10px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded-md font-mono font-bold tracking-wider';
+    }
+  }
+  // Settings toggle
+  const st = document.getElementById('lang-focus-toggle');
+  if (st) {
+    const knob = st.querySelector('div');
+    if (langFocus === 'korean') {
+      st.classList.add('bg-indigo-500'); st.classList.remove('bg-slate-600');
+      knob.classList.add('right-0.5'); knob.classList.remove('left-0.5');
+    } else {
+      st.classList.remove('bg-indigo-500'); st.classList.add('bg-slate-600');
+      knob.classList.remove('right-0.5'); knob.classList.add('left-0.5');
+    }
+  }
+  // Graph default mode follows lang focus
+  if (langFocus === 'korean') graphMode = 'korean';
+  // KR chip on dict card — glow when Korean focus
+  const krChip = document.getElementById('card-kr-wrap');
+  if (krChip) {
+    krChip.classList.toggle('border-indigo-500/50', langFocus === 'korean');
+    krChip.classList.toggle('bg-indigo-500/10', langFocus === 'korean');
+  }
+  // Settings desc
+  const ld = document.getElementById('lang-focus-desc');
+  if (ld) ld.textContent = langFocus === 'korean' ? 'Korean — KR/Romaja primary' : 'Chinese — HV/Pinyin primary';
+  // Decks: highlight TOPIK section
+  const topikSection = document.getElementById('topik-section');
+  if (topikSection) {
+    topikSection.classList.toggle('border-indigo-500/40', langFocus === 'korean');
+    topikSection.classList.toggle('border-slate-700/40', langFocus !== 'korean');
+  }
+  // Reader: show/hide KR mode button
+  renderReaderModeButtons();
+}
+
+// ─── GRAPH MODE SWITCH ────────────────────────────────────────────────────────
+function switchGraphMode(mode) {
+  graphMode = mode;
+  const zhBtn = document.getElementById('gmode-zh');
+  const krBtn = document.getElementById('gmode-kr');
+  const zhContent = document.getElementById('graph-chinese-content');
+  const krContent = document.getElementById('graph-korean-content');
+  const title    = document.getElementById('graph-title');
+  const subtitle = document.getElementById('graph-subtitle');
+
+  if (mode === 'chinese') {
+    zhBtn.classList.add('bg-amber-500/20','text-amber-400');
+    zhBtn.classList.remove('text-slate-500');
+    krBtn.classList.remove('bg-indigo-500/20','text-indigo-400');
+    krBtn.classList.add('text-slate-500');
+    zhContent.classList.remove('hidden');
+    krContent.classList.add('hidden');
+    title.textContent    = 'Component Graph';
+    subtitle.textContent = 'Root Component → Characters → Compounds';
+    renderGraph(activeGraph);
+  } else {
+    krBtn.classList.add('bg-indigo-500/20','text-indigo-400');
+    krBtn.classList.remove('text-slate-500');
+    zhBtn.classList.remove('bg-amber-500/20','text-amber-400');
+    zhBtn.classList.add('text-slate-500');
+    krContent.classList.remove('hidden');
+    zhContent.classList.add('hidden');
+    title.textContent    = 'Sino-Korean Pivot';
+    subtitle.textContent = '漢字 ↔ 한자 cognate bridge · 99.9% hangul coverage';
+    renderPivotGrid();
+    if (krLayers.grammar) renderConjTree();
+  }
+}
+
+// ─── READER MODE BUTTONS ─────────────────────────────────────────────────────
+function renderReaderModeButtons() {
+  const strip = document.getElementById('reader-mode-strip');
+  if (!strip) return;
+  const modes = [
+    { key: 'hanviet', label: 'HV',  activeClass: 'bg-amber-500/20 text-amber-400 border-amber-500/30' },
+    { key: 'pinyin',  label: 'PY',  activeClass: 'bg-amber-500/20 text-amber-400 border-amber-500/30' },
+  ];
+  if (langFocus === 'korean') {
+    modes.push({ key: 'romaja', label: 'KR', activeClass: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30' });
+  }
+  strip.innerHTML = modes.map(m => {
+    const isActive = readerMode === m.key;
+    return `<button onclick="setReaderMode('${m.key}')" id="mode-${m.key}"
+      class="text-[10px] px-2.5 py-1 rounded-xl font-bold transition border ${isActive ? m.activeClass : 'bg-slate-700/50 text-slate-400 border-slate-700'}">
+      ${m.label}</button>`;
+  }).join('');
+}
+
+// ─── TOPIK DATA ───────────────────────────────────────────────────────────────
+const TOPIK_DECKS = [
+  { level: 1, band: 'I',  count: 800,  bg: 'bg-emerald-500/15', border: 'border-emerald-500/25', text: 'text-emerald-400', desc: 'Beginner basics',    range: '80–109 pts' },
+  { level: 2, band: 'I',  count: 1500, bg: 'bg-blue-500/15',    border: 'border-blue-500/25',    text: 'text-blue-400',    desc: 'Elementary',         range: '110–139 pts' },
+  { level: 3, band: 'II', count: 3000, bg: 'bg-violet-500/15',  border: 'border-violet-500/25',  text: 'text-violet-400',  desc: 'Intermediate',       range: '120–149 pts' },
+  { level: 4, band: 'II', count: 5000, bg: 'bg-amber-500/15',   border: 'border-amber-500/25',   text: 'text-amber-400',   desc: 'Upper intermediate', range: '150–189 pts' },
+  { level: 5, band: 'II', count: 5000, bg: 'bg-red-500/15',     border: 'border-red-500/25',     text: 'text-red-400',     desc: 'Advanced',           range: '190–229 pts' },
+  { level: 6, band: 'II', count: 5000, bg: 'bg-pink-500/15',    border: 'border-pink-500/25',    text: 'text-pink-400',    desc: 'Mastery',            range: '230 pts+' },
+];
+
+// ─── PIVOT GRID ──────────────────────────────────────────────────────────────
+function renderPivotGrid() {
+  const grid = document.getElementById('pivot-grid');
+  if (!grid) return;
+  const lens = focusLens; // 0=full ZH, 100=full KR
+  grid.innerHTML = CJK_PIVOTS.map((p, i) => {
+    const zhOp  = lens <= 50 ? 1 : Math.max(0.25, 1 - (lens - 50) / 70);
+    const krOp  = lens >= 50 ? 1 : Math.max(0.25, 1 - (50 - lens) / 70);
+    const zhScale = lens <= 50 ? 1 : Math.max(0.7, 1 - (lens - 50) / 150);
+    const krScale = lens >= 50 ? 1 : Math.max(0.7, 1 - (50 - lens) / 150);
+    return `<button onclick="openPivotDrawer(${i})"
+      class="pivot-node bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl p-2.5 flex flex-col items-center space-y-1 hover:border-indigo-500/40 transition active:scale-95">
+      <div class="flex items-center space-x-1">
+        <span class="compact-char text-xl font-black text-red-300" style="opacity:${zhOp};transform:scale(${zhScale});display:inline-block;transition:all 0.2s">${p.hanziSimp}</span>
+        <span class="text-slate-600 text-xs">/</span>
+        <span class="compact-char text-xl font-black text-indigo-300" style="opacity:${krOp};transform:scale(${krScale});display:inline-block;transition:all 0.2s">${p.hangul}</span>
+      </div>
+      <span class="text-[9px] text-amber-400 font-bold">${p.romaja}</span>
+      <span class="text-[8px] text-slate-500 leading-tight text-center">${p.meaning.split('/')[0]}</span>
+    </button>`;
+  }).join('');
+}
+
+function openPivotDrawer(idx) {
+  activePivot = idx;
+  const p = CJK_PIVOTS[idx];
+  document.getElementById('pd-pivot-char').textContent   = p.hanziTrad;
+  document.getElementById('pd-pivot-hangul').textContent = p.hangul;
+  document.getElementById('pd-meaning').textContent      = 'Core Meaning: ' + p.meaning;
+  document.getElementById('pd-zh-char').textContent      = p.hanziTrad;
+  document.getElementById('pd-zh-pinyin').textContent    = p.zh.pinyin;
+  document.getElementById('pd-zh-note').textContent      = p.zh.note;
+  document.getElementById('pd-kr-hanja').textContent     = p.hanziTrad;
+  document.getElementById('pd-kr-romaja').textContent    = `(${p.hangul} · ${p.romaja})`;
+  document.getElementById('pd-kr-note').textContent      = p.kr.note;
+
+  // Variant note
+  const vn = document.getElementById('pd-variant-note');
+  const vt = document.getElementById('pd-variant-text');
+  if (p.variantNote) {
+    vt.textContent = p.variantNote;
+    vn.classList.remove('hidden');
+    vn.classList.add('flex');
+  } else {
+    vn.classList.add('hidden');
+    vn.classList.remove('flex');
+  }
+
+  // ZH compounds
+  document.getElementById('pd-zh-compounds').innerHTML = p.zh.compounds.map(c =>
+    `<div class="flex items-center justify-between">
+      <span class="compact-char text-sm font-bold text-slate-100">${c.term}</span>
+      <div class="text-right">
+        <div class="text-[9px] text-sky-400">${c.pinyin}</div>
+        <div class="text-[9px] text-slate-500">${c.meaning}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  // KR compounds
+  document.getElementById('pd-kr-compounds').innerHTML = p.kr.compounds.map(c =>
+    `<div class="flex items-center justify-between">
+      <div>
+        <span class="compact-char text-sm font-bold text-slate-100">${c.term}</span>
+        ${krLayers.romaja ? `<span class="text-[9px] text-indigo-400 ml-1">${c.romaja}</span>` : ''}
+      </div>
+      <div class="text-right">
+        <div class="text-[9px] text-slate-500">${c.meaning}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  // Batchim inspector
+  const isCons = p.kr.batchimFinal === 'consonant';
+  const badge = document.getElementById('batchim-badge');
+  badge.textContent   = isCons ? '받침 있음' : '받침 없음';
+  badge.className     = `text-[9px] px-1.5 py-0.5 rounded-md font-bold ${isCons ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}`;
+  document.getElementById('batchim-particle-note').textContent =
+    `"${p.kr.batchimWord}" ends in a ${isCons ? 'consonant (받침)' : 'vowel'} → use these particles:`;
+  document.getElementById('batchim-particles').innerHTML = [
+    { sub: isCons ? '은' : '는', label: 'Topic' },
+    { sub: isCons ? '이' : '가', label: 'Subject' },
+    { sub: isCons ? '을' : '를', label: 'Object' },
+  ].map(pt =>
+    `<div class="flex items-center space-x-1 bg-slate-900/60 border ${isCons ? 'border-amber-500/30' : 'border-emerald-500/30'} rounded-xl px-2.5 py-1.5">
+      <span class="compact-char text-lg font-black ${isCons ? 'text-amber-400' : 'text-emerald-400'}">${pt.sub}</span>
+      <span class="text-[9px] text-slate-500">${pt.label}</span>
+    </div>`
+  ).join('');
+
+  // Syllable decomposer — first compound of KR branch
+  const word = p.kr.batchimWord;
+  renderSyllableDecomposer(word);
+
+  const drawer = document.getElementById('pivot-drawer');
+  drawer.style.transform = 'translateY(0)';
+}
+
+function closePivotDrawer() {
+  document.getElementById('pivot-drawer').style.transform = 'translateY(100%)';
+  document.getElementById('pd-decomp-detail').classList.add('hidden');
+}
+
+function renderSyllableDecomposer(word) {
+  const container = document.getElementById('pd-syllables');
+  container.innerHTML = [...word].map((ch, i) =>
+    `<button onclick="decomposeSyllable('${ch}', ${i})"
+      class="syllable-block compact-char text-2xl font-black text-slate-100 w-12 h-12 bg-slate-900/70 border border-slate-700/50 rounded-xl flex items-center justify-center hover:border-indigo-500/50 hover:bg-indigo-500/10 transition">
+      ${ch}
+    </button>`
+  ).join('');
+}
+
+function decomposeSyllable(ch, idx) {
+  const detail = document.getElementById('pd-decomp-detail');
+  const jamo = JAMO[ch];
+  if (!jamo) {
+    detail.innerHTML = `<p class="text-slate-500 italic">Decomposition not available for '${ch}' in demo.</p>`;
+    detail.classList.remove('hidden');
+    return;
+  }
+  const parts = [
+    jamo.initial ? { label: 'Initial (초성)', jamo: jamo.initial, color: 'text-red-400' } : null,
+    { label: 'Vowel (중성)', jamo: jamo.vowel, color: 'text-emerald-400' },
+    jamo.final   ? { label: 'Final 받침 (종성)', jamo: jamo.final, color: 'text-indigo-400' } : null,
+  ].filter(Boolean);
+
+  detail.innerHTML = `
+    <div class="flex items-center space-x-1 mb-2">
+      <span class="compact-char text-2xl font-black text-white">${ch}</span>
+      <span class="text-slate-500 mx-1">→</span>
+      ${parts.map(p => `<span class="compact-char text-xl font-black ${p.color}">${p.jamo}</span>`).join(' + ')}
+    </div>
+    ${parts.map(p => `<div class="flex items-center space-x-2">
+      <span class="compact-char text-base font-black ${p.color} w-5">${p.jamo}</span>
+      <span class="text-[10px] text-slate-400">${p.label}</span>
+    </div>`).join('')}
+    <div class="text-[10px] text-amber-400/80 mt-1">Meaning hint: "${jamo.meaning}"</div>`;
+  detail.classList.remove('hidden');
+}
+
+// ─── FOCUS LENS ──────────────────────────────────────────────────────────────
+function updateFocusLens(val) {
+  focusLens = parseInt(val);
+  const desc = document.getElementById('focus-lens-desc');
+  if (focusLens <= 20)      desc.textContent = 'Chinese focus — Korean branches dimmed';
+  else if (focusLens <= 40) desc.textContent = 'Chinese-leaning — Korean at 25% opacity';
+  else if (focusLens <= 60) desc.textContent = 'Balanced — both branches equally visible';
+  else if (focusLens <= 80) desc.textContent = 'Korean-leaning — Chinese at 25% opacity';
+  else                      desc.textContent = 'Korean focus — Chinese branches dimmed';
+  renderPivotGrid();
+}
+
+// ─── LAYER FILTERS ───────────────────────────────────────────────────────────
+function toggleKrLayer(layer) {
+  krLayers[layer] = !krLayers[layer];
+  const btn = document.querySelector(`[data-layer="${layer}"]`);
+  if (krLayers[layer]) {
+    btn.classList.add('bg-indigo-500/20', 'text-indigo-400', 'border-indigo-500/30');
+    btn.classList.remove('bg-slate-700/50', 'text-slate-400', 'border-slate-700');
+    btn.textContent = btn.textContent.replace(/^[✓ ]?/, '✓ ');
+  } else {
+    btn.classList.remove('bg-indigo-500/20', 'text-indigo-400', 'border-indigo-500/30');
+    btn.classList.add('bg-slate-700/50', 'text-slate-400', 'border-slate-700');
+    btn.textContent = btn.textContent.replace(/^✓ /, '');
+  }
+  const grammarSec = document.getElementById('grammar-section');
+  if (grammarSec) grammarSec.style.display = krLayers.grammar ? '' : 'none';
+}
+
+// ─── CONJUGATION TREE ────────────────────────────────────────────────────────
+const FORMALITY_LABELS = ['반말 Casual', '존댓말 Polite', '격식체 Formal'];
+const FORMALITY_KEYS   = ['casual', 'polite', 'formal'];
+const TENSE_LABELS     = ['Present', 'Past', 'Future'];
+const TENSE_KEYS       = ['present', 'past', 'future'];
+const TENSE_COLORS     = ['#6366f1', '#10b981', '#f59e0b'];
+
+function selectStem(stem) {
+  activeStem = stem;
+  document.querySelectorAll('.stem-btn').forEach(b => {
+    const on = b.dataset.stem === stem;
+    b.classList.toggle('bg-indigo-500/20', on);
+    b.classList.toggle('text-indigo-400', on);
+    b.classList.toggle('border-indigo-500/30', on);
+    b.classList.toggle('bg-slate-700/50', !on);
+    b.classList.toggle('text-slate-400', !on);
+    b.classList.toggle('border-slate-700', !on);
+  });
+  document.getElementById('grammar-stem-display').textContent = stem + '-';
+  renderConjTree();
+}
+
+function updateFormalityTree(val) {
+  formalityLevel = parseInt(val);
+  const label = document.getElementById('formality-label');
+  label.textContent = FORMALITY_LABELS[formalityLevel];
+  label.className = `font-bold text-[10px] px-2 py-0.5 rounded-lg ${
+    formalityLevel === 0 ? 'text-indigo-400 bg-indigo-500/10' :
+    formalityLevel === 1 ? 'text-amber-400 bg-amber-500/10' :
+                           'text-red-400 bg-red-500/10'
+  }`;
+  renderConjTree();
+}
+
+function renderConjTree() {
+  const svg = document.getElementById('conj-svg');
+  if (!svg) return;
+  const w = svg.clientWidth || 345;
+  const h = 220;
+  const data = CONJ_DATA[activeStem];
+  if (!data) return;
+
+  const fKey   = FORMALITY_KEYS[formalityLevel];
+  const stemX  = w / 2;
+  const stemY  = 30;
+  const midY   = 100;
+  const endY   = 175;
+
+  // Three tense columns
+  const xs = [w * 0.2, w * 0.5, w * 0.8];
+  const tenses = TENSE_KEYS;
+
+  let html = '';
+
+  // Stem node
+  html += `<g>
+    <rect x="${stemX-30}" y="${stemY-16}" width="60" height="32" rx="10"
+          fill="${formalityLevel===0?'#312e81':formalityLevel===1?'#451a03':'#450a0a'}"
+          stroke="${formalityLevel===0?'#6366f1':formalityLevel===1?'#f59e0b':'#ef4444'}" stroke-width="2"/>
+    <text x="${stemX}" y="${stemY+2}" text-anchor="middle" font-size="15" font-weight="900"
+          fill="white" class="compact-char">${activeStem}-</text>
+    <text x="${stemX}" y="${stemY+16}" text-anchor="middle" font-size="8" fill="#94a3b8">${data.meaning}</text>
+  </g>`;
+
+  // Suffix midpoint nodes + edges from stem
+  tenses.forEach((tKey, i) => {
+    const x   = xs[i];
+    const col = TENSE_COLORS[i];
+    const isActive = true; // all shown, active formality path brightened
+    const suf = data.suffixes[fKey][2];
+    const opacity = 1;
+
+    // Edge stem → mid
+    html += `<line x1="${stemX}" y1="${stemY+16}" x2="${x}" y2="${midY-14}"
+      stroke="${col}" stroke-width="${1.5}" opacity="0.5" stroke-dasharray="4 3"/>`;
+
+    // Mid suffix node
+    html += `<g>
+      <rect x="${x-22}" y="${midY-14}" width="44" height="28" rx="8"
+            fill="#0f172a" stroke="${col}" stroke-width="1.5" opacity="0.85"/>
+      <text x="${x}" y="${midY-1}" text-anchor="middle" font-size="9" font-weight="800"
+            fill="${col}">${suf}</text>
+      <text x="${x}" y="${midY+11}" text-anchor="middle" font-size="7" fill="#64748b">${TENSE_LABELS[i]}</text>
+    </g>`;
+
+    // Edge mid → result
+    html += `<line x1="${x}" y1="${midY+14}" x2="${x}" y2="${endY-16}"
+      stroke="${col}" stroke-width="2" opacity="0.8"/>`;
+
+    // Result node
+    const form = data[fKey][tKey];
+    html += `<g onclick="showConjDetail('${form}','${TENSE_LABELS[i]}','${FORMALITY_LABELS[formalityLevel]}')" class="cursor-pointer">
+      <rect x="${x-32}" y="${endY-16}" width="64" height="32" rx="10"
+            fill="${col}22" stroke="${col}" stroke-width="2"/>
+      <text x="${x}" y="${endY-1}" text-anchor="middle" font-size="13" font-weight="900"
+            fill="white" class="compact-char">${form}</text>
+    </g>`;
+  });
+
+  svg.innerHTML = html;
+
+  // Result cards below
+  renderConjResults(data, fKey);
+}
+
+function renderConjResults(data, fKey) {
+  const el = document.getElementById('conj-results');
+  el.innerHTML = TENSE_KEYS.map((tKey, i) => {
+    const form = data[fKey][tKey];
+    const col  = TENSE_COLORS[i];
+    return `<div class="rounded-xl p-2 text-center" style="background:${col}18;border:1px solid ${col}40">
+      <div class="text-[9px] font-bold text-slate-500 uppercase">${TENSE_LABELS[i]}</div>
+      <div class="compact-char text-lg font-black text-white mt-0.5">${form}</div>
+    </div>`;
+  }).join('');
+}
+
+function showConjDetail(form, tense, formality) {
+  // Brief toast-style flash on inspector
+  const el = document.getElementById('grammar-stem-display');
+  el.textContent = form;
+  setTimeout(() => { el.textContent = activeStem + '-'; }, 1800);
+}
+
+// ─── DICT CARD KR CHIP — tap to open pivot ──────────────────────────────────
+function tapKrChip() {
+  const sym = currentChar;
+  const pivot = CJK_PIVOTS.findIndex(p => p.hanziSimp === sym || p.hanziTrad === sym);
+  switchTab('graph');
+  setTimeout(() => {
+    switchGraphMode('korean');
+    if (pivot >= 0) setTimeout(() => openPivotDrawer(pivot), 100);
+  }, 80);
 }
 
 function submitAddWord() {

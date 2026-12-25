@@ -7,6 +7,7 @@ class AppTheme {
   static const Color coral    = Color(0xFFFF6B6B); // coral — primary brand
   static const Color semantic = Color(0xFF10B981); // emerald-500 — semantic/memorize
   static const Color phonetic = Color(0xFF3B82F6); // blue-500 — phonetic
+  static const Color soundAlike = Color(0xFFEC4899); // pink-500 — graph "Sounds like" ring (≠ phonetic)
   static const Color iconic   = Color(0xFFA855F7); // purple-500 — iconic
   static const Color sky      = Color(0xFF38BDF8); // sky-400 — compounds
   static const Color learned  = Color(0xFF8B5CF6); // violet-500 — user nodes
@@ -126,6 +127,15 @@ class AppTheme {
       hintStyle: const TextStyle(color: textMuted),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
+    // Tablet / desktop sidebar (app_shell _WideShell): same look as the bottom bar.
+    navigationRailTheme: NavigationRailThemeData(
+      indicatorColor: coral.withAlpha(40),
+      indicatorShape: const StadiumBorder(),
+      selectedIconTheme: const IconThemeData(color: coral),
+      unselectedIconTheme: IconThemeData(color: textMuted),
+      selectedLabelTextStyle: GoogleFonts.nunito(color: coral, fontSize: 11, fontWeight: FontWeight.w700),
+      unselectedLabelTextStyle: GoogleFonts.nunito(color: textMuted, fontSize: 11),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: surface,
       height: 68,
@@ -212,6 +222,15 @@ class AppTheme {
       ),
       hintStyle: const TextStyle(color: lightTextMuted),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    ),
+    // Tablet / desktop sidebar (app_shell _WideShell): same look as the bottom bar.
+    navigationRailTheme: NavigationRailThemeData(
+      indicatorColor: coral.withAlpha(35),
+      indicatorShape: const StadiumBorder(),
+      selectedIconTheme: const IconThemeData(color: coral),
+      unselectedIconTheme: IconThemeData(color: lightTextMuted),
+      selectedLabelTextStyle: GoogleFonts.nunito(color: coral, fontSize: 11, fontWeight: FontWeight.w700),
+      unselectedLabelTextStyle: GoogleFonts.nunito(color: lightTextMuted, fontSize: 11),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: lightSurface,

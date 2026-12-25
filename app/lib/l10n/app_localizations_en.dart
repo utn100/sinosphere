@@ -1034,6 +1034,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellTabDict => 'Dict';
 
   @override
+  String get collectionsPickDeck => 'Choose a deck to see its words';
+
+  @override
+  String get shellTabExplore => 'Explore';
+
+  @override
   String get shellTabGraph => 'Graph';
 
   @override
@@ -1055,4 +1061,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String tapToPasteStory(String symbol) {
     return 'Tap to paste story for $symbol';
   }
+
+  @override
+  String get soundSheetTitle => 'HÁN-VIỆT SOUND';
+
+  @override
+  String soundSheetCount(int count, String sound) {
+    return '$count characters read $sound';
+  }
+
+  @override
+  String get soundSheetEmpty => 'No characters found with this reading.';
+
+  @override
+  String get soundSheetOtherTones => 'SAME SYLLABLE, OTHER TONES';
+
+  @override
+  String heroHanVietSameSound(String sound) {
+    return 'All characters read $sound';
+  }
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get charOfDayBadge => 'Character of the day';
+
+  @override
+  String get graphSaveImage => 'Save graph as image';
+
+  @override
+  String soundSheetShowRare(int count) {
+    return 'Show $count rare or traditional forms';
+  }
+
+  @override
+  String get speakTooltip => 'Listen';
+
+  @override
+  String speakNoVoice(String lang) {
+    return 'No $lang voice on this device. Install one in your system speech (text-to-speech) settings.';
+  }
+
+  @override
+  String get speakLangChinese => 'Chinese';
+
+  @override
+  String get speakLangKorean => 'Korean';
+
+  @override
+  String get readerReadAloud => 'Read aloud';
+
+  @override
+  String get readerPause => 'Pause';
+
+  @override
+  String get readerResume => 'Resume';
+
+  @override
+  String get readerStop => 'Stop';
+
+  @override
+  String get ttsSpeed => 'Reading speed';
 }
