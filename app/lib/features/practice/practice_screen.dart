@@ -1,6 +1,8 @@
+import '../../core/services/compound_text.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'stroke_painter.dart';
 
 class PracticeScreen extends StatefulWidget {
@@ -8,6 +10,8 @@ class PracticeScreen extends StatefulWidget {
   final String pinyin;
   final String hanViet;
   final String englishDef;
+  /// Compound word id, to show the audited Vietnamese definition in Vietnamese mode.
+  final String? wordId;
 
   const PracticeScreen({
     super.key,
@@ -15,6 +19,7 @@ class PracticeScreen extends StatefulWidget {
     required this.pinyin,
     required this.hanViet,
     required this.englishDef,
+    this.wordId,
   });
 
   @override
@@ -24,7 +29,7 @@ class PracticeScreen extends StatefulWidget {
 class _PracticeScreenState extends State<PracticeScreen> {
   final List<List<Offset>> _strokes = [];
   List<Offset>? _currentStroke;
-  double _strokeWidth = 5.0;
+  double _strokeWidth = 7.0; // 50% of the slider range (2–12)
   int _attempts = 0;
   bool _revealed = false;
 
@@ -40,7 +45,18 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   void _onPanEnd(DragEndDetails _) {
-    setState(() => _currentStroke = null);
+    setState(() {
+      // A tap or a tiny jitter isn't a stroke: drop it so it doesn't leave a dot.
+      final st = _currentStroke;
+      if (st != null) {
+        var len = 0.0;
+        for (var i = 1; i < st.length; i++) {
+          len += (st[i] - st[i - 1]).distance;
+        }
+        if (st.length < 2 || len < 4) _strokes.remove(st);
+      }
+      _currentStroke = null;
+    });
   }
 
   void _clear() => setState(() { _strokes.clear(); _attempts++; });
@@ -50,6 +66,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final strokeColor = isDark ? Colors.white : Colors.black87;
     final guideColor = isDark ? Colors.white : Colors.black;
@@ -65,21 +82,23 @@ class _PracticeScreenState extends State<PracticeScreen> {
         ),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(widget.hanViet,
+              maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: AppTheme.hanviet,
                   fontSize: 16, fontWeight: FontWeight.w800)),
           Text(widget.pinyin,
+              maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 12)),
         ]),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(child: Text(widget.englishDef,
-                style: TextStyle(color: c.textMuted, fontSize: 12),
-                overflow: TextOverflow.ellipsis)),
-          ),
-        ],
       ),
       body: Column(children: [
+        // Meaning — full width under the title so a long definition wraps instead of
+        // squeezing the app-bar title.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+          child: DefText(widget.wordId, widget.englishDef, symbol: widget.symbol,
+              maxLines: 3, overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: c.textSub, fontSize: 14, height: 1.35)),
+        ),
         // Canvas
         Expanded(
           child: LayoutBuilder(builder: (context, constraints) {
@@ -151,7 +170,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: c.border),
                 ),
-                child: Text('Clear',
+                child: Text(t.practiceClear,
                     style: TextStyle(color: c.text,
                         fontWeight: FontWeight.w600, fontSize: 14)),
               ),
@@ -165,7 +184,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   color: AppTheme.hanviet,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(_revealed ? 'Hide' : 'Reveal',
+                child: Text(_revealed ? t.practiceHide : t.practiceReveal,
                     style: const TextStyle(color: Colors.white,
                         fontWeight: FontWeight.w700, fontSize: 14)),
               ),

@@ -7,8 +7,10 @@ import 'models/graph_edge.dart';
 class GraphPainter extends CustomPainter {
   final GraphData graph;
   final String? selectedId;
+  /// Symbols the user has bookmarked/learned — drawn with a glow ring.
+  final Set<String> knownSymbols;
 
-  GraphPainter(this.graph, {this.selectedId});
+  GraphPainter(this.graph, {this.selectedId, this.knownSymbols = const {}});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -29,7 +31,7 @@ class GraphPainter extends CustomPainter {
         ..strokeWidth = edge.type == GraphEdgeType.decomposition ? 1.5 : 1.0
         ..style = PaintingStyle.stroke;
 
-      if (edge.type == GraphEdgeType.sibling) {
+      if (edge.type == GraphEdgeType.sibling || edge.type == GraphEdgeType.sound) {
         // Dashed line
         _drawDashedLine(canvas, from.position, to.position, paint);
       } else {
@@ -58,6 +60,25 @@ class GraphPainter extends CustomPainter {
             ..style = PaintingStyle.stroke);
     }
 
+    // Constellation glow — nodes (characters or compound words) the user has
+    // bookmarked or learned
+    final isGlowable = node.type != GraphNodeType.showMore;
+    if (isGlowable && knownSymbols.contains(node.label)) {
+      canvas.drawCircle(
+        node.position, r + 5,
+        Paint()
+          ..color = AppTheme.constellation.withAlpha(110)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+      );
+      canvas.drawCircle(
+        node.position, r + 4,
+        Paint()
+          ..color = AppTheme.constellation.withAlpha(210)
+          ..strokeWidth = 1.6
+          ..style = PaintingStyle.stroke,
+      );
+    }
+
     // Fill
     canvas.drawCircle(node.position, r,
         Paint()..color = color.withAlpha(node.type == GraphNodeType.compound ? 38 : 200));
@@ -71,12 +92,13 @@ class GraphPainter extends CustomPainter {
 
     // Label (symbol)
     final fontSize = switch (node.type) {
-      GraphNodeType.focal    => 22.0,
-      GraphNodeType.root     => 22.0,
-      GraphNodeType.component => 16.0,
-      GraphNodeType.sibling  => 13.0,
-      GraphNodeType.compound => 10.0,
-      GraphNodeType.showMore => 10.0,
+      GraphNodeType.focal    => 26.0,
+      GraphNodeType.root     => 26.0,
+      GraphNodeType.component => 19.0,
+      GraphNodeType.sibling  => 15.0,
+      GraphNodeType.compound => 11.5,
+      GraphNodeType.showMore => 11.0,
+      GraphNodeType.sound    => 15.0,
     };
 
     final tp = TextPainter(
@@ -99,7 +121,7 @@ class GraphPainter extends CustomPainter {
         final sub = TextPainter(
           text: TextSpan(
             text: node.subLabel,
-            style: TextStyle(color: AppTheme.hanviet, fontSize: fontSize * 0.55,
+            style: TextStyle(color: AppTheme.hanviet, fontSize: (fontSize * 0.62).clamp(9.5, 16.0),
                 fontWeight: FontWeight.w800),
           ),
           textDirection: TextDirection.ltr,
@@ -112,7 +134,7 @@ class GraphPainter extends CustomPainter {
         final py = TextPainter(
           text: TextSpan(
             text: node.pinyin,
-            style: TextStyle(color: const Color(0xFF38BDF8), fontSize: fontSize * 0.50),
+            style: TextStyle(color: const Color(0xFF38BDF8), fontSize: (fontSize * 0.58).clamp(9.0, 15.0)),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -155,6 +177,7 @@ class GraphPainter extends CustomPainter {
       case GraphNodeType.sibling:  return AppTheme.sky;
       case GraphNodeType.compound: return AppTheme.hanviet;  // amber — ZH compounds
       case GraphNodeType.showMore: return AppTheme.textSecond;
+      case GraphNodeType.sound:    return AppTheme.soundAlike;
       case GraphNodeType.component:
         switch (node.componentType) {
           case 'semantic': return AppTheme.semantic;
@@ -170,10 +193,13 @@ class GraphPainter extends CustomPainter {
       case GraphEdgeType.decomposition: return _nodeColor(from);
       case GraphEdgeType.sibling:       return AppTheme.sky;
       case GraphEdgeType.compound:      return AppTheme.hanviet;
+      case GraphEdgeType.sound:         return AppTheme.soundAlike;
     }
   }
 
   @override
   bool shouldRepaint(GraphPainter old) =>
-      old.graph != graph || old.selectedId != selectedId;
+      old.graph != graph ||
+      old.selectedId != selectedId ||
+      old.knownSymbols != knownSymbols;
 }

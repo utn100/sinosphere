@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../reader/reader_provider.dart';
 import '../settings/settings_screen.dart';
 import '../shell/app_shell.dart' show tabIndexProvider;
@@ -32,6 +33,7 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
   @override
   Widget build(BuildContext context) {
     final c     = context.colors;
+    final t     = AppLocalizations.of(context);
     final state = ref.watch(practiceReadingProvider);
 
     return Scaffold(
@@ -43,7 +45,7 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
           icon: Icon(Icons.arrow_back_ios_new, color: c.text, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text('Practice Reading',
+        title: Text(t.practiceReadingTitle,
             style: TextStyle(color: c.text, fontSize: 20,
                 fontWeight: FontWeight.w800)),
       ),
@@ -54,8 +56,7 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('A short story woven from the words you\'ve bookmarked and '
-                  'memorized — read it to practice in context.',
+              Text(t.practiceReadingIntro,
                   style: TextStyle(color: c.textSub, fontSize: 13, height: 1.5)),
               const SizedBox(height: 20),
               _buildBody(context, state, c),
@@ -68,6 +69,7 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
 
   Widget _buildBody(BuildContext context,
       PracticeReadingState state, SinosphereColors c) {
+    final t = AppLocalizations.of(context);
     switch (state.phase) {
       case PracticePhase.loading:
         return const Padding(
@@ -79,7 +81,7 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
         return _InfoCard(
           color: AppTheme.phonetic,
           icon: Icons.info_outline,
-          text: 'Configure AI in Settings to generate practice stories →',
+          text: t.practiceReadingConfigureAi,
           onTap: () => Navigator.push(context,
               MaterialPageRoute(builder: (_) => const SettingsScreen())),
         );
@@ -88,30 +90,29 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
         return _InfoCard(
           color: AppTheme.hanviet,
           icon: Icons.bookmark_add_outlined,
-          text: 'Bookmark or mark some words as memorized first, then come '
-              'back to generate a story from them.',
+          text: t.practiceReadingEmptyPool,
         );
 
       case PracticePhase.ready:
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${state.wordCount} words ready',
+          Text(t.practiceReadingWordsReady(state.wordCount),
               style: TextStyle(color: c.textMuted, fontSize: 12,
                   fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           _GenerateButton(
-            label: 'Generate story',
+            label: t.practiceReadingGenerate,
             icon: Icons.auto_stories,
             onPressed: () => ref.read(practiceReadingProvider.notifier).generate(),
           ),
         ]);
 
       case PracticePhase.generating:
-        return Column(children: const [
-          SizedBox(height: 20),
-          Center(child: CircularProgressIndicator(strokeWidth: 2)),
-          SizedBox(height: 12),
-          Text('Writing your story…',
-              style: TextStyle(color: AppTheme.textSecond, fontSize: 12)),
+        return Column(children: [
+          const SizedBox(height: 20),
+          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          const SizedBox(height: 12),
+          Text(t.practiceReadingWriting,
+              style: const TextStyle(color: AppTheme.textSecond, fontSize: 12)),
         ]);
 
       case PracticePhase.failed:
@@ -119,7 +120,7 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
           _InfoCard(
             color: AppTheme.coral,
             icon: Icons.error_outline,
-            text: 'Story generation failed. Check your connection or API key.',
+            text: t.practiceReadingFailed,
           ),
           if (state.errorMessage != null) ...[
             const SizedBox(height: 8),
@@ -136,7 +137,7 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
           ],
           const SizedBox(height: 12),
           _GenerateButton(
-            label: 'Retry',
+            label: t.practiceReadingRetry,
             icon: Icons.refresh,
             color: AppTheme.coral,
             onPressed: () => ref.read(practiceReadingProvider.notifier).generate(),
@@ -158,7 +159,7 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
           ),
           const SizedBox(height: 16),
           _GenerateButton(
-            label: 'Read it (annotate & open Reader)',
+            label: t.practiceReadingOpenReader,
             icon: Icons.menu_book,
             onPressed: () => _openInReader(context, state.story ?? ''),
           ),
@@ -166,7 +167,7 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
           Center(
             child: TextButton.icon(
               icon: const Icon(Icons.refresh, size: 16),
-              label: const Text('Regenerate'),
+              label: Text(t.practiceReadingRegenerate),
               onPressed: () =>
                   ref.read(practiceReadingProvider.notifier).generate(),
             ),
@@ -177,7 +178,8 @@ class _PracticeReadingScreenState extends ConsumerState<PracticeReadingScreen> {
 
   void _openInReader(BuildContext context, String story) {
     if (story.trim().isEmpty) return;
-    ref.read(readerProvider.notifier).annotate(story, title: 'Practice story');
+    ref.read(readerProvider.notifier).annotate(story,
+        title: AppLocalizations.of(context).practiceReadingStoryTitle);
     ref.read(tabIndexProvider.notifier).set(2); // Reader tab
     Navigator.of(context).pop(); // back to the shell, now showing the Reader
   }

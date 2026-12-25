@@ -60,6 +60,33 @@ class GraphDao {
     )).toList();
   }
 
+  /// Characters with exactly the same pinyin syllable AND tone as [pinyin]
+  /// (e.g. qíng → 情 氰 擎), most frequent first. Other tones are excluded.
+  Future<List<Character>> getSoundAlikes(
+      String charId, String pinyin, {int limit = 14}) async {
+    if (pinyin.trim().isEmpty) return [];
+    final rows = await _db.customSelect('''
+      SELECT c.id, c.symbol, c.pinyin, c.hangul, c.han_viet,
+             c.english_def, c.etymology_story, c.decomposition, c.radical,
+             c.hsk_level, c.jp_onyomi, c.stroke_count
+      FROM characters c
+      WHERE c.id != ? AND c.pinyin = ?
+      ORDER BY (
+        SELECT COUNT(*) FROM word_characters wc WHERE wc.character_id = c.id
+      ) DESC
+      LIMIT ?
+    ''', variables: [Variable(charId), Variable(pinyin), Variable(limit)],
+        readsFrom: {_db.characters, _db.wordCharacters}).get();
+    return rows.map((r) => Character(
+      id: r.read('id'), symbol: r.read('symbol'), pinyin: r.read('pinyin'),
+      hangul: r.readNullable('hangul'), hanViet: r.read('han_viet'),
+      englishDef: r.read('english_def'), etymologyStory: r.readNullable('etymology_story'),
+      decomposition: r.readNullable('decomposition'), radical: r.readNullable('radical'),
+      hskLevel: r.readNullable('hsk_level'), jpOnyomi: r.readNullable('jp_onyomi'),
+      strokeCount: r.read('stroke_count'),
+    )).toList();
+  }
+
   /// Tier 3: paginated compounds ordered by HV resonance then frequency
   Future<List<CompoundWord>> getCompoundsPaged(
       String characterId, {int offset = 0, int limit = 5}) async {

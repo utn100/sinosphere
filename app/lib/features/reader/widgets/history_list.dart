@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/database_provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../reader_provider.dart';
 
 class HistoryList extends ConsumerWidget {
@@ -12,6 +13,7 @@ class HistoryList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c       = context.colors;
+    final t       = AppLocalizations.of(context);
     final history = ref.watch(readerHistoryProvider);
 
     return Container(
@@ -23,7 +25,7 @@ class HistoryList extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 14, 16, 8),
           child: Row(children: [
-            Text('READING HISTORY',
+            Text(t.readerHistoryTitle,
                 style: TextStyle(color: c.textMuted, fontSize: 10,
                     fontWeight: FontWeight.w800, letterSpacing: 1)),
             const Spacer(),
@@ -42,7 +44,7 @@ class HistoryList extends ConsumerWidget {
                 return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Image.asset('assets/logo.png', width: 120, height: 120),
                   const SizedBox(height: 12),
-                  Text('No reading history yet.',
+                  Text(t.readerHistoryEmpty,
                       style: TextStyle(color: c.textMuted, fontSize: 13,
                           fontStyle: FontStyle.italic)),
                 ]));
@@ -81,6 +83,7 @@ class _HistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c    = context.colors;
+    final t    = AppLocalizations.of(context);
     final date = DateTime.fromMillisecondsSinceEpoch(item.createdAt);
     final dateStr = '${date.day}/${date.month}/${date.year}';
 
@@ -91,14 +94,14 @@ class _HistoryRow extends StatelessWidget {
         return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Delete entry?'),
-            content: Text('Remove "${item.title}" from history?'),
+            title: Text(t.readerDeleteEntryTitle),
+            content: Text(t.readerDeleteEntryBody(item.title)),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Cancel')),
+                  child: Text(t.readerCancel)),
               TextButton(onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Delete',
-                      style: TextStyle(color: Colors.red))),
+                  child: Text(t.readerDelete,
+                      style: const TextStyle(color: Colors.red))),
             ],
           ),
         ) ?? false;
@@ -141,14 +144,14 @@ class _HistoryRow extends StatelessWidget {
                 final ok = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Delete entry?'),
-                    content: Text('Remove "${item.title}" from history?'),
+                    title: Text(t.readerDeleteEntryTitle),
+                    content: Text(t.readerDeleteEntryBody(item.title)),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(ctx, false),
-                          child: const Text('Cancel')),
+                          child: Text(t.readerCancel)),
                       TextButton(onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Delete',
-                              style: TextStyle(color: Colors.red))),
+                          child: Text(t.readerDelete,
+                              style: const TextStyle(color: Colors.red))),
                     ],
                   ),
                 );

@@ -1,0 +1,108 @@
+{
+ "tagMeaning": {
+  "en": "Meaning",
+  "vi": "Nghĩa"
+ },
+ "tagSound": {
+  "en": "Sound",
+  "vi": "Âm"
+ },
+ "tagPictograph": {
+  "en": "Pictograph",
+  "vi": "Tượng hình"
+ },
+ "howItsBuilt": {
+  "en": "HOW IT'S BUILT",
+  "vi": "CÁC THÀNH PHẦN CỦA CHỮ"
+ },
+ "breakdownPill": {
+  "en": "Breakdown",
+  "vi": "Chiết Tự"
+ },
+ "noComponentData": {
+  "en": "No component data available",
+  "vi": "Chưa có dữ liệu bộ phận"
+ },
+ "noPictureYet": {
+  "en": "no picture yet",
+  "vi": "chưa có hình"
+ },
+ "heroPinyinLabel": {
+  "en": "Pinyin",
+  "vi": "Pinyin"
+ },
+ "heroHanViet": {
+  "en": "Hán-Việt",
+  "vi": "Hán-Việt"
+ },
+ "heroKrHanja": {
+  "en": "KR Hanja",
+  "vi": "Hanja (KR)"
+ },
+ "heroStrokes": {
+  "en": "Strokes",
+  "vi": "Số nét"
+ },
+ "memoryTrick": {
+  "en": "Memory trick",
+  "vi": "Mẹo nhớ"
+ },
+ "generatingStory": {
+  "en": "Generating memory trick…",
+  "vi": "Đang tạo mẹo nhớ…"
+ },
+ "noStoryYet": {
+  "en": "No memory trick yet.",
+  "vi": "Chưa có mẹo nhớ."
+ },
+ "generateWithAi": {
+  "en": "Generate with AI",
+  "vi": "Tạo bằng AI"
+ },
+ "lookUpOnGoogle": {
+  "en": "Look up on Google",
+  "vi": "Tra trên Google"
+ },
+ "pasteStoryTitle": {
+  "en": "Paste story for {symbol}",
+  "vi": "Dán mẹo nhớ cho {symbol}",
+  "ph": {
+   "symbol": "String"
+  }
+ },
+ "pasteStoryHint": {
+  "en": "Copy from Google results and paste below",
+  "vi": "Sao chép từ kết quả Google rồi dán vào bên dưới"
+ },
+ "pasteStoryField": {
+  "en": "Paste the story here…",
+  "vi": "Dán mẹo nhớ vào đây…"
+ },
+ "saveStory": {
+  "en": "Save story",
+  "vi": "Lưu"
+ },
+ "tapToPasteStory": {
+  "en": "Tap to paste story for {symbol}",
+  "vi": "Chạm để dán mẹo nhớ cho {symbol}",
+  "ph": {
+   "symbol": "String"
+  }
+ },
+ "settingsLanguage": {
+  "en": "App language",
+  "vi": "Ngôn ngữ ứng dụng"
+ },
+ "settingsLanguageSubtitle": {
+  "en": "Used for meanings, memory tricks and labels",
+  "vi": "Dùng cho nghĩa, mẹo nhớ và nhãn"
+ },
+ "languageVietnamese": {
+  "en": "Tiếng Việt",
+  "vi": "Tiếng Việt"
+ },
+ "languageEnglish": {
+  "en": "English",
+  "vi": "English"
+ }
+}

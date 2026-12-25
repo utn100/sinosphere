@@ -1,12 +1,15 @@
+import '../../core/services/compound_text.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/services/curation_provider.dart';
 import '../../core/database/database.dart';
 import '../../core/services/database_provider.dart';
 import '../../core/services/lang_mode_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 const _skyColor = Color(0xFF38BDF8);
 
@@ -23,12 +26,15 @@ class SinosphereSearchBar extends ConsumerStatefulWidget {
   final void Function(SearchResult result) onResultSelected;
   final String? placeholder;
   final Future<List<SearchResult>> Function(String query)? searchOverride;
+  /// Each notification focuses the field and selects its text ("/" or ⌘K shortcut).
+  final Listenable? focusRequests;
 
   const SinosphereSearchBar({
     super.key,
     required this.onResultSelected,
     this.placeholder,
     this.searchOverride,
+    this.focusRequests,
   });
 
   @override
@@ -55,7 +61,14 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
   void initState() {
     super.initState();
     _focusNode.addListener(_onFocusChange);
+    widget.focusRequests?.addListener(_focusRequested);
     _loadHistory();
+  }
+
+  void _focusRequested() {
+    _focusNode.requestFocus();
+    _controller.selection =
+        TextSelection(baseOffset: 0, extentOffset: _controller.text.length);
   }
 
   void _onFocusChange() {
@@ -97,6 +110,7 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
   @override
   void dispose() {
     _debounce?.cancel();
+    widget.focusRequests?.removeListener(_focusRequested);
     _focusNode.removeListener(_onFocusChange);
     _controller.dispose();
     _focusNode.dispose();
@@ -128,6 +142,13 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
         // H5: if few compound results, also search characters table directly
         if (results.length < 5) {
           final chars = await db.characterDao.searchCharacters(query);
+          // curated alternate readings (e.g. 丁 → "zheng") that the DB column lacks
+          final cur = ref.read(curationProvider).asData?.value ?? Curation.empty;
+          for (final sym in cur.symbolsByPinyin(query)) {
+            if (chars.any((c) => c.symbol == sym)) continue;
+            final extra = await db.characterDao.getBySymbol(sym);
+            if (extra != null) chars.add(extra);
+          }
           final existingWords = results.map((r) => r.simplified).toSet();
           for (final c in chars) {
             if (!existingWords.contains(c.symbol)) {
@@ -189,7 +210,7 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
           },
           style: TextStyle(color: c.text, fontSize: 15),
           decoration: InputDecoration(
-            hintText: widget.placeholder ?? 'Search: 晨 / chén / morning / THẦN...',
+            hintText: widget.placeholder ?? AppLocalizations.of(context).dictSearchHintZh,
             prefixIcon: Icon(Icons.search, color: c.textMuted, size: 20),
             suffixIcon: _controller.text.isNotEmpty
                 ? GestureDetector(
@@ -198,14 +219,18 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
                 : null,
           ),
         ),
-        if (showHistory) _buildHistory(c),
-        if (_showResults && !showHistory) _buildDropdown(c),
+        // TextFieldTapRegion: presses on the lists count as "inside" the search field. On the
+        // web/desktop a press outside a TextField unfocuses it on pointer-down, which hid the
+        // (focus-dependent) history list before the tap on a history row could register.
+        if (showHistory) TextFieldTapRegion(child: _buildHistory(c)),
+        if (_showResults && !showHistory) TextFieldTapRegion(child: _buildDropdown(c)),
         if (!_showResults && !showHistory && _lastResult != null) _buildChip(c),
       ],
     );
   }
 
   Widget _buildHistory(dynamic c) {
+    final t = AppLocalizations.of(context);
     final langMode = ref.watch(langModeProvider);
     final isKorean = langMode == LangMode.korean;
     return Container(
@@ -220,7 +245,7 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
         Row(children: [
           Icon(Icons.history, size: 13, color: c.textMuted),
           const SizedBox(width: 4),
-          Text('Recent', style: TextStyle(color: c.textMuted, fontSize: 11,
+          Text(t.searchRecent, style: TextStyle(color: c.textMuted, fontSize: 11,
               fontWeight: FontWeight.w600)),
         ]),
         const SizedBox(height: 8),
@@ -267,13 +292,18 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
         ),
         child: Row(children: [
           Container(
-            width: 32, height: 32,
+            constraints: const BoxConstraints(minWidth: 32, maxWidth: 64),
+            height: 32,
+            padding: const EdgeInsets.symmetric(horizontal: 5),
             decoration: BoxDecoration(color: c.surf, borderRadius: BorderRadius.circular(8)),
             child: Center(
-              child: Text(
-                displayWord.length > 2 ? displayWord.substring(0, 2) : displayWord,
-                style: TextStyle(color: c.text, fontSize: displayWord.length == 1 ? 16 : 12,
-                    fontWeight: FontWeight.w700),
+              widthFactor: 1,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(displayWord, maxLines: 1,
+                  style: TextStyle(color: c.text, fontSize: displayWord.length == 1 ? 16 : 12,
+                      fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ),
@@ -281,8 +311,8 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(displaySub,
                 style: TextStyle(color: chipColor, fontSize: 12, fontWeight: FontWeight.w800)),
-            Text(
-              r.englishDef.length > 35 ? '${r.englishDef.substring(0, 35)}…' : r.englishDef,
+            DefText(
+              r.id, r.englishDef, symbol: r.simplified, maxChars: 35,
               style: TextStyle(color: c.textMuted, fontSize: 11),
               overflow: TextOverflow.ellipsis,
             ),
@@ -310,6 +340,7 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
   }
 
   Widget _buildDropdownContent(dynamic c) {
+    final t = AppLocalizations.of(context);
     if (_loading) {
       return const Padding(
         padding: EdgeInsets.all(20),
@@ -319,13 +350,13 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
     if (_error != null) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: Text('Error: $_error', style: TextStyle(color: c.textMuted, fontSize: 12)),
+        child: Text(t.searchError(_error!), style: TextStyle(color: c.textMuted, fontSize: 12)),
       );
     }
     if (_results.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: Text('No results', style: TextStyle(color: c.textMuted, fontSize: 13)),
+        child: Text(t.searchNoResults, style: TextStyle(color: c.textMuted, fontSize: 13)),
       );
     }
     return ListView.separated(
@@ -338,9 +369,8 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
         final langMode = ref.watch(langModeProvider);
         final isKorean = langMode == LangMode.korean;
         // KR mode: hangul primary in icon box; ZH mode: simplified as before
-        final iconText  = isKorean && item.hangul != null
-            ? (item.hangul!.length > 2 ? item.hangul!.substring(0, 2) : item.hangul!)
-            : (item.simplified.length > 2 ? item.simplified.substring(0, 2) : item.simplified);
+        // Full word (3–4 character words used to be cut to 2); the box widens to fit.
+        final iconText  = isKorean && item.hangul != null ? item.hangul! : item.simplified;
         final iconSize  = isKorean
             ? (item.hangul?.length == 1 ? 20.0 : 14.0)
             : (item.simplified.length == 1 ? 20.0 : 14.0);
@@ -359,12 +389,18 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(children: [
               Container(
-                width: 40, height: 40,
+                constraints: const BoxConstraints(minWidth: 40, maxWidth: 76),
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 decoration: BoxDecoration(color: c.surf, borderRadius: BorderRadius.circular(10)),
                 child: Center(
-                  child: Text(iconText,
-                    style: TextStyle(color: c.text, fontSize: iconSize,
-                        fontWeight: FontWeight.bold),
+                  widthFactor: 1,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(iconText, maxLines: 1,
+                      style: TextStyle(color: c.text, fontSize: iconSize,
+                          fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
               ),
@@ -398,10 +434,7 @@ class _SinosphereSearchBarState extends ConsumerState<SinosphereSearchBar> {
                       ),
                     ],
                   ]),
-                  Text(
-                    item.englishDef.length > 50
-                        ? '${item.englishDef.substring(0, 50)}…'
-                        : item.englishDef,
+                  DefText(item.id, item.englishDef, symbol: item.simplified, maxChars: 50,
                     style: TextStyle(color: c.textSub, fontSize: 12),
                     overflow: TextOverflow.ellipsis,
                   ),

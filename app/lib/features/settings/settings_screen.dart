@@ -1,13 +1,28 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../../app.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/ai_service.dart';
+import '../../core/services/ui_lang_provider.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/services/notification_service.dart'
     show kNotifEnabled, kNotifHour, kNotifMinute, kNotifOnOpen,
          scheduleWordOfDay, notificationContainer,
          notifDiagnostics, sendTestNotificationNow, scheduleTestInOneMinute;
+import '../coach_mark/coach_mark_service.dart'
+    show coachMarkProvider, graphCoachMarkProvider, showCoachMarkTour;
+import '../shell/app_shell.dart' show tabIndexProvider;
+
+/// Installed app version, e.g. "1.0.2 (3)", read from the platform build info.
+final appVersionProvider = FutureProvider<String>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return '${info.version} (${info.buildNumber})';
+});
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -83,6 +98,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final c        = context.colors;
     final settings = ref.watch(llmSettingsProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final t = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -95,7 +111,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onPressed: () => Navigator.of(context).pop(),
               )
             : null,
-        title: Text('Settings',
+        title: Text(t.settingsTitle,
             style: TextStyle(color: c.text, fontSize: 20,
                 fontWeight: FontWeight.w800)),
       ),
@@ -106,7 +122,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
 
             // ── LLM Provider ──────────────────────────────────────────
-            _SectionHeader(label: 'AI PROVIDER', c: c),
+            _SectionHeader(label: t.settingsSectionAiProvider, c: c),
             const SizedBox(height: 8),
             _FreeProviderHint(c: c),
             const SizedBox(height: 12),
@@ -123,7 +139,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   // Custom base URL + model (only for custom provider)
                   if (s.provider == LlmProvider.custom) ...[
                     _LabeledField(
-                      label: 'Base URL',
+                      label: t.settingsBaseUrl,
                       hint: 'https://api.groq.com/openai',
                       controller: _urlCtrl,
                       onChanged: (v) => ref
@@ -132,7 +148,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const SizedBox(height: 8),
                     _LabeledField(
-                      label: 'Model Name',
+                      label: t.settingsModelName,
                       hint: 'openai/gpt-oss-20b',
                       controller: _modelCtrl,
                       onChanged: (v) => ref
@@ -180,8 +196,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   color: AppTheme.semantic))
                           : const Icon(Icons.wifi_tethering, size: 18),
                       label: Text(_testing
-                          ? 'Testing…'
-                          : 'Test Connection'),
+                          ? t.settingsTesting
+                          : t.settingsTestConnection),
                       onPressed: _testing ? null : () => _testConnection(s),
                     ),
                   ),
@@ -204,13 +220,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: 28),
 
-            // ── Notifications ────────────────────────────────────────
-            _SectionHeader(label: 'NOTIFICATIONS', c: c),
+            // ── Notifications (not available on web) ─────────────────
+            if (!kIsWeb) ...[
+            _SectionHeader(label: t.settingsSectionNotifications, c: c),
             const SizedBox(height: 8),
             _SettingsRow(
               c: c,
-              label: 'Word of the day',
-              subtitle: 'Daily vocabulary notification',
+              label: t.settingsWordOfDay,
+              subtitle: t.settingsWordOfDaySubtitle,
               trailing: Switch(
                 value: _notifEnabled,
                 activeThumbColor: AppTheme.hanviet,
@@ -222,14 +239,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 8),
               _SettingsRow(
                 c: c,
-                label: 'Notification time',
-                subtitle: _timeLabel(_notifHour, _notifMinute),
+                label: t.settingsNotifTime,
+                subtitle: _timeLabel(t, _notifHour, _notifMinute),
                 trailing: Icon(Icons.chevron_right, color: c.textMuted, size: 20),
                 onTap: () async {
                   final picked = await showTimePicker(
                     context: context,
                     initialTime: TimeOfDay(hour: _notifHour, minute: _notifMinute),
-                    helpText: 'Notification time',
+                    helpText: t.settingsNotifTime,
                   );
                   if (picked != null) {
                     setState(() {
@@ -243,8 +260,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 8),
               _SettingsRow(
                 c: c,
-                label: 'Notify on app open',
-                subtitle: 'Show word when you open the app',
+                label: t.settingsNotifOnOpen,
+                subtitle: t.settingsNotifOnOpenSubtitle,
                 trailing: Switch(
                   value: _notifOnOpen,
                   activeThumbColor: AppTheme.hanviet,
@@ -313,14 +330,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
 
             const SizedBox(height: 28),
+            ], // !kIsWeb notifications
 
             // ── Appearance ──────────────────────────────────────────
-            _SectionHeader(label: 'APPEARANCE', c: c),
+            _SectionHeader(label: t.settingsSectionAppearance, c: c),
             const SizedBox(height: 8),
             _SettingsRow(
               c: c,
-              label: 'Dark Mode',
-              subtitle: 'Default theme',
+              label: t.settingsLanguage,
+              subtitle: t.settingsLanguageSubtitle,
+              trailing: _LangToggle(
+                value: ref.watch(uiLangProvider),
+                onChanged: (l) async {
+                  await ref.read(uiLangProvider.notifier).set(l);
+                  // Re-arm the daily notification so its stored title/body
+                  // follow the newly selected UI language.
+                  _saveNotifPrefs();
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            _SettingsRow(
+              c: c,
+              label: t.settingsDarkMode,
+              subtitle: t.settingsDarkModeSubtitle,
               trailing: Switch(
                 value: themeMode == ThemeMode.dark,
                 activeThumbColor: AppTheme.hanviet,
@@ -333,8 +366,53 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: 28),
 
+            // ── Actions ──────────────────────────────────────────────
+            _SectionHeader(label: t.settingsSectionActions, c: c),
+            const SizedBox(height: 8),
+            if (!kIsWeb) ...[
+            _SettingsRow(
+              c: c,
+              label: t.settingsRateApp,
+              subtitle: t.settingsRateAppSubtitle,
+              trailing: Icon(Icons.star_outline, color: c.textMuted, size: 20),
+              onTap: _launchRateUrl,
+            ),
+            const SizedBox(height: 8),
+            ],
+            _SettingsRow(
+              c: c,
+              label: t.settingsShareApp,
+              subtitle: t.settingsShareAppSubtitle,
+              trailing: Icon(Icons.share_outlined, color: c.textMuted, size: 20),
+              onTap: _shareApp,
+            ),
+            const SizedBox(height: 8),
+            _SettingsRow(
+              c: c,
+              label: t.settingsAppGuide,
+              subtitle: t.settingsAppGuideSubtitle,
+              trailing: Icon(Icons.menu_book_outlined, color: c.textMuted, size: 20),
+              onTap: () async {
+                await Future.wait([
+                  ref.read(coachMarkProvider.notifier).reset(),
+                  ref.read(graphCoachMarkProvider.notifier).reset(),
+                ]);
+                if (!mounted) return;
+                ref.read(tabIndexProvider.notifier).set(0);
+                Navigator.of(context).pop();
+                // Wait for the Settings route to finish popping so the nav bar
+                // is fully visible before buildCoachTargets reads its render box.
+                await Future.delayed(const Duration(milliseconds: 350));
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                showCoachMarkTour(context: context, ref: ref);
+              },
+            ),
+
+            const SizedBox(height: 28),
+
             // ── About ────────────────────────────────────────────────
-            _SectionHeader(label: 'ABOUT', c: c),
+            _SectionHeader(label: t.settingsSectionAbout, c: c),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(16),
@@ -345,13 +423,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               child: Column(
                 children: [
-                  _InfoRow(c: c, label: 'Version', value: '1.0.0'),
+                  _InfoRow(c: c, label: t.settingsAboutVersion,
+                      value: ref.watch(appVersionProvider).value ?? '…'),
                   Divider(height: 16, thickness: 0.5, color: c.border),
                   _InfoRow(c: c, label: 'DB', value: '82 MB'),
                   Divider(height: 16, thickness: 0.5, color: c.border),
-                  _InfoRow(c: c, label: 'Words', value: '119,449'),
+                  _InfoRow(c: c, label: t.settingsAboutWords, value: '119,449'),
                   Divider(height: 16, thickness: 0.5, color: c.border),
-                  _InfoRow(c: c, label: 'Data sources',
+                  _InfoRow(c: c, label: t.settingsAboutDataSources,
                       value: 'CC-CEDICT · Unihan · Thiều Chửu · MakeMeHanzi'),
                 ],
               ),
@@ -390,7 +469,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ref.invalidate(llmSettingsProvider);
   }
 
+  Future<void> _launchRateUrl() async {
+    final market = Uri.parse('market://details?id=com.sinosphere.sinosphere_rosetta');
+    final web    = Uri.parse('https://play.google.com/store/apps/details?id=com.sinosphere.sinosphere_rosetta');
+    if (await canLaunchUrl(market)) {
+      await launchUrl(market, mode: LaunchMode.externalApplication);
+    } else {
+      await launchUrl(web, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  Future<void> _shareApp() async {
+    await SharePlus.instance.share(
+      ShareParams(
+        text: currentL10n().settingsShareText(
+            'https://play.google.com/store/apps/details?id=com.sinosphere.sinosphere_rosetta'),
+      ),
+    );
+  }
+
   Future<void> _testConnection(LlmSettings s) async {
+    final t = AppLocalizations.of(context);
     setState(() { _testing = true; _testResult = null; });
     final ai     = ref.read(aiServiceProvider);
     String? result;
@@ -403,11 +502,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() {
       _testing = false;
       if (result != null) {
-        _testResult = '✓ Connected — sample story for 一:\n$result';
+        _testResult = t.settingsTestOk(result);
       } else if (errorMsg != null) {
-        _testResult = '✗ Connection failed:\n$errorMsg';
+        _testResult = t.settingsTestFailedWithError(errorMsg);
       } else {
-        _testResult = '✗ Connection failed. Check your API key and try again.';
+        _testResult = t.settingsTestFailed;
       }
     });
   }
@@ -512,6 +611,42 @@ class _LabeledField extends StatelessWidget {
   }
 }
 
+class _LangToggle extends StatelessWidget {
+  final UiLang value;
+  final ValueChanged<UiLang> onChanged;
+  const _LangToggle({required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget chip(UiLang l, String label) {
+      final on = value == l;
+      return GestureDetector(
+        onTap: () => onChanged(l),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: on ? AppTheme.hanviet.withAlpha(38) : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+                color: on ? AppTheme.hanviet : c.border, width: on ? 1 : 0.5),
+          ),
+          child: Text(label,
+              style: TextStyle(
+                  color: on ? AppTheme.hanviet : c.textMuted,
+                  fontSize: 12, fontWeight: FontWeight.w800)),
+        ),
+      );
+    }
+
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      chip(UiLang.vi, 'VI'),
+      const SizedBox(width: 6),
+      chip(UiLang.en, 'EN'),
+    ]);
+  }
+}
+
 class _SettingsRow extends StatelessWidget {
   final dynamic c;
   final String label;
@@ -588,9 +723,9 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-String _timeLabel(int hour, int minute) {
+String _timeLabel(AppLocalizations t, int hour, int minute) {
   final h = hour % 12 == 0 ? 12 : hour % 12;
-  final ampm = hour < 12 ? 'AM' : 'PM';
+  final ampm = hour < 12 ? t.settingsTimeAm : t.settingsTimePm;
   final m = minute.toString().padLeft(2, '0');
   return '$h:$m $ampm';
 }
@@ -602,6 +737,7 @@ class _FreeProviderHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -618,17 +754,13 @@ class _FreeProviderHint extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Use AI for free',
+                Text(t.settingsFreeAiTitle,
                     style: TextStyle(
                         color: c.text, fontSize: 13,
                         fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(
-                  'Both have free tiers — no card needed:\n'
-                  '• Gemini Flash — get a key at aistudio.google.com\n'
-                  '• Groq (Custom Endpoint) — Base URL '
-                  'https://api.groq.com/openai, model openai/gpt-oss-20b, '
-                  'key from console.groq.com',
+                  t.settingsFreeAiBody,
                   style: TextStyle(
                       color: c.textMuted, fontSize: 11, height: 1.5),
                 ),

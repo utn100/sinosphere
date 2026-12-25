@@ -4,6 +4,8 @@ import '../../../core/services/database_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../collections/collections_screen.dart'
     show bookmarkedItemsProvider, bookmarkedSymbolsProvider;
+import '../../graph/graph_provider.dart' show knownSymbolsProvider;
+import '../../../l10n/app_localizations.dart';
 
 final _bookmarkStateProvider = FutureProvider.family<bool, String>(
   (ref, wordId) =>
@@ -31,6 +33,7 @@ class BookmarkButton extends ConsumerWidget {
         ref.invalidate(_bookmarkStateProvider(wordId));
         ref.invalidate(bookmarkedItemsProvider);
         ref.invalidate(bookmarkedSymbolsProvider);
+        ref.invalidate(knownSymbolsProvider); // graph constellation glow
       },
       child: compact
           ? _CompactButton(isBookmarked: isBookmarked)
@@ -62,7 +65,7 @@ class _CompactButton extends StatelessWidget {
       child: Icon(
         isBookmarked ? Icons.bookmark : Icons.bookmark_border,
         color: AppTheme.hanviet,
-        size: 18,
+        size: 24,
       ),
     );
   }
@@ -74,6 +77,7 @@ class _FullButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -96,7 +100,7 @@ class _FullButton extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          isBookmarked ? 'Bookmarked' : 'Bookmark',
+          isBookmarked ? t.dictBookmarked : t.dictBookmark,
           style: const TextStyle(
             color: AppTheme.hanviet,
             fontSize: 12,

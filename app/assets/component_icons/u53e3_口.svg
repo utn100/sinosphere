@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 380" width="280" height="380">
+<rect x="2" y="2" width="276" height="376" rx="24" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+<text x="26" y="84" font-family="'Songti SC','STSong','PingFang SC','STHeiti',serif" font-size="66" font-weight="700" fill="#111827">口</text>
+<rect x="210" y="50" width="30" height="24" rx="6" fill="none" stroke="#d6453d" stroke-width="6"/>
+<ellipse cx="140" cy="200" rx="66" ry="44" fill="#e11d48"/>
+  <ellipse cx="140" cy="203" rx="48" ry="27" fill="#7f1d1d"/>
+  <path d="M96 194 Q140 180 184 194 L180 204 Q140 194 100 204Z" fill="#fff"/>
+  <ellipse cx="140" cy="217" rx="24" ry="10" fill="#fb7185"/>
+  <path d="M84 196 Q140 168 196 196" fill="none" stroke="#fb7185" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<text x="140" y="326" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="20" fill="#0ea5e9">kǒu</text>
+<text x="140" y="350" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="16" font-weight="800" fill="#f59e0b">KHẨU</text>
+<text x="140" y="368" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="12" fill="#6b7280">cái miệng</text>
+</svg>

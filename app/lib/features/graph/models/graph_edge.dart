@@ -1,4 +1,4 @@
-enum GraphEdgeType { decomposition, sibling, compound }
+enum GraphEdgeType { decomposition, sibling, compound, sound }
 
 class GraphEdge {
   final String fromId;

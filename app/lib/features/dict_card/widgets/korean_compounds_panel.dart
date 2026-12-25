@@ -4,6 +4,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../../core/database/daos/compound_dao.dart';
 import '../../../core/theme/app_theme.dart';
 import '../dict_card_provider.dart';
+import '../../../l10n/app_localizations.dart';
 
 class KoreanCompoundsPanel extends ConsumerWidget {
   final String hanja;      // simplified Chinese form, e.g. '學校'
@@ -22,15 +23,16 @@ class KoreanCompoundsPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c       = context.colors;
+    final t       = AppLocalizations.of(context);
     final related = ref.watch(
         koreanRelatedProvider((hanja: hanja, excludeId: excludeId)));
 
     return related.when(
-      loading: () => _buildShell(c, child: _shimmerList(c)),
+      loading: () => _buildShell(c, t, child: _shimmerList(c)),
       error:   (_, _) => const SizedBox.shrink(),
       data:    (words) {
         if (words.isEmpty) return const SizedBox.shrink();
-        return _buildShell(c, child: Column(
+        return _buildShell(c, t, child: Column(
           children: words.map((w) => _CompoundRow(
             word: w, onTap: () => onWordTap(w),
           )).toList(),
@@ -39,7 +41,7 @@ class KoreanCompoundsPanel extends ConsumerWidget {
     );
   }
 
-  Widget _buildShell(dynamic c, {required Widget child}) {
+  Widget _buildShell(dynamic c, AppLocalizations t, {required Widget child}) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -49,7 +51,7 @@ class KoreanCompoundsPanel extends ConsumerWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('KOREAN COMPOUNDS',
+          Text(t.dictKoreanCompounds,
               style: TextStyle(color: c.textMuted, fontSize: 10,
                   fontWeight: FontWeight.w700, letterSpacing: 1)),
           Container(

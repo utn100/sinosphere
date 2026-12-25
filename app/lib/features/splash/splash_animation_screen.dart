@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../shell/app_shell.dart';
 
 class SplashAnimationScreen extends StatefulWidget {
@@ -72,6 +73,7 @@ class _SplashAnimationScreenState extends State<SplashAnimationScreen>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+    final t = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFF0D1117),
       body: Stack(fit: StackFit.expand, children: [
@@ -97,8 +99,8 @@ class _SplashAnimationScreenState extends State<SplashAnimationScreen>
           left: 0, right: 0,
           child: FadeTransition(
             opacity: _wordFade,
-            child: const Column(children: [
-              Text('SINOSPHERE',
+            child: Column(children: [
+              const Text('SINOSPHERE',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFFFF6B6B),
@@ -106,8 +108,8 @@ class _SplashAnimationScreenState extends State<SplashAnimationScreen>
                     fontWeight: FontWeight.w800,
                     letterSpacing: 4,
                   )),
-              SizedBox(height: 8),
-              Text('Decode Words. Discover Meaning.',
+              const SizedBox(height: 8),
+              Text(t.splashTagline,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFF818CF8),

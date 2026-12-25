@@ -1,0 +1,610 @@
+{
+  "@@locale": "en",
+  "breakdownPill": "Breakdown",
+  "coachBookmarkBody": "Tap the bookmark to add this character to your collection. Find it later in the Decks tab.",
+  "coachBookmarkTitle": "Save to your deck",
+  "coachComponentBody": "Each picture tile is a building block of the character. Tap a part's tile to open its dictionary card.",
+  "coachComponentTitle": "How it's built",
+  "coachGraphCanvasBody": "Tap a node to expand its siblings or compounds. Long-press for a quick gloss. Pinch to zoom, drag to pan.",
+  "coachGraphCanvasTitle": "Explore the network",
+  "coachGraphNavBody": "Tap the Graph tab to explore a 3-tier radical network. See how characters share roots across Chinese, Korean, and Vietnamese.",
+  "coachGraphNavTitle": "The Graph — heart of the app",
+  "coachGraphRadicalBody": "Tap to expand the radical picker and jump to any root character. The pill shows the active radical and its reading.",
+  "coachGraphRadicalTitle": "Browse by radical",
+  "coachGraphSearchBody": "Type any character or word to jump to it in the network. The focal node updates instantly.",
+  "coachGraphSearchTitle": "Search the graph",
+  "coachModeBody": "Tap ZH for Chinese or KR for Korean. Each mode has its own readings, decks, and word graph.",
+  "coachModeTitle": "Switch language mode",
+  "coachNodeComponentBody": "These are its building blocks. Tap a component to expand its own radical family.",
+  "coachNodeComponentTitle": "Component radicals",
+  "coachNodeCompoundBody": "These are words that use this character. Tap to see the full definition.",
+  "coachNodeCompoundTitle": "Compound words",
+  "coachNodeFocalBody": "This is the character you're exploring. Tap it to open its Dict card.",
+  "coachNodeFocalTitle": "Focal character",
+  "coachNodeSiblingBody": "These share the same root radical. Tap one to pivot the whole graph around it.",
+  "coachNodeSiblingTitle": "Sibling characters",
+  "coachSearchBody": "Search by character (大), pinyin (dà), Hán-Việt (ĐẠI), or English meaning.",
+  "coachSearchTitle": "Search anything",
+  "coachSettingsBody": "Change theme, notification time, and re-view this guide any time from the Settings screen.",
+  "coachSettingsTitle": "Settings & preferences",
+  "coachSkip": "SKIP",
+  "coachTapToContinue": "Tap anywhere to continue",
+  "collectionsAllMemorisedPage": "All words on this page memorized!",
+  "collectionsAllMemorized": "All words memorized! 🎉",
+  "collectionsCancel": "Cancel",
+  "collectionsCreate": "Create",
+  "collectionsDailyPractice": "Daily Practice",
+  "collectionsDailyPracticeSub": "Practice writing 10 random words",
+  "collectionsEmptyDeck": "No words in this deck yet.",
+  "collectionsExploreHanjaGraph": "Explore Hanja Graph",
+  "collectionsHsk1Desc": "Core basics",
+  "collectionsHsk2Desc": "Everyday use",
+  "collectionsHsk3Desc": "Conversational",
+  "collectionsHsk4Desc": "Upper intermediate",
+  "collectionsHsk5Desc": "Advanced",
+  "collectionsHsk6Desc": "Mastery",
+  "collectionsHsk7Desc": "Professional",
+  "collectionsHskLevels": "HSK Levels",
+  "collectionsHvResonance": "Curated by Hán-Việt resonance",
+  "collectionsLoadError": "Load error",
+  "collectionsMemorisedOnPage": "Memorized on this page: {count}",
+  "@collectionsMemorisedOnPage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionsMemorizedName": "Memorized",
+  "collectionsMixedHv": "Mixed HV",
+  "collectionsMyCollections": "My Collections",
+  "collectionsNameHint": "Collection name",
+  "collectionsNew": "New",
+  "collectionsNewCollection": "New Collection",
+  "collectionsNext": "Next →",
+  "collectionsNoBookmarks": "No bookmarks yet.",
+  "collectionsNoCustom": "No custom collections yet.",
+  "collectionsNoMemorized": "No memorized words yet.",
+  "collectionsNoWordsFound": "No words found",
+  "collectionsOneWord": "1 word",
+  "collectionsOpenPivot": "Open Pivot network",
+  "collectionsPageOf": "Page {page} of {total}",
+  "@collectionsPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionsPracticeReading": "Practice Reading",
+  "collectionsPracticeReadingSub": "AI story from your saved words",
+  "collectionsPrev": "← Prev",
+  "collectionsRecentlyBookmarked": "Recently Bookmarked",
+  "collectionsReset": "Reset",
+  "collectionsResetBody": "All checked-off words will be restored to this list.",
+  "collectionsResetCount": "Reset ({count})",
+  "@collectionsResetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionsResetTitle": "Reset memorized?",
+  "collectionsRetry": "Retry",
+  "collectionsSinoKorean": "% Sino-Korean",
+  "collectionsStrongHv": "Strong HV",
+  "collectionsTapChar": "Tap any character above to open its dictionary card",
+  "collectionsTitle": "Decks & Collections",
+  "collectionsTopicBody": "Body & Mind",
+  "collectionsTopicBusiness": "Business & Economy",
+  "collectionsTopicCity": "City & Places",
+  "collectionsTopicCognates": "Strong HV Cognates",
+  "collectionsTopicCollections": "Topic Collections",
+  "collectionsTopicEmotions": "Emotions & Character",
+  "collectionsTopicFamily": "Family & Society",
+  "collectionsTopicFood": "Food & Drink",
+  "collectionsTopicLearning": "Learning & Knowledge",
+  "collectionsTopicNature": "Nature & Cosmos",
+  "collectionsTopicSongs": "Popular Song Vocab",
+  "collectionsTopicTime": "Time & History",
+  "collectionsTopicTravel": "Travel & Transport",
+  "collectionsTopikADesc": "Beginner",
+  "collectionsTopikBDesc": "Intermediate",
+  "collectionsTopikCDesc": "Advanced",
+  "collectionsTopikLevels": "TOPIK Levels",
+  "collectionsTopikProgress": "TOPIK {band} progress",
+  "@collectionsTopikProgress": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "collectionsWordsCount": "{count} words",
+  "@collectionsWordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionsWordsTotal": "{count} words total",
+  "@collectionsWordsTotal": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dictAntonyms": "Antonyms",
+  "dictBackTo": "Back to {symbol}",
+  "@dictBackTo": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "dictBookmark": "Bookmark",
+  "dictBookmarked": "Bookmarked",
+  "dictCharNotFound": "Character not found",
+  "dictCopiedToClipboard": "\"{text}\" copied to clipboard",
+  "@dictCopiedToClipboard": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "dictErrorLoadingCharacter": "Error loading character",
+  "dictExample": "Example",
+  "dictExamples": "Examples",
+  "dictExploreComponentGraph": "Explore Component Graph",
+  "dictExploreHanjaGraph": "Explore Hanja Graph",
+  "dictFrequentCompounds": "FREQUENT COMPOUNDS",
+  "dictHanjaAnalysis": "HANJA ANALYSIS",
+  "dictKoreanCompounds": "KOREAN COMPOUNDS",
+  "dictKrSearchExample": "e.g. 학교 · hak-gyo · school",
+  "dictPhoneticShort": "phon.",
+  "dictPivotNetwork": "Pivot network — {hangul} · {hanja}",
+  "@dictPivotNetwork": {
+    "placeholders": {
+      "hangul": {
+        "type": "String"
+      },
+      "hanja": {
+        "type": "String"
+      }
+    }
+  },
+  "dictRadicalNetwork": "3-tier radical network — {symbol} · {hanViet}",
+  "@dictRadicalNetwork": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "hanViet": {
+        "type": "String"
+      }
+    }
+  },
+  "dictSearchHintKr": "Search: 학교 / hak-gyo / school...",
+  "dictSearchHintZh": "Search: 晨 / chén / morning / THẦN...",
+  "dictSearchKoreanWords": "Search Korean words above",
+  "dictSemanticShort": "sem.",
+  "dictSynonyms": "Synonyms",
+  "dictTapCharHint": "Tap any character above to open its dictionary card",
+  "dictTapHanjaHint": "Tap a Hanja character above to explore its Chinese etymology",
+  "dictWordRelations": "WORD RELATIONS",
+  "dictWordsCount": "{count} words",
+  "@dictWordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "generateWithAi": "Generate with AI",
+  "generatingStory": "Generating memory trick…",
+  "graphActionDict": "Dict",
+  "graphActionGraph": "Graph",
+  "graphBrowsePivots": "Browse Sino-Korean pivots below:",
+  "graphClear": "Clear",
+  "graphCollapse": "Collapse",
+  "graphConjFullForm": "Full form: {stem} + conjugation ending → {form}",
+  "@graphConjFullForm": {
+    "placeholders": {
+      "stem": {
+        "type": "String"
+      },
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "graphConjHint": "Tap a cell to see the breakdown",
+  "graphConjStem": "Stem: {stem}-",
+  "@graphConjStem": {
+    "placeholders": {
+      "stem": {
+        "type": "String"
+      }
+    }
+  },
+  "graphExploring": "Exploring: ",
+  "graphFocusLens": "Focus Lens",
+  "graphFormalityCasual": "Casual",
+  "graphFormalityFormal": "Formal",
+  "graphFormalityPolite": "Polite",
+  "graphHintBar": "Tap component → expand siblings  ·  Tap character → show words  ·  Long-press character → Dict card  ·  Tap focal → Dict card",
+  "graphInspectHint": "Tap a node to inspect · KR nodes right · ZH nodes left",
+  "graphKrSearchHint": "Search: 학교 / 전화 / school...",
+  "graphLegendPhonetic": "Phonetic",
+  "graphLegendPictographic": "Pictographic",
+  "graphLegendRelated": "Related",
+  "graphLegendSemantic": "Semantic",
+  "graphLongPressTip": "Tip: long-press a character node to open its Dict card",
+  "graphNativeKoreanWord": " is a native Korean word — no Hanja pivot graph available.",
+  "graphNoPivotData": "No data for this pivot",
+  "graphNoRelated": "No related words found",
+  "graphNodeLess": "less",
+  "graphNodeMore": "more",
+  "graphNothingSoundsLike": "Nothing sounds like this character",
+  "graphPivotError": "Error",
+  "graphRelatedError": "Error loading related words",
+  "graphRelatedWords": "RELATED WORDS",
+  "graphSelectRadical": "SELECT A ROOT RADICAL (BỘ THỦ)",
+  "graphShowAll": "All {count}",
+  "@graphShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "graphSoundSummary": "{anchor} · {count} same sound",
+  "@graphSoundSummary": {
+    "placeholders": {
+      "anchor": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "graphSoundsLike": "Sounds like",
+  "graphStemDo": "do",
+  "graphStemEat": "eat",
+  "graphStemGo": "go",
+  "graphStemLearn": "learn",
+  "graphTapAnyChar": "Tap any character to open its dictionary card",
+  "graphTapNodeTip": "Tap a node to expand it. Components drill into radicals · Siblings share the same root · Compounds show word meanings.",
+  "graphTenseFuture": "Future",
+  "graphTensePast": "Past",
+  "graphTensePresent": "Present",
+  "heroHanViet": "Hán-Việt",
+  "heroKrHanja": "KR Hanja",
+  "heroPinyinLabel": "Pinyin",
+  "heroStrokes": "Strokes",
+  "howItsBuilt": "HOW IT'S BUILT",
+  "languageEnglish": "English",
+  "languageVietnamese": "Tiếng Việt",
+  "lookUpOnGoogle": "Look up on Google",
+  "memoryTrick": "Memory trick",
+  "noComponentData": "No component data available",
+  "noPictureYet": "no picture yet",
+  "noStoryYet": "No memory trick yet.",
+  "notifChannelDescription": "Daily vocabulary word",
+  "notifChannelName": "Daily Word",
+  "notifTaglineDailyWordHere": "Your daily word is here 🌟",
+  "notifTaglineKeepGoing": "Let's learn one more new word today 🔥",
+  "notifTaglineTimeToLearn": "Time to learn a new word! 🌱",
+  "notifTaglineTodaysWord": "Today's word ✨",
+  "notifTaglineWordOfDay": "Word of the day 📚",
+  "pasteStoryField": "Paste the story here…",
+  "pasteStoryHint": "Copy from Google results and paste below",
+  "pasteStoryTitle": "Paste story for {symbol}",
+  "@pasteStoryTitle": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceAgain": "Practice again",
+  "practiceClear": "Clear",
+  "practiceDailyTitle": "Daily Practice",
+  "practiceDone": "Done",
+  "practiceGotIt": "Got it",
+  "practiceHide": "Hide",
+  "practiceNext": "Next",
+  "practiceNoWords": "No words to practice yet.\nBookmark some words first!",
+  "practicePercentCorrect": "{percent}% correct",
+  "@practicePercentCorrect": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceProgress": "{current} of {total}",
+  "@practiceProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceReadingConfigureAi": "Configure AI in Settings to generate practice stories →",
+  "practiceReadingEmptyPool": "Bookmark or mark some words as memorized first, then come back to generate a story from them.",
+  "practiceReadingFailed": "Story generation failed. Check your connection or API key.",
+  "practiceReadingGenerate": "Generate story",
+  "practiceReadingIntro": "A short story woven from the words you've bookmarked and memorized — read it to practice in context.",
+  "practiceReadingOpenReader": "Read it (annotate & open Reader)",
+  "practiceReadingRegenerate": "Regenerate",
+  "practiceReadingRetry": "Retry",
+  "practiceReadingStoryTitle": "Practice story",
+  "practiceReadingTitle": "Practice Reading",
+  "practiceReadingWordsReady": "{count} words ready",
+  "@practiceReadingWordsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceReadingWriting": "Writing your story…",
+  "practiceRetryProgress": "Retry {current} of {total}",
+  "@practiceRetryProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceRetryRound": "Retry Round",
+  "practiceReveal": "Reveal",
+  "practiceTryAgain": "Try again",
+  "readerAddStarred": "Add {count} starred → Bookmarks",
+  "@readerAddStarred": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerAddedToDeck": "Added {count} words to deck",
+  "@readerAddedToDeck": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerAiTranslation": "AI Translation",
+  "readerAnalyzeButton": "Analyze · Extract Vocabulary",
+  "readerAnalyzing": "Analyzing…",
+  "readerAnnotateButton": "Annotate · Extract Vocabulary",
+  "readerAnnotatedBadge": "Annotated",
+  "readerAnnotating": "Annotating…",
+  "readerCancel": "Cancel",
+  "readerConfigureAi": "Configure AI in Settings to translate →",
+  "readerCreate": "Create",
+  "readerCreateDeckCount": "Create new deck ({count} words)",
+  "@readerCreateDeckCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerCreateNewDeck": "Create new deck…",
+  "readerDeckNameHint": "Deck name",
+  "readerDelete": "Delete",
+  "readerDeleteEntryBody": "Remove \"{title}\" from history?",
+  "@readerDeleteEntryBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "readerDeleteEntryTitle": "Delete entry?",
+  "readerExistingDecks": "EXISTING DECKS",
+  "readerExtracting": "Extracting…",
+  "readerFromImage": "From image",
+  "readerHanjaLabel": "Hanja",
+  "readerHarvestTitle": "VOCABULARY HARVEST",
+  "readerHighlight": "Highlight",
+  "readerHighlightOn": "Highlight On",
+  "readerHintPasteKr": "Paste Korean text here…",
+  "readerHintPasteZh": "Paste Chinese text here…",
+  "readerHistoryEmpty": "No reading history yet.",
+  "readerHistoryTitle": "READING HISTORY",
+  "readerImageError": "Could not read image: {error}",
+  "@readerImageError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "readerNewDeck": "New Deck",
+  "readerNoKrText": "No Korean text found in image",
+  "readerNoZhText": "No Chinese text found in image",
+  "readerPasteText": "Paste text",
+  "readerPickCamera": "Take a photo",
+  "readerPickGallery": "Choose from gallery",
+  "readerRetryTranslation": "Retry translation",
+  "readerSamples": "SAMPLES",
+  "readerSaveToDeck": "Save to Deck",
+  "readerSaveToDecks": "Save to Decks",
+  "readerSavedAuto": "Saved to history automatically",
+  "readerSubtitleKr": "Tap words to extract vocabulary",
+  "readerSubtitleZh": "Interlinear Hán-Việt annotation",
+  "readerTapCharHint": "Tap any character above to open its dictionary card",
+  "readerTapHanjaHint": "Tap a Hanja character above to open its Chinese dictionary",
+  "readerTapHint": "Tap any word for details · long-press to add to graph",
+  "readerTitle": "Smart Reader",
+  "readerTitleHint": "Title (optional) — saved to history",
+  "readerTranslateWithAi": "Translate with AI",
+  "readerTranslationEnglish": "English",
+  "readerTranslationFailed": "Translation failed. Check your connection or API key.",
+  "readerWordByWord": "Word-by-word",
+  "readerWordsCount": "{count} words",
+  "@readerWordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveStory": "Save story",
+  "searchError": "Error: {error}",
+  "@searchError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNoResults": "No results",
+  "searchRecent": "Recent",
+  "settingsAboutDataSources": "Data sources",
+  "settingsAboutVersion": "Version",
+  "settingsAboutWords": "Words",
+  "settingsAppGuide": "App guide",
+  "settingsAppGuideSubtitle": "Replay the feature walkthrough",
+  "settingsBaseUrl": "Base URL",
+  "settingsDarkMode": "Dark mode",
+  "settingsDarkModeSubtitle": "Default theme",
+  "settingsFreeAiBody": "Both have free tiers — no card needed:\n• Gemini Flash — get a key at aistudio.google.com\n• Groq (Custom Endpoint) — Base URL https://api.groq.com/openai, model openai/gpt-oss-20b, key from console.groq.com",
+  "settingsFreeAiTitle": "Use AI for free",
+  "settingsLanguage": "App language",
+  "settingsLanguageSubtitle": "Used for meanings, memory tricks and labels",
+  "settingsModelName": "Model name",
+  "settingsNotifOnOpen": "Notify on app open",
+  "settingsNotifOnOpenSubtitle": "Show word when you open the app",
+  "settingsNotifTime": "Notification time",
+  "settingsRateApp": "Rate the app",
+  "settingsRateAppSubtitle": "Opens Play Store",
+  "settingsSectionAbout": "ABOUT",
+  "settingsSectionActions": "ACTIONS",
+  "settingsSectionAiProvider": "AI PROVIDER",
+  "settingsSectionAppearance": "APPEARANCE",
+  "settingsSectionNotifications": "NOTIFICATIONS",
+  "settingsShareApp": "Share Sinosphere",
+  "settingsShareAppSubtitle": "Tell a friend about the app",
+  "settingsShareText": "Learn Chinese & Korean vocabulary with Sinosphere! {url}",
+  "@settingsShareText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTestConnection": "Test connection",
+  "settingsTestFailed": "✗ Connection failed. Check your API key and try again.",
+  "settingsTestFailedWithError": "✗ Connection failed:\n{error}",
+  "@settingsTestFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTestOk": "✓ Connected — sample story for 一:\n{result}",
+  "@settingsTestOk": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTesting": "Testing…",
+  "settingsTimeAm": "AM",
+  "settingsTimePm": "PM",
+  "settingsTitle": "Settings",
+  "settingsWordOfDay": "Word of the day",
+  "settingsWordOfDaySubtitle": "Daily vocabulary notification",
+  "shellBackToExit": "Press back again to exit",
+  "shellTabDecks": "Decks",
+  "shellTabDict": "Dict",
+  "collectionsPickDeck": "Choose a deck to see its words",
+  "shellTabExplore": "Explore",
+  "shellTabGraph": "Graph",
+  "shellTabReader": "Reader",
+  "splashTagline": "Decode Words. Discover Meaning.",
+  "tagMeaning": "Meaning",
+  "tagPictograph": "Pictograph",
+  "tagSound": "Sound",
+  "tapToPasteStory": "Tap to paste story for {symbol}",
+  "@tapToPasteStory": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "soundSheetTitle": "HÁN-VIỆT SOUND",
+  "soundSheetCount": "{count} characters read {sound}",
+  "@soundSheetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sound": {
+        "type": "String"
+      }
+    }
+  },
+  "soundSheetEmpty": "No characters found with this reading.",
+  "soundSheetOtherTones": "SAME SYLLABLE, OTHER TONES",
+  "heroHanVietSameSound": "All characters read {sound}",
+  "@heroHanVietSameSound": {
+    "placeholders": {
+      "sound": {
+        "type": "String"
+      }
+    }
+  },
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "charOfDayBadge": "Character of the day",
+  "graphSaveImage": "Save graph as image",
+  "soundSheetShowRare": "Show {count} rare or traditional forms",
+  "@soundSheetShowRare": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "speakTooltip": "Listen",
+  "speakNoVoice": "No {lang} voice on this device. Install one in your system speech (text-to-speech) settings.",
+  "@speakNoVoice": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "speakLangChinese": "Chinese",
+  "speakLangKorean": "Korean",
+  "readerReadAloud": "Read aloud",
+  "readerPause": "Pause",
+  "readerResume": "Resume",
+  "readerStop": "Stop",
+  "ttsSpeed": "Reading speed"
+}

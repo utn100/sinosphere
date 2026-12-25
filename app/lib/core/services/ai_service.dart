@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -231,6 +232,7 @@ Viết câu chuyện Chiết tự ngắn (2-3 câu tiếng Việt):''';
             'Content-Type':      'application/json',
             'x-api-key':         settings.apiKey,
             'anthropic-version': '2023-06-01',
+            if (kIsWeb) 'anthropic-dangerous-direct-browser-access': 'true',
           },
           jsonEncode({
             'model': 'claude-haiku-4-5', 'max_tokens': maxTokens,
@@ -511,6 +513,7 @@ Viết câu chuyện Chiết tự ngắn (2-3 câu tiếng Việt):''';
           'Content-Type':      'application/json',
           'x-api-key':         apiKey,
           'anthropic-version': '2023-06-01',
+            if (kIsWeb) 'anthropic-dangerous-direct-browser-access': 'true',
         },
         body: jsonEncode({
           'model': 'claude-haiku-4-5', 'max_tokens': maxTokens,

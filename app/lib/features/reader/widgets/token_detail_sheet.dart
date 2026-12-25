@@ -1,6 +1,10 @@
+import '../../../core/services/tts_service.dart';
+import '../../../core/widgets/speak_button.dart';
+import '../../../core/services/compound_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/services/lang_mode_provider.dart';
 import '../../dict_card/dict_card_provider.dart';
 import '../../dict_card/widgets/word_enrichment.dart';
@@ -8,22 +12,27 @@ import '../../dict_card/widgets/bookmark_button.dart';
 import '../../shell/app_shell.dart';
 import '../../practice/practice_screen.dart';
 import '../models/token.dart';
+import '../../../core/widgets/web_selectable.dart';
 
 class TokenDetailSheet extends ConsumerWidget {
   final Token token;
   final ScrollController scrollController;
+  /// Called instead of popping the route when the sheet's actions finish. Set when the sheet
+  /// is shown inline (desktop Reader panel) rather than as a bottom sheet.
+  final VoidCallback? onDone;
 
   const TokenDetailSheet({
-    super.key, required this.token, required this.scrollController,
+    super.key, required this.token, required this.scrollController, this.onDone,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c        = context.colors;
+    final t        = AppLocalizations.of(context);
     final chars    = token.text.split('');
     final isKorean = ref.watch(langModeProvider) == LangMode.korean;
 
-    return ListView(
+    return WebSelectable(child: ListView(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
@@ -33,6 +42,8 @@ class TokenDetailSheet extends ConsumerWidget {
           Container(width: 40, height: 4,
               decoration: BoxDecoration(color: c.border, borderRadius: BorderRadius.circular(2))),
           const Spacer(),
+          SpeakButton(text: token.text,
+              lang: isKorean ? SpeakLang.ko : SpeakLang.zh),
           GestureDetector(
             onTap: () => Navigator.push(context, MaterialPageRoute(
               builder: (_) => PracticeScreen(
@@ -40,11 +51,12 @@ class TokenDetailSheet extends ConsumerWidget {
                 pinyin:     token.pinyin,
                 hanViet:    token.hanViet,
                 englishDef: token.englishDef,
+                wordId:     token.isCompound ? token.wordId : null,
               ),
             )),
             child: Padding(
               padding: const EdgeInsets.only(right: 4),
-              child: Icon(Icons.edit_outlined, color: c.textMuted, size: 20),
+              child: Icon(Icons.edit_outlined, color: c.textMuted, size: 24),
             ),
           ),
         ]),
@@ -66,11 +78,11 @@ class TokenDetailSheet extends ConsumerWidget {
           // Tappable hanja character chips — only for Sino-Korean tokens
           if (token.simplified != null && token.simplified != token.text) ...[
             Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Text('Hanja  ', style: TextStyle(color: c.textMuted, fontSize: 11,
+              Text('${t.readerHanjaLabel}  ', style: TextStyle(color: c.textMuted, fontSize: 11,
                   fontWeight: FontWeight.w600)),
               ...token.simplified!.split('').map((ch) => GestureDetector(
                 onTap: () {
-                  Navigator.pop(context);
+                  onDone != null ? onDone!() : Navigator.pop(context);
                   ref.read(langModeProvider.notifier).set(LangMode.chinese);
                   ref.read(activeSymbolProvider.notifier).set(ch);
                   ref.read(tabIndexProvider.notifier).set(0);
@@ -108,7 +120,7 @@ class TokenDetailSheet extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.end,
             children: chars.map((ch) => GestureDetector(
               onTap: () {
-                Navigator.pop(context);
+                onDone != null ? onDone!() : Navigator.pop(context);
                 ref.read(activeSymbolProvider.notifier).set(ch);
                 ref.read(tabIndexProvider.notifier).set(0);
               },
@@ -124,7 +136,8 @@ class TokenDetailSheet extends ConsumerWidget {
         ],
         const SizedBox(height: 8),
 
-        Text(token.englishDef,
+        DefText(token.isCompound ? token.wordId : null, token.englishDef,
+            symbol: token.simplified ?? token.text,
             style: TextStyle(color: c.text, fontSize: 14, height: 1.5)),
 
         if (token.wordId != null) ...[
@@ -150,13 +163,13 @@ class TokenDetailSheet extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(child: Text(
               isKorean
-                  ? 'Tap a Hanja character above to open its Chinese dictionary'
-                  : 'Tap any character above to open its dictionary card',
+                  ? t.readerTapHanjaHint
+                  : t.readerTapCharHint,
               style: TextStyle(color: c.textMuted, fontSize: 11),
             )),
           ]),
         ),
       ],
-    );
+    ));
   }
 }

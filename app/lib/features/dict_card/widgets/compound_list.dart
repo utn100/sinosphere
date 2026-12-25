@@ -1,9 +1,11 @@
+import '../../../core/services/compound_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/database_provider.dart';
 import '../../collections/collections_screen.dart' show bookmarkedSymbolsProvider, bookmarkedItemsProvider;
+import '../../../l10n/app_localizations.dart';
 
 // Per-word bookmark state
 final _wordBookmarkProvider = FutureProvider.family<bool, String>((ref, wordId) async {
@@ -13,11 +15,13 @@ final _wordBookmarkProvider = FutureProvider.family<bool, String>((ref, wordId) 
 class CompoundList extends StatelessWidget {
   final List<CompoundWord> compounds;
   final void Function(CompoundWord) onTap;
-  const CompoundList({super.key, required this.compounds, required this.onTap});
+  final GlobalKey? firstRowKey;
+  const CompoundList({super.key, required this.compounds, required this.onTap, this.firstRowKey});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     if (compounds.isEmpty) return const SizedBox.shrink();
 
     return Container(
@@ -29,7 +33,7 @@ class CompoundList extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text('FREQUENT COMPOUNDS',
+            Text(t.dictFrequentCompounds,
                 style: TextStyle(color: c.textMuted, fontSize: 10,
                     fontWeight: FontWeight.w700, letterSpacing: 1)),
             Container(
@@ -37,7 +41,7 @@ class CompoundList extends StatelessWidget {
               decoration: BoxDecoration(
                   color: const Color(0xFF38BDF8).withAlpha(26),
                   borderRadius: BorderRadius.circular(8)),
-              child: Text('${compounds.length} words',
+              child: Text(t.dictWordsCount(compounds.length),
                   style: const TextStyle(color: Color(0xFF38BDF8),
                       fontSize: 10, fontWeight: FontWeight.w700)),
             ),
@@ -49,7 +53,7 @@ class CompoundList extends StatelessWidget {
           final word = e.value;
           return Column(children: [
             if (i > 0) Divider(height: 0.5, thickness: 0.5, color: c.border, indent: 16, endIndent: 16),
-            _CompoundRow(word: word, onTap: () => onTap(word)),
+            _CompoundRow(key: i == 0 ? firstRowKey : null, word: word, onTap: () => onTap(word)),
           ]);
         }),
         const SizedBox(height: 4),
@@ -61,7 +65,7 @@ class CompoundList extends StatelessWidget {
 class _CompoundRow extends ConsumerWidget {
   final CompoundWord word;
   final VoidCallback onTap;
-  const _CompoundRow({required this.word, required this.onTap});
+  const _CompoundRow({super.key, required this.word, required this.onTap});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -101,9 +105,8 @@ class _CompoundRow extends ConsumerWidget {
                         fontWeight: FontWeight.w800),
                     maxLines: 1, overflow: TextOverflow.ellipsis)),
               ]),
-              Text(
-                word.englishDef.length > 30
-                    ? '${word.englishDef.substring(0, 30)}…' : word.englishDef,
+              CompoundDef(
+                word, maxChars: 30,
                 style: TextStyle(color: c.textSub, fontSize: 10),
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,

@@ -1,3 +1,4 @@
+import '../../../core/services/compound_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database.dart';
@@ -7,6 +8,9 @@ import '../../../features/dict_card/dict_card_provider.dart';
 import '../../../features/dict_card/widgets/word_enrichment.dart';
 import '../../../features/dict_card/widgets/bookmark_button.dart';
 import '../../../features/shell/app_shell.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/widgets/web_selectable.dart';
+import '../../../core/widgets/adaptive_sheet.dart';
 
 final _relatedWordsProvider =
     FutureProvider.family<List<CompoundWord>, (String, String)>((ref, args) async {
@@ -29,7 +33,7 @@ class WordRelationSheet extends ConsumerWidget {
     final c = context.colors;
     final related = ref.watch(_relatedWordsProvider((word.id, word.hanViet)));
 
-    return ListView(
+    return WebSelectable(child: ListView(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
@@ -51,7 +55,7 @@ class WordRelationSheet extends ConsumerWidget {
         Text(word.pinyin,
             style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 13)),
         const SizedBox(height: 4),
-        Text(word.englishDef, style: TextStyle(color: c.textSub, fontSize: 13)),
+        CompoundDef(word, style: TextStyle(color: c.textSub, fontSize: 13)),
 
         BookmarkButton(wordId: word.id),
         WordEnrichmentSection(
@@ -65,7 +69,7 @@ class WordRelationSheet extends ConsumerWidget {
         ),
         const SizedBox(height: 20),
 
-        Text('RELATED WORDS',
+        Text(AppLocalizations.of(context).graphRelatedWords,
             style: TextStyle(color: c.textMuted, fontSize: 10,
                 fontWeight: FontWeight.w800, letterSpacing: 1)),
         const SizedBox(height: 8),
@@ -74,11 +78,11 @@ class WordRelationSheet extends ConsumerWidget {
           loading: () => const Center(
               child: Padding(padding: EdgeInsets.all(20),
                   child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.hanviet))),
-          error: (e, _) => Text('Error loading related words',
+          error: (e, _) => Text(AppLocalizations.of(context).graphRelatedError,
               style: TextStyle(color: c.textMuted, fontSize: 12)),
           data: (words) {
             if (words.isEmpty) {
-              return Text('No related words found',
+              return Text(AppLocalizations.of(context).graphNoRelated,
                   style: TextStyle(color: c.textMuted, fontSize: 13,
                       fontStyle: FontStyle.italic));
             }
@@ -94,7 +98,7 @@ class WordRelationSheet extends ConsumerWidget {
           },
         ),
       ],
-    );
+    ));
   }
 
   void _openWordSheet(BuildContext context, WidgetRef ref, CompoundWord w) {
@@ -102,11 +106,12 @@ class WordRelationSheet extends ConsumerWidget {
       ref.read(activeSymbolProvider.notifier).set(w.simplified);
       ref.read(tabIndexProvider.notifier).set(0);
     } else {
-      showModalBottomSheet(
+      showAdaptiveSheet(
+      routeWord: w.simplified,
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
-        builder: (ctx) => DraggableScrollableSheet(
+        builder: (ctx) => AdaptiveScrollSheet(
           initialChildSize: 0.5, minChildSize: 0.3, maxChildSize: 0.9,
           expand: false,
           builder: (_, ctrl) => WordRelationSheet(word: w, scrollController: ctrl),
@@ -137,16 +142,21 @@ class _RelatedWordRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(children: [
           Container(
-            width: 44, height: 44,
+            constraints: const BoxConstraints(minWidth: 44, maxWidth: 80),
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
                 color: AppTheme.hanviet.withAlpha(20),
                 borderRadius: BorderRadius.circular(10)),
             child: Center(
-              child: Text(
-                word.simplified.length > 2 ? word.simplified.substring(0, 2) : word.simplified,
-                style: TextStyle(color: c.text,
-                    fontSize: word.simplified.length == 1 ? 20 : 13,
-                    fontWeight: FontWeight.w700),
+              widthFactor: 1,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(word.simplified, maxLines: 1,
+                  style: TextStyle(color: c.text,
+                      fontSize: word.simplified.length == 1 ? 20 : 13,
+                      fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ),
@@ -160,10 +170,8 @@ class _RelatedWordRow extends StatelessWidget {
               Text(word.pinyin,
                   style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 12)),
             ]),
-            Text(
-              word.englishDef.length > 45
-                  ? '${word.englishDef.substring(0, 45)}…'
-                  : word.englishDef,
+            CompoundDef(
+              word, maxChars: 45,
               style: TextStyle(color: c.textSub, fontSize: 11),
             ),
           ])),

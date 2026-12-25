@@ -61,17 +61,22 @@ class CharacterDao {
     return result;
   }
 
-  Future<List<CompoundWord>> getCompounds(String characterId, {int limit = 8}) async {
+  Future<List<CompoundWord>> getCompounds(String characterId, {int limit = 10}) async {
     return _db.customSelect('''
       SELECT cw.*
       FROM word_characters wc
       JOIN compound_words cw ON cw.id = wc.word_id
       WHERE wc.character_id = ?
+        -- the single-character word that IS this character is not a "compound"
+        AND NOT (length(cw.simplified) = 1
+                 AND (cw.simplified = (SELECT symbol FROM characters WHERE id = ?)
+                      OR cw.traditional = (SELECT symbol FROM characters WHERE id = ?)))
       ORDER BY CASE WHEN cw.frequency_rank IS NOT NULL
                     THEN cw.frequency_rank ELSE 999999 END
       LIMIT ?
-    ''', variables: [Variable(characterId), Variable(limit)],
-        readsFrom: {_db.compoundWords, _db.wordCharacters})
+    ''', variables: [Variable(characterId), Variable(characterId), Variable(characterId),
+                     Variable(limit)],
+        readsFrom: {_db.compoundWords, _db.wordCharacters, _db.characters})
         .map(_rowToCompound).get();
   }
 
@@ -103,6 +108,51 @@ class CharacterDao {
   Future<void> updateEtymologyStory(String characterId, String story) async {
     await (_db.update(_db.characters)..where((c) => c.id.equals(characterId)))
         .write(CharactersCompanion(etymologyStory: Value(story)));
+  }
+
+  /// Symbols for "character of the day": common (in an HSK 1–3 word), built from parts,
+  /// with a Hán-Việt reading. Stable order so a date always maps to the same character.
+  Future<List<String>> getDailyPool() async {
+    final rows = await _db.customSelect('''
+      SELECT c.symbol FROM characters c
+      WHERE c.han_viet != ''
+        AND EXISTS (SELECT 1 FROM character_components cc WHERE cc.character_id = c.id)
+        AND EXISTS (SELECT 1 FROM word_characters wc
+                    JOIN compound_words cw ON cw.id = wc.word_id
+                    WHERE wc.character_id = c.id AND cw.hsk_level BETWEEN 1 AND 3)
+      ORDER BY c.id
+    ''', readsFrom: {_db.characters, _db.characterComponents, _db.wordCharacters,
+        _db.compoundWords}).get();
+    return rows.map((r) => r.read<String>('symbol')).toList();
+  }
+
+  /// Characters whose DB Hán-Việt reading is in [sounds] (upper case), with how many
+  /// dictionary words use each; most-used first.
+  Future<List<(Character, int)>> getByHanViet(List<String> sounds) async {
+    if (sounds.isEmpty) return [];
+    final marks = List.filled(sounds.length, '?').join(',');
+    final rows = await _db.customSelect('''
+      SELECT c.*, (SELECT COUNT(*) FROM word_characters wc WHERE wc.character_id = c.id) AS n_words
+      FROM characters c
+      WHERE c.han_viet IN ($marks)
+      ORDER BY n_words DESC, c.stroke_count
+    ''', variables: [for (final s in sounds) Variable(s)],
+        readsFrom: {_db.characters, _db.wordCharacters}).get();
+    return [for (final r in rows) (_db.characters.map(r.data), r.read<int>('n_words'))];
+  }
+
+  /// Characters with the given symbols, same order as [getByHanViet].
+  Future<List<Character>> getBySymbols(List<String> symbols) async {
+    if (symbols.isEmpty) return [];
+    return (_db.select(_db.characters)..where((c) => c.symbol.isIn(symbols))).get();
+  }
+
+  /// Every distinct Hán-Việt reading in the DB, with how many characters have it.
+  Future<Map<String, int>> getHanVietReadings() async {
+    final rows = await _db.customSelect(
+      "SELECT han_viet, COUNT(*) AS n FROM characters WHERE han_viet != '' GROUP BY han_viet",
+      readsFrom: {_db.characters}).get();
+    return {for (final r in rows) r.read<String>('han_viet'): r.read<int>('n')};
   }
 
   Future<int?> getHskLevel(String characterId) async {

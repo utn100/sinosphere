@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 
 class GraphLegend extends StatelessWidget {
   const GraphLegend({super.key});
@@ -7,6 +8,7 @@ class GraphLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -14,13 +16,13 @@ class GraphLegend extends StatelessWidget {
         border: Border.all(color: c.border, width: 0.5),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        _chip('Biểu ý', AppTheme.semantic),
+        _chip(t.graphLegendSemantic, AppTheme.semantic),
         const SizedBox(width: 8),
-        _chip('Biểu âm', AppTheme.phonetic),
+        _chip(t.graphLegendPhonetic, AppTheme.phonetic),
         const SizedBox(width: 8),
-        _chip('Tượng hình', AppTheme.iconic),
+        _chip(t.graphLegendPictographic, AppTheme.iconic),
         const SizedBox(width: 8),
-        _chip('Liên quan', AppTheme.sky),
+        _chip(t.graphLegendRelated, AppTheme.sky),
       ]),
     );
   }

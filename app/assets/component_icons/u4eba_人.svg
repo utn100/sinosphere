@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 380" width="280" height="380">
+<rect x="2" y="2" width="276" height="376" rx="24" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+<text x="26" y="84" font-family="'Songti SC','STSong','PingFang SC','STHeiti',serif" font-size="66" font-weight="700" fill="#111827">人</text>
+<path d="M222 34 Q228 62 212 92 M225 58 L246 76" fill="none" stroke="#d6453d" stroke-width="6" stroke-linecap="round"/>
+<g stroke-linecap="round" fill="none">
+  <path d="M132 218 L108 290" stroke="#475569" stroke-width="15"/><path d="M148 218 L178 282" stroke="#475569" stroke-width="15"/>
+  <path d="M128 178 L98 214" stroke="#fcd9b6" stroke-width="12"/><path d="M152 178 L186 204" stroke="#fcd9b6" stroke-width="12"/>
+  <path d="M140 168 L140 218" stroke="#3b82f6" stroke-width="30"/></g>
+  <circle cx="140" cy="136" r="21" fill="#fcd9b6"/>
+  <path d="M119 138 A21 21 0 0 1 161 138 Q140 124 119 138Z" fill="#1f2937"/>
+<text x="140" y="326" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="20" fill="#0ea5e9">rén</text>
+<text x="140" y="350" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="16" font-weight="800" fill="#f59e0b">NHÂN</text>
+<text x="140" y="368" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="12" fill="#6b7280">con người</text>
+</svg>

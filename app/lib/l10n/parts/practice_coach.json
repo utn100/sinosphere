@@ -1,0 +1,232 @@
+{
+ "practiceClear": {
+  "en": "Clear",
+  "vi": "Xóa"
+ },
+ "practiceReveal": {
+  "en": "Reveal",
+  "vi": "Hiện đáp án"
+ },
+ "practiceHide": {
+  "en": "Hide",
+  "vi": "Ẩn"
+ },
+ "practiceNoWords": {
+  "en": "No words to practice yet.\nBookmark some words first!",
+  "vi": "Chưa có từ nào để luyện tập.\nHãy đánh dấu vài từ trước nhé!"
+ },
+ "practiceRetryProgress": {
+  "en": "Retry {current} of {total}",
+  "vi": "Làm lại {current}/{total}",
+  "ph": {
+   "current": "int",
+   "total": "int"
+  }
+ },
+ "practiceProgress": {
+  "en": "{current} of {total}",
+  "vi": "{current}/{total}",
+  "ph": {
+   "current": "int",
+   "total": "int"
+  }
+ },
+ "practiceRetryRound": {
+  "en": "Retry Round",
+  "vi": "Vòng làm lại"
+ },
+ "practiceDailyTitle": {
+  "en": "Daily Practice",
+  "vi": "Luyện tập hằng ngày"
+ },
+ "practiceTryAgain": {
+  "en": "Try again",
+  "vi": "Thử lại"
+ },
+ "practiceNext": {
+  "en": "Next",
+  "vi": "Tiếp"
+ },
+ "practiceGotIt": {
+  "en": "Got it",
+  "vi": "Đã nhớ"
+ },
+ "practicePercentCorrect": {
+  "en": "{percent}% correct",
+  "vi": "Đúng {percent}%",
+  "ph": {
+   "percent": "int"
+  }
+ },
+ "practiceAgain": {
+  "en": "Practice again",
+  "vi": "Luyện tập lại"
+ },
+ "practiceDone": {
+  "en": "Done",
+  "vi": "Xong"
+ },
+ "practiceReadingTitle": {
+  "en": "Practice Reading",
+  "vi": "Luyện đọc"
+ },
+ "practiceReadingIntro": {
+  "en": "A short story woven from the words you've bookmarked and memorized — read it to practice in context.",
+  "vi": "Một câu chuyện ngắn được dệt từ những từ bạn đã đánh dấu và đã nhớ — đọc để luyện tập trong ngữ cảnh."
+ },
+ "practiceReadingConfigureAi": {
+  "en": "Configure AI in Settings to generate practice stories →",
+  "vi": "Cấu hình AI trong Cài đặt để tạo truyện luyện tập →"
+ },
+ "practiceReadingEmptyPool": {
+  "en": "Bookmark or mark some words as memorized first, then come back to generate a story from them.",
+  "vi": "Hãy đánh dấu hoặc đánh dấu đã nhớ vài từ trước, rồi quay lại để tạo truyện từ những từ đó."
+ },
+ "practiceReadingWordsReady": {
+  "en": "{count} words ready",
+  "vi": "Đã có {count} từ",
+  "ph": {
+   "count": "int"
+  }
+ },
+ "practiceReadingGenerate": {
+  "en": "Generate story",
+  "vi": "Tạo truyện"
+ },
+ "practiceReadingWriting": {
+  "en": "Writing your story…",
+  "vi": "Đang viết truyện cho bạn…"
+ },
+ "practiceReadingFailed": {
+  "en": "Story generation failed. Check your connection or API key.",
+  "vi": "Không tạo được truyện. Hãy kiểm tra kết nối mạng hoặc API key."
+ },
+ "practiceReadingRetry": {
+  "en": "Retry",
+  "vi": "Thử lại"
+ },
+ "practiceReadingOpenReader": {
+  "en": "Read it (annotate & open Reader)",
+  "vi": "Đọc truyện (chú thích & mở Trình đọc)"
+ },
+ "practiceReadingRegenerate": {
+  "en": "Regenerate",
+  "vi": "Tạo lại"
+ },
+ "practiceReadingStoryTitle": {
+  "en": "Practice story",
+  "vi": "Truyện luyện tập"
+ },
+ "coachSkip": {
+  "en": "SKIP",
+  "vi": "BỎ QUA"
+ },
+ "coachTapToContinue": {
+  "en": "Tap anywhere to continue",
+  "vi": "Chạm vào bất kỳ đâu để tiếp tục"
+ },
+ "coachSearchTitle": {
+  "en": "Search anything",
+  "vi": "Tìm mọi thứ"
+ },
+ "coachSearchBody": {
+  "en": "Search by character (大), pinyin (dà), Hán-Việt (ĐẠI), or English meaning.",
+  "vi": "Tìm theo chữ (大), pinyin (dà), Hán-Việt (ĐẠI) hoặc nghĩa tiếng Anh."
+ },
+ "coachModeTitle": {
+  "en": "Switch language mode",
+  "vi": "Đổi chế độ ngôn ngữ"
+ },
+ "coachModeBody": {
+  "en": "Tap ZH for Chinese or KR for Korean. Each mode has its own readings, decks, and word graph.",
+  "vi": "Chạm ZH cho tiếng Trung hoặc KR cho tiếng Hàn. Mỗi chế độ có bài đọc, bộ sưu tập và sơ đồ từ riêng."
+ },
+ "coachSettingsTitle": {
+  "en": "Settings & preferences",
+  "vi": "Cài đặt & tùy chọn"
+ },
+ "coachSettingsBody": {
+  "en": "Change theme, notification time, and re-view this guide any time from the Settings screen.",
+  "vi": "Đổi giao diện, giờ thông báo và xem lại hướng dẫn này bất cứ lúc nào trong màn hình Cài đặt."
+ },
+ "coachBookmarkTitle": {
+  "en": "Save to your deck",
+  "vi": "Lưu từ này"
+ },
+ "coachBookmarkBody": {
+  "en": "Tap the bookmark to add this character to your collection. Find it later in the Decks tab.",
+  "vi": "Chạm vào dấu trang để thêm chữ này vào bộ sưu tập của bạn. Sau này tìm lại trong tab Bộ từ."
+ },
+ "coachComponentTitle": {
+  "en": "How it's built",
+  "vi": "Các thành phần của chữ"
+ },
+ "coachComponentBody": {
+  "en": "Each picture tile is a building block of the character. Tap a part's tile to open its dictionary card.",
+  "vi": "Mỗi ô hình là một bộ phận cấu tạo nên chữ. Chạm vào ô của một bộ phận để mở thẻ từ điển của nó."
+ },
+ "coachGraphNavTitle": {
+  "en": "The Graph — heart of the app",
+  "vi": "Sơ đồ liên kết — tính năng nổi bật nhất"
+ },
+ "coachGraphNavBody": {
+  "en": "Tap the Graph tab to explore a 3-tier radical network. See how characters share roots across Chinese, Korean, and Vietnamese.",
+  "vi": "Chạm vào tab Sơ đồ để khám phá sơ đồ bộ thủ 3 tầng. Xem các chữ chia sẻ gốc chung như thế nào giữa tiếng Trung, tiếng Hàn và tiếng Việt."
+ },
+ "coachGraphSearchTitle": {
+  "en": "Search the graph",
+  "vi": "Tìm trong sơ đồ"
+ },
+ "coachGraphSearchBody": {
+  "en": "Type any character or word to jump to it in the network. The focal node updates instantly.",
+  "vi": "Gõ bất kỳ chữ hoặc từ nào để nhảy tới nó trong sơ đồ. Điểm trung tâm sẽ cập nhật ngay."
+ },
+ "coachGraphRadicalTitle": {
+  "en": "Browse by radical",
+  "vi": "Duyệt theo bộ thủ"
+ },
+ "coachGraphRadicalBody": {
+  "en": "Tap to expand the radical picker and jump to any root character. The pill shows the active radical and its reading.",
+  "vi": "Chạm để mở bảng chọn bộ thủ và nhảy tới bất kỳ chữ gốc nào. Nhãn hiển thị bộ thủ đang chọn và cách đọc của nó."
+ },
+ "coachGraphCanvasTitle": {
+  "en": "Explore the network",
+  "vi": "Khám phá sơ đồ liên kết"
+ },
+ "coachGraphCanvasBody": {
+  "en": "Tap a node to expand its siblings or compounds. Long-press for a quick gloss. Pinch to zoom, drag to pan.",
+  "vi": "Chạm vào một điểm để mở rộng các chữ cùng bộ hoặc từ ghép. Nhấn giữ để xem nghĩa nhanh. Chụm hai ngón để thu phóng, kéo để di chuyển."
+ },
+ "coachNodeFocalTitle": {
+  "en": "Focal character",
+  "vi": "Chữ trung tâm"
+ },
+ "coachNodeFocalBody": {
+  "en": "This is the character you're exploring. Tap it to open its Dict card.",
+  "vi": "Đây là chữ bạn đang khám phá. Chạm vào để mở thẻ từ điển của nó."
+ },
+ "coachNodeComponentTitle": {
+  "en": "Component radicals",
+  "vi": "Bộ thủ thành phần"
+ },
+ "coachNodeComponentBody": {
+  "en": "These are its building blocks. Tap a component to expand its own radical family.",
+  "vi": "Đây là các bộ phận cấu tạo nên chữ. Chạm vào một bộ phận để mở rộng họ bộ thủ của nó."
+ },
+ "coachNodeSiblingTitle": {
+  "en": "Sibling characters",
+  "vi": "Các chữ cùng bộ"
+ },
+ "coachNodeSiblingBody": {
+  "en": "These share the same root radical. Tap one to pivot the whole graph around it.",
+  "vi": "Những chữ này có cùng bộ thủ gốc. Chạm vào một chữ để xoay cả sơ đồ quanh nó."
+ },
+ "coachNodeCompoundTitle": {
+  "en": "Compound words",
+  "vi": "Từ ghép"
+ },
+ "coachNodeCompoundBody": {
+  "en": "These are words that use this character. Tap to see the full definition.",
+  "vi": "Đây là những từ có chứa chữ này. Chạm để xem định nghĩa đầy đủ."
+ }
+}

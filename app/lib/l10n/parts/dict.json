@@ -1,0 +1,142 @@
+{
+ "dictSearchHintZh": {
+  "en": "Search: 晨 / chén / morning / THẦN...",
+  "vi": "Tìm: 晨 / chén / morning / THẦN..."
+ },
+ "dictSearchHintKr": {
+  "en": "Search: 학교 / hak-gyo / school...",
+  "vi": "Tìm: 학교 / hak-gyo / school..."
+ },
+ "dictBackTo": {
+  "en": "Back to {symbol}",
+  "vi": "Quay lại {symbol}",
+  "ph": {
+   "symbol": "String"
+  }
+ },
+ "dictErrorLoadingCharacter": {
+  "en": "Error loading character",
+  "vi": "Không tải được chữ"
+ },
+ "dictCharNotFound": {
+  "en": "Character not found",
+  "vi": "Không tìm thấy chữ"
+ },
+ "dictTapCharHint": {
+  "en": "Tap any character above to open its dictionary card",
+  "vi": "Chạm vào chữ để xem nghĩa chi tiết"
+ },
+ "dictTapHanjaHint": {
+  "en": "Tap a Hanja character above to explore its Chinese etymology",
+  "vi": "Chạm vào một chữ Hanja ở trên để xem chiết tự chữ Hán của nó"
+ },
+ "dictExploreHanjaGraph": {
+  "en": "Explore Hanja Graph",
+  "vi": "Khám phá sơ đồ Hanja"
+ },
+ "dictPivotNetwork": {
+  "en": "Pivot network — {hangul} · {hanja}",
+  "vi": "Sơ đồ liên kết — {hangul} · {hanja}",
+  "ph": {
+   "hangul": "String",
+   "hanja": "String"
+  }
+ },
+ "dictExploreComponentGraph": {
+  "en": "Explore Component Graph",
+  "vi": "Xem sơ đồ thành phần chữ"
+ },
+ "dictRadicalNetwork": {
+  "en": "3-tier radical network — {symbol} · {hanViet}",
+  "vi": "Sơ đồ bộ thủ 3 tầng — {symbol} · {hanViet}",
+  "ph": {
+   "symbol": "String",
+   "hanViet": "String"
+  }
+ },
+ "dictWordRelations": {
+  "en": "WORD RELATIONS",
+  "vi": "TỪ LIÊN QUAN"
+ },
+ "dictSynonyms": {
+  "en": "Synonyms",
+  "vi": "Từ đồng nghĩa"
+ },
+ "dictAntonyms": {
+  "en": "Antonyms",
+  "vi": "Từ trái nghĩa"
+ },
+ "dictExample": {
+  "en": "Example",
+  "vi": "Ví dụ"
+ },
+ "dictExamples": {
+  "en": "Examples",
+  "vi": "Ví dụ"
+ },
+ "dictSearchKoreanWords": {
+  "en": "Search Korean words above",
+  "vi": "Tìm từ tiếng Hàn ở trên"
+ },
+ "dictKrSearchExample": {
+  "en": "e.g. 학교 · hak-gyo · school",
+  "vi": "ví dụ: 학교 · hak-gyo · school"
+ },
+ "dictCopiedToClipboard": {
+  "en": "\"{text}\" copied to clipboard",
+  "vi": "Đã sao chép \"{text}\"",
+  "ph": {
+   "text": "String"
+  }
+ },
+ "dictFrequentCompounds": {
+  "en": "FREQUENT COMPOUNDS",
+  "vi": "TỪ GHÉP THƯỜNG GẶP"
+ },
+ "dictWordsCount": {
+  "en": "{count} words",
+  "vi": "{count} từ",
+  "ph": {
+   "count": "int"
+  }
+ },
+ "dictHanjaAnalysis": {
+  "en": "HANJA ANALYSIS",
+  "vi": "PHÂN TÍCH HANJA"
+ },
+ "dictKoreanCompounds": {
+  "en": "KOREAN COMPOUNDS",
+  "vi": "TỪ GHÉP TIẾNG HÀN"
+ },
+ "dictPhoneticShort": {
+  "en": "phon.",
+  "vi": "âm"
+ },
+ "dictSemanticShort": {
+  "en": "sem.",
+  "vi": "nghĩa"
+ },
+ "dictBookmark": {
+  "en": "Bookmark",
+  "vi": "Đánh dấu"
+ },
+ "dictBookmarked": {
+  "en": "Bookmarked",
+  "vi": "Đã đánh dấu"
+ },
+ "searchRecent": {
+  "en": "Recent",
+  "vi": "Gần đây"
+ },
+ "searchError": {
+  "en": "Error: {error}",
+  "vi": "Lỗi: {error}",
+  "ph": {
+   "error": "String"
+  }
+ },
+ "searchNoResults": {
+  "en": "No results",
+  "vi": "Không có kết quả"
+ }
+}

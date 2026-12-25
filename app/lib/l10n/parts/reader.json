@@ -1,0 +1,228 @@
+{
+ "readerTitle": {
+  "en": "Smart Reader",
+  "vi": "Trình đọc thông minh"
+ },
+ "readerSubtitleKr": {
+  "en": "Tap words to extract vocabulary",
+  "vi": "Chạm vào từ để trích xuất từ vựng"
+ },
+ "readerSubtitleZh": {
+  "en": "Interlinear Hán-Việt annotation",
+  "vi": "Chú giải Hán-Việt xen dòng"
+ },
+ "readerHighlightOn": {
+  "en": "Highlight On",
+  "vi": "Đang tô sáng"
+ },
+ "readerHighlight": {
+  "en": "Highlight",
+  "vi": "Tô sáng"
+ },
+ "readerSamples": {
+  "en": "SAMPLES",
+  "vi": "VĂN BẢN MẪU"
+ },
+ "readerPasteText": {
+  "en": "Paste text",
+  "vi": "Dán văn bản"
+ },
+ "readerFromImage": {
+  "en": "From image",
+  "vi": "Từ ảnh"
+ },
+ "readerExtracting": {
+  "en": "Extracting…",
+  "vi": "Đang trích xuất…"
+ },
+ "readerHintPasteKr": {
+  "en": "Paste Korean text here…",
+  "vi": "Dán văn bản tiếng Hàn vào đây…"
+ },
+ "readerHintPasteZh": {
+  "en": "Paste Chinese text here…",
+  "vi": "Dán văn bản tiếng Trung vào đây…"
+ },
+ "readerTitleHint": {
+  "en": "Title (optional) — saved to history",
+  "vi": "Tiêu đề (tùy chọn) — lưu vào lịch sử"
+ },
+ "readerAnalyzing": {
+  "en": "Analyzing…",
+  "vi": "Đang phân tích…"
+ },
+ "readerAnnotating": {
+  "en": "Annotating…",
+  "vi": "Đang chú giải…"
+ },
+ "readerAnalyzeButton": {
+  "en": "Analyze · Extract Vocabulary",
+  "vi": "Phân tích & lấy từ vựng"
+ },
+ "readerAnnotateButton": {
+  "en": "Annotate · Extract Vocabulary",
+  "vi": "Thêm chú giải & lấy từ vựng"
+ },
+ "readerSavedAuto": {
+  "en": "Saved to history automatically",
+  "vi": "Tự động lưu vào lịch sử"
+ },
+ "readerAnnotatedBadge": {
+  "en": "Annotated",
+  "vi": "Đã chú giải"
+ },
+ "readerTapHint": {
+  "en": "Tap any word for details · long-press to add to graph",
+  "vi": "Chạm vào từ để xem nghĩa · Nhấn giữ để thêm vào sơ đồ liên kết"
+ },
+ "readerSaveToDecks": {
+  "en": "Save to Decks",
+  "vi": "Lưu vào bộ sưu tập"
+ },
+ "readerPickGallery": {
+  "en": "Choose from gallery",
+  "vi": "Chọn từ thư viện ảnh"
+ },
+ "readerPickCamera": {
+  "en": "Take a photo",
+  "vi": "Chụp ảnh"
+ },
+ "readerNoKrText": {
+  "en": "No Korean text found in image",
+  "vi": "Không tìm thấy văn bản tiếng Hàn trong ảnh"
+ },
+ "readerNoZhText": {
+  "en": "No Chinese text found in image",
+  "vi": "Không tìm thấy văn bản tiếng Trung trong ảnh"
+ },
+ "readerImageError": {
+  "en": "Could not read image: {error}",
+  "vi": "Không đọc được ảnh: {error}",
+  "ph": {
+   "error": "String"
+  }
+ },
+ "readerTranslationEnglish": {
+  "en": "English",
+  "vi": "Tiếng Anh"
+ },
+ "readerTranslationFailed": {
+  "en": "Translation failed. Check your connection or API key.",
+  "vi": "Dịch thất bại. Hãy kiểm tra kết nối mạng hoặc API key."
+ },
+ "readerRetryTranslation": {
+  "en": "Retry translation",
+  "vi": "Thử dịch lại"
+ },
+ "readerAiTranslation": {
+  "en": "AI Translation",
+  "vi": "Bản dịch AI"
+ },
+ "readerConfigureAi": {
+  "en": "Configure AI in Settings to translate →",
+  "vi": "Cấu hình AI trong Cài đặt để dịch →"
+ },
+ "readerTranslateWithAi": {
+  "en": "Translate with AI",
+  "vi": "Dịch bằng AI"
+ },
+ "readerWordByWord": {
+  "en": "Word-by-word",
+  "vi": "Dịch từng từ"
+ },
+ "readerHistoryTitle": {
+  "en": "READING HISTORY",
+  "vi": "LỊCH SỬ ĐỌC"
+ },
+ "readerHistoryEmpty": {
+  "en": "No reading history yet.",
+  "vi": "Chưa có lịch sử đọc."
+ },
+ "readerDeleteEntryTitle": {
+  "en": "Delete entry?",
+  "vi": "Xóa mục này?"
+ },
+ "readerDeleteEntryBody": {
+  "en": "Remove \"{title}\" from history?",
+  "vi": "Xóa \"{title}\" khỏi lịch sử?",
+  "ph": {
+   "title": "String"
+  }
+ },
+ "readerCancel": {
+  "en": "Cancel",
+  "vi": "Hủy"
+ },
+ "readerDelete": {
+  "en": "Delete",
+  "vi": "Xóa"
+ },
+ "readerHarvestTitle": {
+  "en": "VOCABULARY HARVEST",
+  "vi": "TỪ VỰNG TRÍCH XUẤT"
+ },
+ "readerWordsCount": {
+  "en": "{count} words",
+  "vi": "{count} từ",
+  "ph": {
+   "count": "int"
+  }
+ },
+ "readerAddStarred": {
+  "en": "Add {count} starred → Bookmarks",
+  "vi": "Thêm {count} từ gắn sao → Đánh dấu",
+  "ph": {
+   "count": "int"
+  }
+ },
+ "readerCreateDeckCount": {
+  "en": "Create new deck ({count} words)",
+  "vi": "Tạo bộ sưu tập mới ({count} từ)",
+  "ph": {
+   "count": "int"
+  }
+ },
+ "readerNewDeck": {
+  "en": "New Deck",
+  "vi": "Bộ sưu tập mới"
+ },
+ "readerDeckNameHint": {
+  "en": "Deck name",
+  "vi": "Tên bộ sưu tập"
+ },
+ "readerCreate": {
+  "en": "Create",
+  "vi": "Tạo"
+ },
+ "readerAddedToDeck": {
+  "en": "Added {count} words to deck",
+  "vi": "Đã thêm {count} từ vào bộ sưu tập",
+  "ph": {
+   "count": "int"
+  }
+ },
+ "readerSaveToDeck": {
+  "en": "Save to Deck",
+  "vi": "Lưu vào bộ sưu tập"
+ },
+ "readerExistingDecks": {
+  "en": "EXISTING DECKS",
+  "vi": "BỘ SƯU TẬP HIỆN CÓ"
+ },
+ "readerCreateNewDeck": {
+  "en": "Create new deck…",
+  "vi": "Tạo bộ sưu tập mới…"
+ },
+ "readerHanjaLabel": {
+  "en": "Hanja",
+  "vi": "Hanja"
+ },
+ "readerTapHanjaHint": {
+  "en": "Tap a Hanja character above to open its Chinese dictionary",
+  "vi": "Chạm vào chữ Hanja ở trên để mở từ điển tiếng Trung"
+ },
+ "readerTapCharHint": {
+  "en": "Tap any character above to open its dictionary card",
+  "vi": "Chạm vào chữ để xem nghĩa chi tiết"
+ }
+}

@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../dict_card/dict_card_provider.dart';
 import '../../shell/app_shell.dart' show tabIndexProvider;
 import '../graph_provider.dart';
+import '../../../l10n/app_localizations.dart';
 
 // ── Pivot data ────────────────────────────────────────────────────────────────
 
@@ -333,7 +334,7 @@ class _PivotBrowserViewState extends ConsumerState<PivotBrowserView> {
                       fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 TextSpan(
-                  text: ' is a native Korean word — no Hanja pivot graph available.',
+                  text: AppLocalizations.of(context).graphNativeKoreanWord,
                   style: TextStyle(color: c.textMuted, fontSize: 12),
                 ),
               ]))),
@@ -342,7 +343,7 @@ class _PivotBrowserViewState extends ConsumerState<PivotBrowserView> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text('Browse Sino-Korean pivots below:',
+          child: Text(AppLocalizations.of(context).graphBrowsePivots,
               style: TextStyle(color: c.textMuted, fontSize: 11)),
         ),
         const SizedBox(height: 8),
@@ -409,11 +410,11 @@ class _PivotBrowserViewState extends ConsumerState<PivotBrowserView> {
         child: async.when(
           loading: () => Center(child: CircularProgressIndicator(
               strokeWidth: 2, color: const Color(0xFF818CF8))),
-          error:   (_, _) => Center(child: Text('Error',
+          error:   (_, _) => Center(child: Text(AppLocalizations.of(context).graphPivotError,
               style: TextStyle(color: c.textMuted))),
           data:    (words) {
             if (words.kr.isEmpty) {
-              return Center(child: Text('No data for this pivot',
+              return Center(child: Text(AppLocalizations.of(context).graphNoPivotData,
                   style: TextStyle(color: c.textMuted, fontSize: 13)));
             }
             final maxPage = ((max(words.kr.length, words.zh.length) - 1) / kPageSize).floor();
@@ -541,7 +542,7 @@ class _PivotBrowserViewState extends ConsumerState<PivotBrowserView> {
       else
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
-          child: Text('Tap a node to inspect · KR nodes right · ZH nodes left',
+          child: Text(AppLocalizations.of(context).graphInspectHint,
               style: TextStyle(color: c.textMuted, fontSize: 10),
               textAlign: TextAlign.center),
         ),
@@ -623,7 +624,9 @@ class _InspectorBar extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
           child: Text(
-            node.type == KrNodeType.korean ? 'Dict' : 'Graph',
+            node.type == KrNodeType.korean
+                ? AppLocalizations.of(context).graphActionDict
+                : AppLocalizations.of(context).graphActionGraph,
             style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
         ),
       ]),
